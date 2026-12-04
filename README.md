@@ -27,7 +27,7 @@ Images, checkpoints and models are stored in Google Drive (`drive_root` in `conf
 
 ## API keys
 
-Keys live in a `.env` file, never in Git (`.env` is in `.gitignore`). Copy `.env.example` to `.env` and fill it in. In Colab put the file in the Drive folder (`drive_root`), because the repo is cloned fresh on every run; locally put it in the repo root. Notebook 01 reads `OPENAI_API_KEY` from it; a real environment variable or a Colab secret of the same name also works.
+Keys live in a `.env` file, never in Git (`.env` is in `.gitignore`). Copy `.env.example` to `.env` and fill it in. In Colab put the file in the Drive folder (`drive_root`), because the repo is cloned fresh on every run; locally put it in the repo root. Notebook 01 reads the Gemini key `GEMINI_API_KEY` from it (the name is `llm.key_env` in `config.yaml`); a real environment variable or a Colab secret of the same name also works.
 
 ## Workflow
 

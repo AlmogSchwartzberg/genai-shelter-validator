@@ -45,9 +45,10 @@ generation:
   feather: 2                   # px of blur on the mask edge when pasting the painted area back (0 = hard edge)
   min_paint_change: 0.04       # drop an image if the painted area changed less than this (generation did nothing; assumed value)
 
-llm:                           # attribute list (PRD 3.11): any OpenAI-compatible API. Key: Colab secret or env var OPENAI_API_KEY
-  model: gpt-4o                # open question (PRD 14)
-  base_url: null               # set for OpenRouter / Gemini etc.
+llm:                           # attribute list (PRD 3.11): any OpenAI-compatible API, Gemini by default
+  model: gemini-2.5-flash      # open question (PRD 14). Check it is still offered
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/   # Gemini's OpenAI-compatible endpoint
+  key_env: GEMINI_API_KEY      # name of the key in .env, an env var or a Colab secret
   n_per_list: 8
   temperature: 0.8
 
