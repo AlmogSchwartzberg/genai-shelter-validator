@@ -18,7 +18,7 @@ We test whether synthetic images generated with Stable Diffusion improve light f
 | `Code/03_finetune.ipynb` | Fine-tune detection models |
 | `Code/04_results.ipynb` | Results table and plots |
 
-Images, checkpoints and models are stored in Google Drive (`drive_root` in `config.yaml`), never in Git. Drive holds three folders, each created when first needed: `real`, `synthetic`, `results`.
+The real photos live in the repo, in `Data/real/` (`real_dir` in `config.yaml`), with their `annotations.json` and `split.json` (team decision, PRD 13; the photos are web images, so check the copyright risk before the repo goes public). Generated images, checkpoints and models are stored in Google Drive (`drive_root` in `config.yaml`), never in Git. Drive holds two folders, each created when first needed: `synthetic` and `results`.
 
 ## Getting started
 
@@ -36,7 +36,7 @@ Each team member works on their own branch and opens a PR to `dev`. Keep each no
 
 ## Synthetic data format
 
-Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `real/` (`*.jpg` and `annotations.json`, COCO, boxes proposed by `autolabel.prelabel` (`real/prelabels.json`) and reviewed by hand, class names as in `Data/objects_table.csv`); notebook 01 creates `real/split.json` once (seed 42, `train` / `val` / `test` lists of file names). Generation starts only from `train`. Photos are fitted into 512x512 without stretching (gray 114 padding, like YOLO letterboxing); boxes are shifted and scaled with the photo, and nothing is painted in the padding. `annotations.json` must give each photo's true width and height.
+Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/real/` in the repo (`*.jpg` and `annotations.json`, COCO, boxes proposed by `autolabel.prelabel` (`real/prelabels.json`) and reviewed by hand, class names as in `Data/objects_table.csv`); notebook 01 creates `real/split.json` once (seed 42, `train` / `val` / `test` lists of file names). Generation starts only from `train`. Photos are fitted into 512x512 without stretching (gray 114 padding, like YOLO letterboxing); boxes are shifted and scaled with the photo, and nothing is painted in the padding. `annotations.json` must give each photo's true width and height.
 
 | Path | Content |
 |---|---|

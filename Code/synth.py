@@ -2,7 +2,8 @@
 Code/01_generate.ipynb drives it. Everything except make_painter() runs without a GPU (see test_synth.py).
 
 Drive layout (drive_root):
-  real/                       real photos + annotations.json (COCO, boxes drawn by hand); split.json is written here
+  real/                       real photos + annotations.json (COCO, boxes proposed by Code/autolabel.py and reviewed by hand);
+                              split.json is written here. It lives in the repo (config real_dir, Data/real), not in Drive
                               (photos are fitted into image_size x image_size without stretching: gray padding, boxes shifted)
   synthetic/images/<id>.png   generated image, image_size x image_size
   synthetic/source_512/       fitted copy of the real photo each image started from (<stem>_<crc32 of the path>.png)
@@ -408,12 +409,14 @@ def read_jsonl(path):
     return recs
 
 
-def run(cfg, root, jobs, paint, limit=None, log=print):
+def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None):
     """Generate every job that has no record yet in metadata.jsonl or rejected.jsonl (resume after a disconnect).
     Image first, record second: a crash in between only repeats that one image. A job id that already has a record
     made with another seed, prompt or model (config or attributes changed since) is an error, not a silent skip.
+    The real photos are read from real_dir (config real_dir, in the repo), default root/real.
     -> number of new images."""
     root, g = Path(root), cfg["generation"]
+    real = Path(real_dir) if real_dir else root / "real"
     syn = root / "synthetic"
     (syn / "source_512").mkdir(parents=True, exist_ok=True)
     (syn / "images").mkdir(exist_ok=True)
@@ -428,7 +431,7 @@ def run(cfg, root, jobs, paint, limit=None, log=print):
             continue
         if limit is not None and made >= limit:
             break
-        img = load_photo(root / "real" / job["source"], g["image_size"])
+        img = load_photo(real / job["source"], g["image_size"])
         final, rec = render(job, img, paint, cfg)
         copy = root / rec["source"]
         if not copy.exists():

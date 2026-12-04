@@ -11,8 +11,8 @@ Output: {drive_root}/synthetic/labels/<image stem>.txt   YOLO lines, only for im
         {drive_root}/synthetic/autolabel.jsonl           one line per image: status ok|rejected, reason, boxes
         With images in synthetic/images/ this is the images/ + labels/ layout YOLO training reads. A rejected image
         has no label file: train only on images that have one (YOLO treats a missing label as background).
-Real photos: prelabel() proposes boxes with the same detector -> real/prelabels.json (COCO). A person reviews and
-corrects them in CVAT or Roboflow and exports COCO to real/annotations.json, which 01_generate reads.
+Real photos (config real_dir, in the repo): prelabel() proposes boxes with the same detector -> prelabels.json (COCO).
+A person reviews and corrects them in CVAT or Roboflow and exports COCO to annotations.json, which 01_generate reads.
 Class id = row order of Data/objects_table.csv (load_classes). Rerun resumes: an image is skipped only if its
 journal line says rejected, or says ok and its label file exists.
 """
@@ -155,12 +155,12 @@ def photos(real):
     return [p for p in sorted(Path(real).iterdir()) if p.suffix.lower() in (".jpg", ".jpeg", ".png")]
 
 
-def prelabel(cfg, root, names, detect):
-    """Detector proposals for every photo in real/ -> real/prelabels.json (COCO, category id = row in objects_table + 1).
+def prelabel(cfg, real_dir, names, detect):
+    """Detector proposals for every photo in real_dir -> real_dir/prelabels.json (COCO, category id = row in objects_table + 1).
     Only classes with a phrase in autolabel.prompts are proposed, so lookalikes are not: the detector cannot tell a
     fake from the real thing, the reviewer changes the class. A person must review every photo, and look for MISSING
     boxes too (generation paints into free space and training counts an unlabeled object as background)."""
-    real = Path(root) / "real"
+    real = Path(real_dir)
     prompts = cfg["autolabel"]["prompts"]
     unknown = [c for c in prompts if c not in names]
     if unknown:
@@ -182,8 +182,8 @@ def prelabel(cfg, root, names, detect):
     return {"images": len(images), "boxes": len(anns)}
 
 
-def roboflow_upload(root):
-    """Upload the photos in real/ with real/prelabels.json to an EXISTING Roboflow project, as predictions (to review,
+def roboflow_upload(real_dir):
+    """Upload the photos in real_dir with prelabels.json to an EXISTING Roboflow project, as predictions (to review,
     not ground truth). The team then corrects them in Roboflow and exports COCO to real/annotations.json.
     Settings come from the environment (.env): ROBOFLOW_API_KEY, ROBOFLOW_WORKSPACE, ROBOFLOW_PROJECT.
     The project is never created from here: that would use the default public license, and the photos are
@@ -195,7 +195,7 @@ def roboflow_upload(root):
     if missing:
         raise RuntimeError(f"Missing in .env or the environment: {', '.join(missing)} (see .env.example)")
     key, workspace, project = (os.environ[n] for n in names)
-    real = Path(root) / "real"
+    real = Path(real_dir)
     ws = Roboflow(api_key=key).workspace(workspace)
     try:
         ws.project(project)
