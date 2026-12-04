@@ -46,7 +46,7 @@ generation:
   min_paint_change: 0.04       # drop an image if the painted area changed less than this (generation did nothing; assumed value)
 
 llm:                           # attribute list (PRD 3.11): any OpenAI-compatible API, Gemini by default
-  model: gemini-2.5-flash      # open question (PRD 14). Check it is still offered
+  model: gemini-3.8-flash      # open question (PRD 14). Model names change: check the list at https://ai.google.dev/gemini-api/docs/models
   base_url: https://generativelanguage.googleapis.com/v1beta/openai/   # Gemini's OpenAI-compatible endpoint
   key_env: GEMINI_API_KEY      # name of the key in .env, an env var or a Colab secret
   n_per_list: 8
