@@ -22,11 +22,13 @@ metadata.jsonl line:
 Class id = row order of Data/objects_table.csv (0-based), the same as Code/autolabel.py.
 """
 import csv
+import hashlib
 import json
 import math
 import os
 import random
 import re
+import shutil
 import zlib
 from collections import Counter, defaultdict
 from itertools import zip_longest
@@ -35,13 +37,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+from autolabel import to_yolo
+
 EDITS = ("add_people", "add_furniture", "room_size", "room_style")
 # Region sizes for people / furniture at 512 px: (width range, height range, how many). Assumed values.
 REGIONS = {"add_people": ((40, 100), (120, 260), (1, 2)), "add_furniture": ((100, 240), (60, 150), (1, 1))}
 ATTR_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "room_style")
 # Phrases in these lists reach scene edits, where a new light, picture, bottle... would be an unlabeled class instance.
 SCENE_LISTS = ("lighting", "clutter", "people", "furniture", "room_style")
-UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
+UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|vases?|jars?|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
 PAD_GRAY = (114, 114, 114)  # the same gray YOLO letterboxing uses
 
 
@@ -107,6 +111,8 @@ def load_real(real_dir, names, size):
         boxes = []
         for a in anns[im["id"]]:
             x, y, w, h = a["bbox"]
+            if not (w > 0 and h > 0 and x >= 0 and y >= 0 and x + w <= im["width"] + 1 and y + h <= im["height"] + 1):
+                raise ValueError(f"{im['file_name']}: box {a['bbox']} is empty or outside the photo")
             boxes.append({"class": cats[a["category_id"]], "xyxy": [round(x * sx + ox, 1), round(y * sy + oy, 1), round((x + w) * sx + ox, 1), round((y + h) * sy + oy, 1)]})
         pad = [[0, 0, ox, size], [ox + nw, 0, size, size], [0, 0, size, oy], [0, oy + nh, size, size]]
         items.append({"file": im["file_name"], "boxes": boxes, "pad": [p for p in pad if p[2] > p[0] and p[3] > p[1]]})
@@ -237,6 +243,42 @@ def shrink_canvas(img, factor, size):
     mask = np.full((size, size), 255, np.uint8)
     mask[off:off + inner, off:off + inner] = 0
     return canvas, Image.fromarray(mask), inner / size, off
+
+
+def export_yolo(real_dir, out_dir, names, size, seed, test=0.2, val=0.1):
+    """The real photos in the layout Ultralytics trains on (PRD 3.8: COCO converted to YOLO):
+    out_dir/<train|val|test>/images/<file>.png + labels/<file>.txt and out_dir/data.yaml. Photos are fitted like
+    load_real, parts come from real/split.json. Stops if a photo is in no part or one photo is in two parts.
+    -> {"yaml", "fingerprint" of photos + labels + parts, "train" / "val" / "test": image paths}"""
+    real_dir, out_dir = Path(real_dir), Path(out_dir).resolve()
+    items = {i["file"]: i for i in load_real(real_dir, names, size)}
+    split = load_split(real_dir, list(items.values()), seed, test, val)
+    parts = ("train", "val", "test")
+    stale = sorted(set(items) - {f for part in parts for f in split[part]})
+    if stale:
+        raise ValueError(f"{len(stale)} photo(s) are in no part of split.json, e.g. {stale[:3]}: delete split.json to rebuild it")
+    seen, out, fingerprint = {}, {"yaml": str(out_dir / "data.yaml")}, hashlib.md5()
+    for part in parts:
+        shutil.rmtree(out_dir / part, ignore_errors=True)  # files of an older split would leak between parts
+        (out_dir / part / "images").mkdir(parents=True)
+        (out_dir / part / "labels").mkdir()
+        out[part] = []
+        for f in split[part]:
+            digest = hashlib.md5((real_dir / f).read_bytes()).hexdigest()
+            other_file, other_part = seen.setdefault(digest, (f, part))
+            if other_part != part:
+                raise ValueError(f"the same photo is in two parts: {other_file} ({other_part}) and {f} ({part})")
+            name = f.replace("/", "_")
+            image = out_dir / part / "images" / f"{name}.png"
+            load_photo(real_dir / f, size).save(image)
+            labels = "\n".join(to_yolo(names.index(b["class"]), b["xyxy"], size, size) for b in items[f]["boxes"])
+            (out_dir / part / "labels" / f"{name}.txt").write_text(labels)
+            fingerprint.update(f"{part} {f} {digest} {labels};".encode())
+            out[part].append(str(image))
+    data = {"path": out_dir.as_posix(), **{part: f"{part}/images" for part in parts}, "names": list(names)}
+    Path(out["yaml"]).write_text(json.dumps(data), encoding="utf8")  # JSON is valid YAML
+    out["fingerprint"] = fingerprint.hexdigest()[:8]
+    return out
 
 
 def box_change(a, b, boxes):

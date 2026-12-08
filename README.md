@@ -15,7 +15,7 @@ We test whether synthetic images generated with Stable Diffusion improve light f
 | `Data/attributes.json` | The approved LLM attribute list, committed after the team reviewed it. Notebook 01 works on `synthetic/attributes.json` in Drive and refuses to generate until a person sets `"reviewed": true` |
 | `Code/autolabel.py` | Verifies generated boxes with Grounding-DINO and writes YOLO labels; proposes boxes for real photos (`real/prelabels.json`) for a person to review, optionally uploaded to Roboflow (called from notebooks 01 and 02; input format in its docstring; test: `pytest Code/test_autolabel.py`) |
 | `Code/02_validate.ipynb` | Realism checks |
-| `Code/03_finetune.ipynb` | Fine-tune detection models |
+| `Code/03_finetune.ipynb` | Fine-tune detection models (so far: the YOLO baseline on real photos, with evaluation and error analysis) |
 | `Code/04_results.ipynb` | Results table and plots |
 
 The real photos live in the repo, in `Data/real/` (`real_dir` in `config.yaml`), with their `annotations.json` and `split.json` (team decision, PRD 13; the photos are web images, so check the copyright risk before the repo goes public). Generated images, checkpoints and models are stored in Google Drive (`drive_root` in `config.yaml`), never in Git. Drive holds two folders, each created when first needed: `synthetic` and `results`.
@@ -25,6 +25,10 @@ The real photos live in the repo, in `Data/real/` (`real_dir` in `config.yaml`),
 1. Open [`00_environment_check.ipynb` in Colab](https://colab.research.google.com/github/AlmogSchwartzberg/genai-shelter-validator/blob/dev/Code/00_environment_check.ipynb).
 2. Runtime > Change runtime type > **T4 GPU**.
 3. Runtime > Run all. The last cell prints a pass/fail summary.
+
+## YOLO baseline
+
+Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. Training, validation and test use real photos only. Metrics, the confusion matrix and a grid of the worst test photos are written to `results/` in Drive. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
 
 ## API keys
 
