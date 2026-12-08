@@ -12,7 +12,7 @@ We test whether synthetic images generated with Stable Diffusion improve light f
 | `Code/00_environment_check.ipynb` | Checks GPU, packages, Drive, generation and detection |
 | `Code/01_generate.ipynb` | Generate synthetic images (attribute list from an LLM, method A, method B) |
 | `Code/synth.py` | Generation logic used by notebook 01 (test: `pytest Code/test_synth.py`, no GPU needed) |
-| `Data/attributes.json` | The approved LLM attribute list, committed after the team reviewed it. Notebook 01 works on `synthetic/attributes.json` in Drive and refuses to generate until a person sets `"reviewed": true` |
+| `Data/prompts.json` | The approved LLM attribute list, committed after the team reviewed it. Notebook 01 works on `synthetic/prompts.json` in Drive and refuses to generate until a person sets `"reviewed": true` |
 | `Code/autolabel.py` | Verifies generated boxes with Grounding-DINO and writes YOLO labels; proposes boxes for real photos (`real/prelabels.json`) for a person to review, optionally uploaded to Roboflow (called from notebooks 01 and 02; input format in its docstring; test: `pytest Code/test_autolabel.py`) |
 | `Code/02_validate.ipynb` | Realism checks |
 | `Code/03_finetune.ipynb` | Fine-tune detection models (so far: the YOLO baseline on real photos, with evaluation and error analysis) |
@@ -49,7 +49,7 @@ Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/
 | `synthetic/metadata.jsonl` | One JSON per image that **passed** the generation filter |
 | `synthetic/rejected.jsonl` | Same record for images the filter dropped; the reason is in `filter.reasons` |
 | `synthetic/source_512/` | The real photo each image started from, fitted to 512x512 (file name `<stem>_<hash of the path>.png`) |
-| `synthetic/attributes.json` | Working copy of the attribute list |
+| `synthetic/prompts.json` | Working copy of the attribute list |
 
 Class id = row order of `Data/objects_table.csv`, starting at 0. Ids look like `fire_extinguisher_0007` (method `add_objects`) or `add_people_0012` (method `scene_edits`).
 
