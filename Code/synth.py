@@ -214,12 +214,23 @@ def overlap(a, b, margin=0):
     return a[0] - margin < b[2] and b[0] - margin < a[2] and a[1] - margin < b[3] and b[1] - margin < a[3]
 
 
-def place(rng, size, w, h, avoid, y_min=0, margin=8, tries=60):
+def band_rows(size, pad, h, band, margin=8):
+    """(lowest, highest) y of the top edge of an h px box whose centre is inside `band`: two fractions of the photo
+    height without its gray border (`pad`), 0 = top. Kept `margin` px off the border, where nothing may be painted."""
+    top = max((p[3] for p in pad if p[1] == 0 and p[3] < size), default=0)
+    bottom = min((p[1] for p in pad if p[3] == size and p[1] > 0), default=size)
+    first = top + margin if top else 0
+    last = max(first, (bottom - margin if bottom < size else size) - h)
+    return [min(max(round(top + f * (bottom - top) - h / 2), first), last) for f in band]
+
+
+def place(rng, size, w, h, avoid, y_min=0, margin=8, tries=60, y_max=None):
     """Random w x h box fully inside the image and at least `margin` px away from every box in `avoid`."""
     if w > size or h > size:
         return None
+    y_max = size - h if y_max is None else min(y_max, size - h)
     for _ in range(tries):
-        x0, y0 = rng.randint(0, size - w), rng.randint(min(y_min, size - h), size - h)
+        x0, y0 = rng.randint(0, size - w), rng.randint(min(y_min, y_max), y_max)
         box = [x0, y0, x0 + w, y0 + h]
         if not any(overlap(box, a, margin) for a in avoid):
             return box
@@ -355,7 +366,9 @@ def plan_jobs(cfg, rows, attrs, items, split):
             lo, hi = size_range(row)
             long_side, aspect = rng.randint(lo, hi), g["aspect"].get(name, 1.0)
             w, h = (round(long_side * aspect), long_side) if aspect < 1 else (long_side, round(long_side / aspect))
-            box = place(rng, size, w, h, [b["xyxy"] for b in src["boxes"]] + src["pad"])
+            # ponytail: height only, it cannot tell a wall from a person. Segment the scene if the pilot shows that matters.
+            y_min, y_max = band_rows(size, src["pad"], h, g.get("height_band", {}).get(name, (0.0, 1.0)))
+            box = place(rng, size, w, h, [b["xyxy"] for b in src["boxes"]] + src["pad"], y_min=y_min, y_max=y_max)
             if not box:
                 return None
             prompt, used = make_prompt("add_objects", attrs, rng, name)

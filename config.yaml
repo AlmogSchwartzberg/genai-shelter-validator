@@ -40,6 +40,17 @@ generation:
     drinking_water: 0.5
     gas_cylinder: 0.45
     glass_item: 0.8
+  height_band:                 # add_objects: where the box centre may be, as a fraction of the photo height (0 = top)
+    fire_extinguisher: [0.3, 0.6]    # from about the 10-90% range of the real boxes (only 6 extinguishers)
+    fake_extinguisher: [0.3, 0.6]    # no real example: same as the extinguisher
+    vent_cover: [0.1, 0.45]
+    vent_no_cover: [0.1, 0.4]
+    shelter_sign: [0.1, 0.45]        # no real example: same as wrong_sign
+    wrong_sign: [0.1, 0.45]
+    light_fixture: [0.0, 0.3]
+    drinking_water: [0.45, 0.7]
+    gas_cylinder: [0.65, 0.9]        # no real example: on the floor (assumed)
+    glass_item: [0.25, 0.55]
   exclude_classes: []          # add shelter_sign and wrong_sign here if the Hebrew feasibility run fails (PRD 3.2)
   room_scale_factors: [1.3, 1.6, 2.0]   # room_size: the photo shrinks by 1/factor, the border is outpainted
   edit_strength: {room_style: 0.75}     # 1.0 repaints the whole mask; lower keeps more of the room (others use 1.0)

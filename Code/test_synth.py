@@ -169,6 +169,19 @@ def test_nothing_is_painted_in_the_gray_border(tmp_path):
         assert not any(synth.overlap(p, pad) for p in j["paint_boxes"] for pad in j["pad"])
 
 
+def test_objects_are_placed_at_a_sensible_height(tmp_path):
+    _, items, split = setup(tmp_path)  # the photo fills rows 64-448
+    jobs = synth.plan_jobs(small_cfg(images_per_class=20), ROWS, ATTRS, items, split)
+    centre = {}
+    for j in jobs:
+        if j["method"] == "add_objects":
+            x0, y0, x1, y1 = j["paint_boxes"][0]
+            centre.setdefault(j["cls"], []).append(((y0 + y1) / 2 - 64) / 384)
+    assert max(centre["light_fixture"]) <= 0.35  # a box near the border is pushed 8 px into the photo
+    assert min(centre["gas_cylinder"]) >= 0.6
+    assert synth.band_rows(512, [], 100, (0.0, 1.0)) == [0, 412]  # no band, no border: anywhere
+
+
 def test_room_style_mask_keeps_a_grid_margin_around_boxes_and_the_border(tmp_path):
     _, items, split = setup(tmp_path)
     cfg = small_cfg()
