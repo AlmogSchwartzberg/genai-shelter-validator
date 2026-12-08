@@ -250,3 +250,55 @@ def test_load_env(tmp_path, monkeypatch):
     synth.load_env(tmp_path / "missing.env")
     import os
     assert (os.environ["OPENAI_API_KEY"], os.environ["OTHER"], os.environ["KEPT"]) == ("sk-test", "x y", "old")
+
+
+def test_real_boxes_that_are_empty_or_outside_the_photo_stop_the_run(tmp_path):
+    real = make_real(tmp_path)
+    for bbox in ([400, 300, 0, 150], [750, 300, 80, 150], [-5, 300, 80, 150]):
+        coco = json.load(open(real / "annotations.json"))
+        coco["annotations"][0]["bbox"] = bbox
+        json.dump(coco, open(real / "annotations.json", "w"))
+        with pytest.raises(ValueError, match="p0.jpg"):
+            synth.load_real(real, NAMES, 512)
+
+
+def test_export_yolo_follows_the_shared_split(tmp_path):
+    real = make_real(tmp_path)
+    out = synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 42)
+    split = json.load(open(real / "split.json"))
+    for part in ("train", "val", "test"):
+        assert [Path(p).name for p in out[part]] == [f"{f}.png" for f in split[part]]
+        for p in map(Path, out[part]):
+            assert Image.open(p).size == (512, 512)
+            label = p.parent.parent / "labels" / f"{p.stem}.txt"
+            assert label.read_text() == "0 0.550000 0.593750 0.100000 0.187500"
+    data = yaml.safe_load(open(out["yaml"]))
+    assert data["names"] == NAMES and (Path(data["path"]) / data["test"]).is_dir()
+
+
+def test_export_yolo_rebuild_drops_old_files_and_fingerprint_follows_the_labels(tmp_path):
+    real = make_real(tmp_path)
+    a = synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 42)
+    assert synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 42)["fingerprint"] == a["fingerprint"]
+    coco = json.load(open(real / "annotations.json"))
+    coco["annotations"][0]["bbox"] = [100, 100, 80, 150]
+    json.dump(coco, open(real / "annotations.json", "w"))
+    (real / "split.json").unlink()
+    b = synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 7)
+    assert b["fingerprint"] != a["fingerprint"]
+    assert len(list((tmp_path / "yolo").rglob("*.png"))) == 10
+
+
+def test_export_yolo_stops_on_a_stale_split_or_a_copy_across_parts(tmp_path):
+    real = make_real(tmp_path)
+    synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 42)
+    split = json.load(open(real / "split.json"))
+    original = (real / split["train"][0]).read_bytes()
+    (real / split["train"][0]).write_bytes((real / split["test"][0]).read_bytes())
+    with pytest.raises(ValueError, match="same photo"):
+        synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 42)
+    (real / split["train"][0]).write_bytes(original)
+    split["train"] = split["train"][1:]
+    json.dump(split, open(real / "split.json", "w"))
+    with pytest.raises(ValueError, match="delete split.json"):
+        synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 42)

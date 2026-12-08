@@ -41,6 +41,21 @@ def iou(a, b):
     return inter / union if union > 0 else 0.0
 
 
+def error_rates(images, lookalike_of, forbidden, threshold=0.5):
+    """The two project errors (PRD 3.9). images: [(ground truth, predictions)], each a list of (class name, xyxy).
+    Every ground-truth object is checked against all predictions, not against a one-to-one match: the detector can put
+    two classes on one object. A lookalike is a false confirmation if any box of the object it imitates overlaps it;
+    a forbidden object is missed only if no box of any forbidden class overlaps it (the shelter is invalid either way).
+    -> [{"error", "rate" (nan with no such object), "of_objects"}]"""
+    def rate(cls, wanted, found):
+        hits = [any(p in wanted and iou(box, b) >= threshold for p, b in preds) == found
+                for gt, preds in images for c, box in gt if c == cls]
+        return {"rate": sum(hits) / len(hits) if hits else math.nan, "of_objects": len(hits)}
+
+    return ([{"error": f"{l} detected as {r}", **rate(l, {r}, True)} for l, r in lookalike_of.items()]
+            + [{"error": f"{c} not detected", **rate(c, set(forbidden), False)} for c in forbidden])
+
+
 def clip_box(xyxy, w, h):
     """Box clipped to the image, or None if a coordinate is not finite or less than 2 px is left."""
     x0, y0, x1, y1 = (float(v) for v in xyxy)

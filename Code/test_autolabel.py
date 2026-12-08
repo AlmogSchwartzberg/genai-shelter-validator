@@ -1,5 +1,6 @@
 """Run: pytest Code/test_autolabel.py  (no GPU, no model: the detector is a stub)."""
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -152,3 +153,21 @@ def test_roboflow_upload(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="Create it in the Roboflow UI"):
         al.roboflow_upload(real)
     assert len(calls) == 1  # nothing is created or uploaded when the project does not exist
+
+
+def test_error_rates_count_any_overlapping_prediction_not_only_the_top_one():
+    glass, water, fake = [0, 0, 10, 10], [20, 0, 30, 10], [40, 0, 50, 10]
+    images = [
+        # glass: a more confident "water" box and a "glass" box on the same object -> detected
+        ([("glass_item", glass)], [("drinking_water", glass), ("glass_item", glass)]),
+        # glass seen as the other forbidden object -> still detected; a lookalike also seen as the real one -> confirmed
+        ([("glass_item", water), ("fake_extinguisher", fake)],
+         [("gas_cylinder", water), ("fake_extinguisher", fake), ("fire_extinguisher", fake)]),
+        # glass with only a non-forbidden box, and a prediction elsewhere -> missed
+        ([("glass_item", glass)], [("drinking_water", glass), ("glass_item", fake)]),
+    ]
+    rates = al.error_rates(images, {"fake_extinguisher": "fire_extinguisher"}, ["gas_cylinder", "glass_item"])
+    got = {r["error"]: (r["rate"], r["of_objects"]) for r in rates}
+    assert got["fake_extinguisher detected as fire_extinguisher"] == (1.0, 1)
+    assert got["glass_item not detected"] == (pytest.approx(1 / 3), 3)
+    assert math.isnan(got["gas_cylinder not detected"][0]) and got["gas_cylinder not detected"][1] == 0
