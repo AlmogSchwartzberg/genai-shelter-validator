@@ -1,7 +1,9 @@
 """Run: pytest Code/test_synth.py  (no GPU, no model: the painter is a stub)."""
 import json
 import random
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -145,6 +147,39 @@ def test_a_leaking_model_or_a_blank_image_is_rejected_with_a_reason(tmp_path):
     assert all((tmp_path / f"synthetic/images/{j['id']}.png").exists() for j in jobs)  # dropped images stay on disk
     assert synth.coverage(tmp_path, ROWS)["rejected_reasons"] == {
         "pixels inside a protected box changed by #": 2, "image is blank (safety checker or failed generation)": 1}
+
+
+def test_a_black_painted_area_is_rejected_though_the_photo_around_it_is_fine(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg()
+    job = next(j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["method"] == "add_objects")
+
+    def black_inside(canvas, mask, job):  # the safety checker's black crop, pasted back into the photo
+        return Image.composite(Image.new("RGB", canvas.size), canvas, mask)
+
+    rec = synth.render(job, synth.load_photo(real / job["source"], 512), black_inside, cfg)[1]
+    assert rec["filter"]["reasons"] == ["image is blank (safety checker or failed generation)"]
+
+
+def test_inpaint_is_called_with_the_mask_crop(monkeypatch):
+    seen = {}
+
+    class Pipe:
+        from_pretrained = classmethod(lambda cls, *a, **k: cls())
+        to = lambda self, device: self
+
+        def __call__(self, **kw):
+            seen.update(kw)
+            return SimpleNamespace(images=[kw["image"]])
+
+    torch = SimpleNamespace(float16=None, float32=None, cuda=SimpleNamespace(is_available=lambda: False),
+                            Generator=lambda device: SimpleNamespace(manual_seed=lambda seed: None))
+    names = ("ControlNetModel", "StableDiffusionControlNetInpaintPipeline", "StableDiffusionGLIGENPipeline")
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setitem(sys.modules, "diffusers", SimpleNamespace(AutoPipelineForInpainting=Pipe, **dict.fromkeys(names)))
+    job = {"method": "add_objects", "prompt": "p", "negative": "n", "seed": 1, "strength": 1.0}
+    synth.make_painter(CFG)(Image.new("RGB", (512, 512)), Image.new("L", (512, 512), 255), job)
+    assert seen["padding_mask_crop"] == 32
 
 
 def test_photos_are_fitted_not_stretched(tmp_path):
