@@ -32,6 +32,32 @@
 
 **#2 RT-DETR (גלאי ה-Transformer שלנו), #1 Grounding DINO (סימון אוטומטי), #9 Fang et al. (הרעיון שלנו, ומצוטט), #10 TNO (הניסוי הכי דומה).** את #9 מציגים רק אחרי שמישהו קרא את המאמר; עד אז במקומו #7 Gen2Det. #6 רק אחרי קריאה ואימות. #8 מתאים כאזכור בשורה אחת.
 
+## טקסט לשקפים
+
+### Slide 1: Related Work
+
+| Paper | Task, data | Main result | Limitation |
+|---|---|---|---|
+| RT-DETR (2024) | Real-time detection, COCO | 53.1 AP at 108 FPS | Weaker on small objects |
+| Grounding DINO (2023) | Detection from text, COCO | 52.5 AP without training on COCO | False positives |
+| Fang et al. (2024) | Diffusion data for few-shot detection, COCO | +18.0% mAP with 5 images per class | (fill after reading) |
+| TNO (2026) | AI image editing, 360 real vehicle photos | mAP 56.8 real only, 62.6 no AI, 69.9 AI | Mostly close-up test photos |
+
+### Slide 2: What we learned, what we do
+
+| We learned | We do |
+|---|---|
+| Transformer detectors struggle with small objects | Compare RT-DETR with YOLO and Faster R-CNN, check small objects |
+| Text-based detectors make mistakes | Use Grounding DINO to label and filter, and verify it |
+| Generated images help when real data is scarce | Generate images and filter bad ones |
+| AI editing can beat simple augmentation | Compare real only, classical augmentation and AI |
+
+**We found no paper that tests this on shelter equipment and look-alikes.**
+
+**בעל פה:** "המאמרים הראו שתמונות AI יכולות לעזור כשיש מעט תמונות אמיתיות, ואנחנו בודקים אם זה נכון גם במקלטים."
+
+**לפני הצגה:** שקף 2 הוא התוכנית (עוד לא נוצרו תמונות ו-RT-DETR לא רץ), ושורת Fang נשענת על התקציר בלבד.
+
 ## הערות והסתייגויות
 
 - הוצאו בגלל שנת הפרסום (המספרים בטבלה נשמרו כמו שהיו): #3 Is synthetic data ready for image recognition (2022, וגם עוסק בסיווג), #4 DALL-E for Detection (2022), #5 Nath et al., ציוד מגן באתרי בנייה (2020, YOLOv3).
