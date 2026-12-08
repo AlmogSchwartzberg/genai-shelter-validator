@@ -23,6 +23,7 @@ generation:
   controlnet: lllyasviel/control_v11p_sd15_inpaint
   controlnet_base: stable-diffusion-v1-5/stable-diffusion-v1-5
   gligen: masterful/gligen-1-4-inpainting-text-box
+  padding_mask_crop: 32        # inpaint: margin in px of the crop around the mask that is enlarged and painted
   steps: 30
   guidance_scale: 7.5
   negative_prompt: "text, watermark, blurry, deformed, cartoon, drawing, painting"
