@@ -28,7 +28,7 @@ generation:
   negative_prompt: "text, watermark, blurry, deformed, cartoon, drawing, painting"
   class_negative:              # image models ignore "without", so the missing part goes in the negative prompt
     fake_extinguisher: "hose, pressure gauge, handle, nozzle"
-    vent_no_cover: "cover, grille, louvers, panel"
+    vent_no_cover: "cover, grille, louvers, panel, fan"
   aspect:                      # box width / height per class; the table only has the size range (assumed values)
     fire_extinguisher: 0.4
     fake_extinguisher: 0.4
