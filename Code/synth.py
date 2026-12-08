@@ -45,7 +45,7 @@ REGIONS = {"add_people": ((40, 100), (120, 260), (1, 2)), "add_furniture": ((100
 ATTR_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "room_style")
 # Phrases in these lists reach scene edits, where a new light, picture, bottle... would be an unlabeled class instance.
 SCENE_LISTS = ("lighting", "clutter", "people", "furniture", "room_style")
-UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
+UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|vases?|jars?|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
 PAD_GRAY = (114, 114, 114)  # the same gray YOLO letterboxing uses
 
 
