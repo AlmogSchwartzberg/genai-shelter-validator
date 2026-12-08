@@ -73,7 +73,7 @@ augmentation:          # mode 5, classical, no GenAI (PRD 3.9)
   conditions: [dark, bright, side_light, glare, blur, noise]
 
 detection:
-  models:              # need at least 3, at least one Transformer-based (PRD 3.8); third is an open question
+  models:              # need at least 3, at least one Transformer-based (PRD 3.8); third is Faster R-CNN, listed here once its code exists
     - PekingU/rtdetr_r50vd   # Transformer, Hugging Face
     - yolov8s.pt             # YOLO via Ultralytics, not Hugging Face; size is an open question
   batch_size: 4
