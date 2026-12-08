@@ -3,6 +3,11 @@ data/
 *.png
 *.jpg
 *.jpeg
+# ...but the EDA figures are results and belong in Git
+!Results/**/*.png
+!Visuals/**/*.png
+# ...except the sample grids: they show the photos themselves, so they stay in Drive
+Visuals/eda/samples_*.png
 *.pt
 *.pth
 *.ckpt
