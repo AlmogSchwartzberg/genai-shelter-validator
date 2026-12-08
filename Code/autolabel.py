@@ -70,6 +70,20 @@ def to_yolo(class_id, xyxy, w, h):
     return f"{class_id} {(x0 + x1) / 2 / w:.6f} {(y0 + y1) / 2 / h:.6f} {(x1 - x0) / w:.6f} {(y1 - y0) / h:.6f}"
 
 
+def read_yolo(path):
+    """A label file -> [(class id, [xc, yc, w, h]), ...]. A broken line is a ValueError that names it."""
+    out = []
+    for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            cid, xc, yc, w, h = line.split()
+            out.append((int(cid), [float(xc), float(yc), float(w), float(h)]))
+        except ValueError:
+            raise ValueError(f"{path} line {n}: expected 'class xc yc w h', got {line!r}") from None
+    return out
+
+
 def read_jsonl(path):
     """Lines as dicts. A half-written last line (disconnect) is ignored; a bad line anywhere else is an error."""
     if not path.exists():

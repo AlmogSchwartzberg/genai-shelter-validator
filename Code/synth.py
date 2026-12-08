@@ -141,6 +141,14 @@ def load_split(real_dir, items, seed, test=0.2, val=0.1):
     return split
 
 
+def source_part(source_real, split_of):
+    """Which part of the real split a synthetic image was built from, or None when that cannot be told.
+    run() writes source_real as real/<file name in annotations.json>. split_of: {file name: part}."""
+    if not isinstance(source_real, str):
+        return None
+    return split_of.get(source_real.replace("\\", "/").removeprefix("real/"))
+
+
 def validate_attributes(attrs, names):
     """Raises on a wrong structure; returns warnings: negations (Stable Diffusion ignores 'no'/'without') and words in
 scene-edit lists that name a class object (light, picture, mirror, bottle...), which would be painted without a box."""

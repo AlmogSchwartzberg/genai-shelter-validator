@@ -302,3 +302,15 @@ def test_export_yolo_stops_on_a_stale_split_or_a_copy_across_parts(tmp_path):
     json.dump(split, open(real / "split.json", "w"))
     with pytest.raises(ValueError, match="delete split.json"):
         synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 42)
+
+
+def test_source_part_finds_the_split_part_of_a_synthetic_source():
+    split_of = {"p1.jpg": "test", "images/p2.jpg": "val"}
+    assert synth.source_part("real/p1.jpg", split_of) == "test"
+    assert synth.source_part("real/images/p2.jpg", split_of) == "val"  # a COCO file name may hold a folder
+    assert synth.source_part(r"real\images\p2.jpg", split_of) == "val"
+
+
+@pytest.mark.parametrize("source", ["real/other.jpg", "synthetic/source_512/p1_0a.png", None, float("nan")])
+def test_source_part_is_none_when_the_source_cannot_be_told(source):
+    assert synth.source_part(source, {"p1.jpg": "test"}) is None
