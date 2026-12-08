@@ -152,7 +152,7 @@ def test_a_leaking_model_or_a_blank_image_is_rejected_with_a_reason(tmp_path):
 def test_a_black_painted_area_is_rejected_though_the_photo_around_it_is_fine(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    job = next(j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["method"] == "add_objects")
+    job = next(j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["method"] == "add_objects")
 
     def black_inside(canvas, mask, job):  # the safety checker's black crop, pasted back into the photo
         return Image.composite(Image.new("RGB", canvas.size), canvas, mask)
