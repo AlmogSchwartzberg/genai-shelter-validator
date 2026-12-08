@@ -432,7 +432,7 @@ def render(job, src_img, paint, cfg):
     reasons = []
     if changed > g["box_change_threshold"]:
         reasons.append(f"pixels inside a protected box changed by {changed:.2f}")
-    if np.asarray(raw).std() < 3:
+    if np.asarray(raw)[inside].max() < 3:  # black painted area (safety checker); the rest is the real photo
         reasons.append("image is blank (safety checker or failed generation)")
     elif paint_change < g["min_paint_change"]:
         reasons.append(f"painted area barely changed ({paint_change:.3f})")
@@ -548,7 +548,10 @@ def make_painter(cfg):
         common = dict(prompt=job["prompt"], negative_prompt=job["negative"], num_inference_steps=g["steps"],
                       guidance_scale=g["guidance_scale"], generator=torch.Generator(device).manual_seed(job["seed"]))
         if kind == "inpaint":
-            return pipe(kind)(image=canvas, mask_image=mask, strength=job["strength"], height=size, width=size, **common).images[0]
+            # padding_mask_crop: paints an enlarged crop around the mask and copies every pixel outside the mask from canvas.
+            # Without it the 9-channel model shifts the whole image, and box_change drops good images.
+            return pipe(kind)(image=canvas, mask_image=mask, strength=job["strength"], height=size, width=size,
+                              padding_mask_crop=g["padding_mask_crop"], **common).images[0]
         if kind == "controlnet":
             a, m = np.asarray(canvas, np.float32) / 255, np.asarray(mask.convert("L"), np.float32) / 255
             a[m > 0.5] = -1.0  # masked pixels are -1 in the control image (diffusers ControlNet inpaint recipe)
