@@ -8,4 +8,4 @@ wrong_sign,lookalike,shelter_sign,sign with different text,other sign in the sam
 light_fixture,required,,ceiling or wall light fixture (presence only; working state is not visible),ceiling or wall,40-150 px (estimate),inpaint with box prompt,"HFC: ""לוודא שהתאורה תקינה"" (presence only)"
 drinking_water,required,,bottle or container that looks like drinking water in any material,on floor or shelf,30-120 px (estimate),inpaint with box prompt,team choice (not in Home Front Command page)
 gas_cylinder,forbidden,,gas cylinder,stored inside or near the shelter,60-200 px (estimate),inpaint with box prompt,"HFC: ""מיכלי גז במרחק של פחות משלושה מטרים מפתחי המקלט, יש לפנות"" (any cylinder in the image counts)"
-glass_item,forbidden,,mirror or framed picture with glass,hung on wall,80-300 px (estimate),inpaint with box prompt,"HFC: ""אין לתלות פריטי זכוכית או קרמיקה שעלולים להתנפץ"""
+glass_item,forbidden,,"any glass object: mirror, framed picture, vase, jar or bottle","hung on a wall or standing on a shelf, table or floor",30-300 px (estimate),inpaint with box prompt,"HFC: ""אין לתלות פריטי זכוכית או קרמיקה שעלולים להתנפץ"""

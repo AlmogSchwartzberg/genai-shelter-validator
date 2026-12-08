@@ -11,6 +11,13 @@ data/
 *.ckpt
 *.safetensors
 
+# ...except the real photos the team decided to keep in the repo (PRD 13). The first line also keeps a
+# case-insensitive checkout (Windows) from treating Data/ as the ignored data/ above
+!Data/
+!Data/real/*.jpg
+!Data/real/*.jpeg
+!Data/real/*.png
+
 # Python / Jupyter
 __pycache__/
 .ipynb_checkpoints/
