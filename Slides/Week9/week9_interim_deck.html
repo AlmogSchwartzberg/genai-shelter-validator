@@ -18173,6 +18173,49 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 .ref-t small{display:block; font:500 16px monospace; color:var(--fg-muted); margin-block-start:4px}
 
 </style>
+
+<style>
+/* === WEEK 9 · round 3: milestone timeline, exploded stack, risk matrix === */
+.mt{position:relative; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:1fr 30px 1fr; column-gap:12px; align-self:stretch; min-block-size:0}
+.mt-line{position:absolute; inset-inline:0; inset-block-start:calc(50% - 1.5px); block-size:0; border-top:3px solid var(--accent)}
+.mt-dot{grid-row:2; justify-self:center; align-self:center; inline-size:24px; block-size:24px; border-radius:50%; background:var(--accent); border:4px solid var(--bg); box-shadow:0 0 0 2px var(--accent); position:relative}
+.mt-card{position:relative; justify-self:center; inline-size:128%; padding:12px 14px 14px; border:1.5px solid var(--accent); border-radius:14px; background:var(--bg-elev); display:grid; gap:3px; align-content:start}
+.mt-card.up{align-self:end; margin-block-end:24px}
+.mt-card.down{align-self:start; margin-block-start:24px}
+.mt-card::after{content:''; position:absolute; inset-inline-start:50%; block-size:24px; border-inline-start:2px dashed var(--accent)}
+.mt-card.up::after{inset-block-start:100%}
+.mt-card.down::after{inset-block-end:100%}
+.mt-date{font:800 16px var(--font-head); letter-spacing:.1em; text-transform:uppercase; color:var(--accent)}
+.mt-card h3{font:800 20px/1.15 var(--font-head); text-transform:uppercase; color:var(--fg)}
+.mt-card p{font-size:17px; line-height:1.3; color:var(--fg-muted)}
+.mt-card.is-now{background:var(--accent)}
+.mt-card.is-now .mt-date,.mt-card.is-now h3,.mt-card.is-now p{color:var(--on-accent)}
+.mt-card.is-now::after{border-color:var(--accent)}
+
+.l-stack{grid-template-columns:.85fr 1.15fr; grid-template-rows:auto 1fr auto}
+.l-risk{grid-template-columns:.9fr 1.1fr; grid-template-rows:auto 1fr auto}
+.cap-wide{grid-column:1 / -1}
+.stack,.quad{inline-size:100%; block-size:auto; max-block-size:360px}
+.l-stack .figure-card,.l-risk .figure-card{min-block-size:0; padding:8px}
+.l-stack .stack,.l-risk .quad{block-size:100%; max-block-size:none}
+.ly rect{fill:var(--bg-elev); fill-opacity:.92; stroke:var(--accent); stroke-width:2}
+.ly-photo rect:first-child{fill:var(--bg-elev-2)}
+.ly-grid line{stroke:color-mix(in srgb,var(--accent) 35%,transparent); stroke-width:1}
+.ly .ly-mask{fill:color-mix(in srgb,var(--accent) 22%,transparent); stroke-dasharray:4 3}
+.ly .ly-obj{fill:var(--accent)}
+.ly .ly-hl{fill:var(--on-accent); stroke:none}
+.ly .ly-box{fill:none; stroke-width:3.5}
+.ly .ly-tag{fill:var(--accent); stroke:none}
+.bd{fill:var(--accent)}
+.bd-t{fill:var(--on-accent); font-family:var(--font-head); font-weight:800}
+.steps5{list-style:none; margin:0; padding:0; display:grid; gap:10px; align-content:center}
+.steps5 li{display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start}
+.steps5 .sn{inline-size:38px; block-size:38px; border-radius:50%; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; font:800 20px var(--font-head)}
+.steps5 b{font:800 21px/1.2 var(--font-head); text-transform:uppercase; color:var(--fg); margin-inline-end:10px}
+.steps5 p{font-size:19px; line-height:1.3; color:var(--fg-muted); margin-block-start:2px}
+.steps5.risks b{text-transform:none; font-size:21px; display:block; font-family:var(--font-body); font-weight:700}
+.q-hot{fill:color-mix(in srgb,var(--accent) 14%,transparent)}
+</style>
 </head>
 
 <body data-theme="long-table">
@@ -18262,24 +18305,31 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
     </section>
 
     <!-- 4 · progress -->
-    <section class="slide" data-layout="compare" aria-roledescription="slide" aria-hidden="true">
+    <section class="slide" data-layout="timeline" aria-roledescription="slide" aria-hidden="true">
       <span class="ph-flag">PLACEHOLDER on this slide</span>
       <div class="slide-inner l-chart">
         <header>
           <span class="eyebrow" data-anim="fade">Progress since the proposal</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">What changed after week 5</h2>
+          <h2 class="headline" data-anim="rise" data-delay="110">Five weeks, from proposal to interim</h2>
         </header>
-        <div class="cmp">
-          <div class="cmp-head"><span>Week 5 proposal</span><span></span><span>Now</span></div>
-          <div class="cmp-row" data-anim="lead" data-delay="300"><div class="cmp-old"><small>Third detector</small>To be chosen</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new">Faster R-CNN, joining YOLO and RT-DETR</div></div>
-          <div class="cmp-row" data-anim="lead" data-delay="420"><div class="cmp-old"><small>Success targets</small>Numeric targets in the PRD</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new">Direction only: synthetic data should raise accuracy</div></div>
-          <div class="cmp-row" data-anim="lead" data-delay="540"><div class="cmp-old"><small>Glass class</small>Mirror or framed glass</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new">Any glass item, as one class</div></div>
-          <div class="cmp-row" data-anim="lead" data-delay="660"><div class="cmp-old"><small>Look-alike naming</small>&ldquo;Fake&rdquo; extinguisher</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new is-ph"><span class="ph-tag">PLACEHOLDER</span> new name not chosen</div></div>
-          <div class="cmp-row" data-anim="lead" data-delay="780"><div class="cmp-old is-ph"><small>Planned vs. done</small><span class="ph-tag">PLACEHOLDER</span> plan from week 5</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new is-ph"><span class="ph-tag">PLACEHOLDER</span> what was actually done</div></div>
+        <div class="mt">
+          <i class="mt-line grow-x" style="--d:300ms"></i>
+<article class="mt-card up" style="grid-column:1; grid-row:1" data-anim="rise" data-delay="500"><span class="mt-date">16 Nov</span><h3>Proposal deck</h3><p>Week 5 proposal merged</p></article>
+<i class="mt-dot" style="grid-column:1" data-anim="pop" data-delay="380"></i>
+<article class="mt-card down" style="grid-column:2; grid-row:3" data-anim="sink" data-delay="720"><span class="mt-date">4 Dec</span><h3>Data and generator</h3><p>Real photos from Roboflow and the generation code merged</p></article>
+<i class="mt-dot" style="grid-column:2" data-anim="pop" data-delay="600"></i>
+<article class="mt-card up" style="grid-column:3; grid-row:1" data-anim="rise" data-delay="940"><span class="mt-date">8 Dec</span><h3>Baseline and EDA</h3><p>YOLO baseline on real photos and the EDA notebook merged</p></article>
+<i class="mt-dot" style="grid-column:3" data-anim="pop" data-delay="820"></i>
+<article class="mt-card down" style="grid-column:4; grid-row:3" data-anim="sink" data-delay="1160"><span class="mt-date">8 Dec</span><h3>Third detector</h3><p>Faster R-CNN joins YOLO and RT-DETR</p></article>
+<i class="mt-dot" style="grid-column:4" data-anim="pop" data-delay="1040"></i>
+<article class="mt-card up" style="grid-column:5; grid-row:1" data-anim="rise" data-delay="1380"><span class="mt-date">9 Dec</span><h3>No numeric targets</h3><p>Direction only: synthetic data should raise accuracy</p></article>
+<i class="mt-dot" style="grid-column:5" data-anim="pop" data-delay="1260"></i>
+<article class="mt-card down is-now" style="grid-column:6; grid-row:3" data-anim="sink" data-delay="1600"><span class="mt-date">14 Dec</span><h3>Interim report</h3><p>Today</p></article>
+<i class="mt-dot" style="grid-column:6" data-anim="pop" data-delay="1480"></i>
         </div>
-        <p class="caption" data-anim="fade" data-delay="900">Lecturer, week 5: &ldquo;fake&rdquo; sounds like cheating the system. Pick hard negatives, distractors or look-alikes.</p>
+        <p class="caption" data-anim="fade" data-delay="1900">Still open: <span class="ph-tag">PLACEHOLDER</span> planned vs. done review, and a new name for the look-alike class (lecturer: not &ldquo;fake&rdquo;)</p>
       </div>
-      <aside class="notes">Rows 1 to 3 come from decisions merged on 8.12 and 9.12 (PRs 32 and 36). GAPS: (1) the look-alike class is still named fake_extinguisher in the code, config, README and annotations; the recommended replacement is lookalike_extinguisher, not yet chosen. (2) A real planned-versus-done comparison against the week 5 timeline is not written. The caption paraphrases the lecturer's week 5 feedback.</aside>
+      <aside class="notes">Dates are merge dates on dev. 16 Nov: week 5 proposal deck (PR 8). 4 Dec: real photos from Roboflow (PR 27) and the generation code (PR 24). 8 Dec: YOLO baseline (PR 30), EDA notebook (PR 23), and Faster R-CNN as the third detector (PR 32). 9 Dec: no numeric targets (PR 36). GAPS: (1) the look-alike class is still named fake_extinguisher in the code, config, README and annotations; the recommended replacement is lookalike_extinguisher, not yet chosen. (2) A real planned-versus-done comparison against the week 5 timeline is not written. Lecturer, week 5: the word fake sounds like cheating the system.</aside>
     </section>
 
     <!-- 5 · related work -->
@@ -18394,24 +18444,32 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
     </section>
 
     <!-- 8 · synthetic pipeline -->
-    <section class="slide" data-layout="timeline" aria-roledescription="slide" aria-hidden="true">
+    <section class="slide" data-layout="split" aria-roledescription="slide" aria-hidden="true">
       <span class="ph-flag">PLACEHOLDER on this slide</span>
-      <div class="slide-inner l-chart">
+      <div class="slide-inner l-two l-stack">
         <header>
           <span class="eyebrow" data-anim="fade">Synthetic data</span>
-          <h2 class="headline" data-anim="rise" data-delay="140">How a generated image is made, and where it stands</h2>
+          <h2 class="headline" data-anim="rise" data-delay="140">One generated image, taken apart</h2>
         </header>
-        <div class="pipe">
-          <i class="pipe-line grow-x" style="--d:300ms"></i>
-          <div class="pnode" data-anim="pop" data-delay="400"><span class="pn-icon"><i class="ph-duotone ph-list-bullets"></i></span><h3>Describe</h3><p>An LLM lists shelter types, lighting and object variants for the prompt</p><span class="st st-done">Working</span></div>
-          <div class="pnode" data-anim="pop" data-delay="560"><span class="pn-icon"><i class="ph-duotone ph-crosshair"></i></span><h3>Place</h3><p>Pick a training photo and a free spot, at a sensible height</p><span class="st st-part">In review</span></div>
-          <div class="pnode" data-anim="pop" data-delay="720"><span class="pn-icon"><i class="ph-duotone ph-paint-brush-broad"></i></span><h3>Paint</h3><p>Inpainting draws the object. Real pixels outside the mask stay</p><span class="st st-part">Quality mixed</span></div>
-          <div class="pnode" data-anim="pop" data-delay="880"><span class="pn-icon"><i class="ph-duotone ph-selection"></i></span><h3>Label</h3><p>The painted box is the label. No hand labeling</p><span class="st st-done">Working</span></div>
-          <div class="pnode" data-anim="pop" data-delay="1040"><span class="pn-icon"><i class="ph-duotone ph-funnel-simple"></i></span><h3>Filter</h3><p>Grounding DINO must see the object in its box, or the image is dropped</p><span class="st st-todo">Not run yet</span></div>
-        </div>
-        <p class="caption" data-anim="fade" data-delay="1200">Prompt: &ldquo;&lt;object variant&gt;, inside a &lt;shelter type&gt;, &lt;lighting&gt;, high resolution photo&rdquo;. Method B (people, furniture, room size and style): <span class="ph-tag">PLACEHOLDER</span> status and first results</p>
+        <figure class="card figure-card"><svg viewBox="0 0 420 420" class="stack" role="img" aria-label="Exploded view of one generated image: a real photo, a mask layer, a painted object layer and a label box layer, with a prompt on top and a filter check on the side">
+  <g data-anim="rise" data-delay="300"><g class="ly ly-photo" transform="matrix(0.866 0.5 -0.866 0.5 200 290)"><rect width="100" height="100"/><g class="ly-grid"><line x1="25" y1="0" x2="25" y2="100"/><line x1="0" y1="25" x2="100" y2="25"/><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/><line x1="75" y1="0" x2="75" y2="100"/><line x1="0" y1="75" x2="100" y2="75"/></g></g></g><g data-anim="rise" data-delay="550"><g class="ly" transform="matrix(0.866 0.5 -0.866 0.5 200 208)"><rect width="100" height="100"/><rect class="ly-mask" x="55" y="45" width="26" height="34" rx="3"/></g></g><g data-anim="rise" data-delay="800"><g class="ly" transform="matrix(0.866 0.5 -0.866 0.5 200 126)"><rect width="100" height="100"/><rect class="ly-obj" x="55" y="45" width="26" height="34" rx="4"/><rect class="ly-hl" x="62" y="52" width="12" height="6" rx="2"/></g></g><g data-anim="rise" data-delay="1050"><g class="ly" transform="matrix(0.866 0.5 -0.866 0.5 200 44)"><rect width="100" height="100"/><rect class="ly-box" x="52" y="42" width="32" height="40" rx="3"/><rect class="ly-tag" x="52" y="30" width="22" height="9" rx="2"/></g></g>
+  <text class="svg-t" x="200" y="410" text-anchor="middle" font-size="18" data-anim="fade" data-delay="500">real training photo</text>
+  <g data-anim="pop" data-delay="700"><circle class="bd" cx="88" cy="258" r="16"/><text class="bd-t" x="88" y="265" text-anchor="middle" font-size="20">2</text></g><g data-anim="pop" data-delay="950"><circle class="bd" cx="88" cy="176" r="16"/><text class="bd-t" x="88" y="183" text-anchor="middle" font-size="20">3</text></g><g data-anim="pop" data-delay="1200"><circle class="bd" cx="88" cy="94" r="16"/><text class="bd-t" x="88" y="101" text-anchor="middle" font-size="20">4</text></g>
+  <g data-anim="rise" data-delay="200"><rect class="nd nd-part" x="140" y="2" width="120" height="30" rx="15"/><text class="nt nt-part" x="200" y="23" text-anchor="middle" font-size="18">prompt</text></g>
+  <g data-anim="pop" data-delay="300"><circle class="bd" cx="290" cy="17" r="16"/><text class="bd-t" x="290" y="24" text-anchor="middle" font-size="20">1</text></g>
+  <path class="svg-no fade-in" d="M287,94 L340,94" style="--d:1400ms"/>
+  <g data-anim="pop" data-delay="1500"><circle class="bd" cx="360" cy="94" r="16"/><text class="bd-t" x="360" y="101" text-anchor="middle" font-size="20">5</text></g>
+</svg></figure>
+        <ol class="steps5" data-stagger="150" data-delay="400">
+<li data-anim="lead"><span class="sn">1</span><div><b>Describe</b><span class="st st-done">Working</span><p>An LLM writes the prompt: shelter type, lighting, object variant</p></div></li>
+<li data-anim="lead"><span class="sn">2</span><div><b>Place</b><span class="st st-part">In review</span><p>Pick a free spot on a training photo, at a sensible height</p></div></li>
+<li data-anim="lead"><span class="sn">3</span><div><b>Paint</b><span class="st st-part">Quality mixed</span><p>Inpainting draws the object. Real pixels outside the mask stay</p></div></li>
+<li data-anim="lead"><span class="sn">4</span><div><b>Label</b><span class="st st-done">Working</span><p>The painted box is the label. No hand labeling</p></div></li>
+<li data-anim="lead"><span class="sn">5</span><div><b>Filter</b><span class="st st-todo">Not run yet</span><p>Grounding DINO must see the object in its box</p></div></li>
+        </ol>
+        <p class="caption cap-wide" data-anim="fade" data-delay="1700">Prompt: &ldquo;&lt;object variant&gt;, inside a &lt;shelter type&gt;, &lt;lighting&gt;, high resolution photo&rdquo;. Method B (people, furniture, room size and style): <span class="ph-tag">PLACEHOLDER</span> status and first results</p>
       </div>
-      <aside class="notes">Method A, as in Code/synth.py. Place is PR 35, open: a height band per class, written to fix objects landing at random heights; not tested on GPU yet. Paint uses the fix from PR 34, merged: inpainting on a crop around the mask so the rest of the photo stays identical. Filter is autolabel.py; the final validation notebook 02_validate is not built. Method B has code (four edit types in config.yaml) but no results are recorded in the project notes. Prompt template is make_prompt in synth.py. GAP: add one real example prompt.</aside>
+      <aside class="notes">Method A, as in Code/synth.py, drawn as an exploded view of one image. Layers bottom to top: the real training photo; the mask where the object goes (step 2, Place); the painted object (step 3, Paint); the label box (step 4). The prompt on top is step 1; the filter on the side is step 5. Place is PR 35, open: a height band per class, not tested on GPU yet. Paint uses the fix from PR 34, merged: inpainting on a crop around the mask so the rest of the photo stays identical. Filter is autolabel.py; the final validation notebook 02_validate is not built. Method B has code (four edit types in config.yaml) but no results are recorded in the project notes. The layers are a conceptual drawing, not a real generated image. GAP: add one real example prompt.</aside>
     </section>
 
     <!-- 9 · synthetic examples -->
@@ -18476,44 +18534,12 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
       <div class="slide-inner l-chart">
         <header>
           <span class="eyebrow" data-anim="fade">Methodology and architecture</span>
-          <h2 class="headline" data-anim="rise" data-delay="140">The pipeline, and how much of it exists</h2>
+          <h2 class="headline" data-anim="rise" data-delay="140">Four data sources, three detectors, one real test</h2>
         </header>
-        <figure class="arch-fig"><svg viewBox="0 0 1130 410" class="arch" role="img" aria-label="Pipeline diagram: real photos feed the generator, then validation, then three detectors, then evaluation; real test photos go straight to evaluation">
-  <g data-anim="rise" data-delay="200"><rect class="nd nd-done" x="0" y="150" width="170" height="100" rx="16"/>
-<text class="nt nt-done" x="85.0" y="194.0" text-anchor="middle" font-size="24">Real photos</text>
-<text class="ns ns-done" x="85.0" y="224.0" text-anchor="middle" font-size="18">Built</text></g>
-  <path class="svg-ln" d="M170,200 L232,200" data-anim="draw" data-delay="450" style="--draw-len:68"/><polygon class="svg-tip" points="232.0,200.0 220.0,193.4 220.0,206.6" data-anim="fade" data-delay="1100"/>
-  <g data-anim="rise" data-delay="650"><rect class="nd nd-part" x="232" y="150" width="170" height="100" rx="16"/>
-<text class="nt nt-part" x="317.0" y="194.0" text-anchor="middle" font-size="24">Generate</text>
-<text class="ns ns-part" x="317.0" y="224.0" text-anchor="middle" font-size="18">In progress</text></g>
-  <path class="svg-ln" d="M402,200 L464,200" data-anim="draw" data-delay="900" style="--draw-len:68"/><polygon class="svg-tip" points="464.0,200.0 452.0,193.4 452.0,206.6" data-anim="fade" data-delay="1550"/>
-  <g data-anim="rise" data-delay="1100"><rect class="nd nd-part" x="464" y="150" width="170" height="100" rx="16"/>
-<text class="nt nt-part" x="549.0" y="194.0" text-anchor="middle" font-size="24">Validate</text>
-<text class="ns ns-part" x="549.0" y="224.0" text-anchor="middle" font-size="18">Partly built</text></g>
-  <path class="svg-ln" d="M634,200 L660,200 L660,70 L702,70" data-anim="draw" data-delay="1350" style="--draw-len:204"/><polygon class="svg-tip" points="702.0,70.0 690.0,63.4 690.0,76.6" data-anim="fade" data-delay="2000"/>
-  <path class="svg-ln" d="M634,200 L702,200" data-anim="draw" data-delay="1350" style="--draw-len:74"/><polygon class="svg-tip" points="702.0,200.0 690.0,193.4 690.0,206.6" data-anim="fade" data-delay="2000"/>
-  <path class="svg-ln" d="M634,200 L660,200 L660,330 L702,330" data-anim="draw" data-delay="1350" style="--draw-len:204"/><polygon class="svg-tip" points="702.0,330.0 690.0,323.4 690.0,336.6" data-anim="fade" data-delay="2000"/>
-  <g data-anim="rise" data-delay="1600"><rect class="nd nd-part" x="702" y="30" width="212" height="80" rx="16"/>
-<text class="nt nt-part" x="808.0" y="66.80000000000001" text-anchor="middle" font-size="22">YOLO</text>
-<text class="ns ns-part" x="808.0" y="94.0" text-anchor="middle" font-size="18">Baseline ran</text></g>
-  <g data-anim="rise" data-delay="1700"><rect class="nd nd-todo" x="702" y="160" width="212" height="80" rx="16"/>
-<text class="nt nt-todo" x="808.0" y="196.8" text-anchor="middle" font-size="22">RT-DETR</text>
-<text class="ns ns-todo" x="808.0" y="224.0" text-anchor="middle" font-size="18">Not written</text></g>
-  <g data-anim="rise" data-delay="1800"><rect class="nd nd-todo" x="702" y="290" width="212" height="80" rx="16"/>
-<text class="nt nt-todo" x="808.0" y="326.8" text-anchor="middle" font-size="22">Faster R-CNN</text>
-<text class="ns ns-todo" x="808.0" y="354.0" text-anchor="middle" font-size="18">Not written</text></g>
-  <path class="svg-ln" d="M914,70 L940,70 L940,200 L962,200" data-anim="draw" data-delay="2050" style="--draw-len:184"/><polygon class="svg-tip" points="962.0,200.0 950.0,193.4 950.0,206.6" data-anim="fade" data-delay="2700"/>
-  <path class="svg-ln" d="M914,200 L962,200" data-anim="draw" data-delay="2050" style="--draw-len:54"/><polygon class="svg-tip" points="962.0,200.0 950.0,193.4 950.0,206.6" data-anim="fade" data-delay="2700"/>
-  <path class="svg-ln" d="M914,330 L940,330 L940,200 L962,200" data-anim="draw" data-delay="2050" style="--draw-len:184"/><polygon class="svg-tip" points="962.0,200.0 950.0,193.4 950.0,206.6" data-anim="fade" data-delay="2700"/>
-  <g data-anim="rise" data-delay="2200"><rect class="nd nd-part" x="962" y="150" width="168" height="100" rx="16"/>
-<text class="nt nt-part" x="1046.0" y="194.0" text-anchor="middle" font-size="24">Evaluate</text>
-<text class="ns ns-part" x="1046.0" y="224.0" text-anchor="middle" font-size="18">1 baseline run</text></g>
-  <path class="svg-no fade-in" d="M85,250 L85,398 L1046,398 L1046,250" style="--d:2300ms"/>
-  <text class="svg-t" x="565" y="388" text-anchor="middle" font-size="19" data-anim="fade" data-delay="2400">real test photos: never edited, scored in every run</text>
-</svg></figure>
-        <p class="caption legend-row" data-anim="fade" data-delay="2500"><span class="st st-done">Built</span> <span class="st st-part">In progress</span> <span class="st st-todo">Not written</span> &nbsp; Five data setups: real only, +A, +B, +A+B, +classical augmentation.</p>
+        <figure class="arch-fig"><svg viewBox="0 0 1130 415" class="arch" role="img" aria-label="Curved pipeline: four data sources flow into five training sets, then three detectors, then one evaluation; real test photos go straight to evaluation"><g data-anim="rise" data-delay="200"><rect class="nd nd-todo" x="0" y="20" width="220" height="70" rx="16"/><text class="nt nt-todo" x="110.0" y="52" text-anchor="middle" font-size="22">Augmentation</text><text class="ns ns-todo" x="110.0" y="75" text-anchor="middle" font-size="17">Classical, not written</text></g><g data-anim="rise" data-delay="320"><rect class="nd nd-part" x="0" y="115" width="220" height="70" rx="16"/><text class="nt nt-part" x="110.0" y="146" text-anchor="middle" font-size="22">Method B</text><text class="ns ns-part" x="110.0" y="170" text-anchor="middle" font-size="17">Scene edits, untested</text></g><g data-anim="rise" data-delay="440"><rect class="nd nd-part" x="0" y="210" width="220" height="70" rx="16"/><text class="nt nt-part" x="110.0" y="242" text-anchor="middle" font-size="22">Method A</text><text class="ns ns-part" x="110.0" y="265" text-anchor="middle" font-size="17">Add objects, in progress</text></g><g data-anim="rise" data-delay="560"><rect class="nd nd-done" x="0" y="305" width="220" height="70" rx="16"/><text class="nt nt-done" x="110.0" y="336" text-anchor="middle" font-size="22">Real photos</text><text class="ns ns-done" x="110.0" y="360" text-anchor="middle" font-size="17">Built, 99 photos</text></g><path class="svg-ln" d="M220,55 C325.0,55 325.0,130 430,130" data-anim="draw" data-delay="700" style="--draw-len:280"/><polygon class="svg-tip" points="430,130 417,123 417,137" data-anim="fade" data-delay="1350"/><path class="svg-ln" d="M220,150 C325.0,150 325.0,185 430,185" data-anim="draw" data-delay="850" style="--draw-len:268"/><polygon class="svg-tip" points="430,185 417,178 417,192" data-anim="fade" data-delay="1500"/><path class="svg-ln" d="M220,245 C325.0,245 325.0,240 430,240" data-anim="draw" data-delay="1000" style="--draw-len:265"/><polygon class="svg-tip" points="430,240 417,233 417,247" data-anim="fade" data-delay="1650"/><path class="svg-ln" d="M220,340 C325.0,340 325.0,295 430,295" data-anim="draw" data-delay="1150" style="--draw-len:270"/><polygon class="svg-tip" points="430,295 417,288 417,302" data-anim="fade" data-delay="1800"/><g data-anim="rise" data-delay="1000"><rect class="nd nd-todo" x="430" y="100" width="170" height="230" rx="16"/><text class="nt nt-todo" x="515.0" y="204" text-anchor="middle" font-size="22">Training sets</text><text class="ns ns-todo" x="515.0" y="279" text-anchor="middle" font-size="17">S1 to S5, planned</text></g><path class="svg-ln" d="M600,150 C660.0,150 660.0,80 720,80" data-anim="draw" data-delay="1300" style="--draw-len:179"/><polygon class="svg-tip" points="720,80 707,73 707,87" data-anim="fade" data-delay="1950"/><g data-anim="rise" data-delay="1500"><rect class="nd nd-part" x="720" y="40" width="190" height="80" rx="16"/><text class="nt nt-part" x="815.0" y="76" text-anchor="middle" font-size="22">YOLO</text><text class="ns ns-part" x="815.0" y="102" text-anchor="middle" font-size="17">Baseline ran</text></g><path class="svg-ln" d="M600,215 C660.0,215 660.0,210 720,210" data-anim="draw" data-delay="1420" style="--draw-len:157"/><polygon class="svg-tip" points="720,210 707,203 707,217" data-anim="fade" data-delay="2070"/><g data-anim="rise" data-delay="1620"><rect class="nd nd-todo" x="720" y="170" width="190" height="80" rx="16"/><text class="nt nt-todo" x="815.0" y="206" text-anchor="middle" font-size="22">RT-DETR</text><text class="ns ns-todo" x="815.0" y="232" text-anchor="middle" font-size="17">Not written</text></g><path class="svg-ln" d="M600,280 C660.0,280 660.0,340 720,340" data-anim="draw" data-delay="1540" style="--draw-len:173"/><polygon class="svg-tip" points="720,340 707,333 707,347" data-anim="fade" data-delay="2190"/><g data-anim="rise" data-delay="1740"><rect class="nd nd-todo" x="720" y="300" width="190" height="80" rx="16"/><text class="nt nt-todo" x="815.0" y="336" text-anchor="middle" font-size="22">Faster R-CNN</text><text class="ns ns-todo" x="815.0" y="362" text-anchor="middle" font-size="17">Not written</text></g><path class="svg-ln" d="M910,80 C950.0,80 950.0,170 990,170" data-anim="draw" data-delay="1900" style="--draw-len:157"/><polygon class="svg-tip" points="990,170 977,163 977,177" data-anim="fade" data-delay="2550"/><path class="svg-ln" d="M910,210 C950.0,210 950.0,215 990,215" data-anim="draw" data-delay="2000" style="--draw-len:109"/><polygon class="svg-tip" points="990,215 977,208 977,222" data-anim="fade" data-delay="2650"/><path class="svg-ln" d="M910,340 C950.0,340 950.0,260 990,260" data-anim="draw" data-delay="2100" style="--draw-len:148"/><polygon class="svg-tip" points="990,260 977,253 977,267" data-anim="fade" data-delay="2750"/><g data-anim="rise" data-delay="2150"><rect class="nd nd-part" x="990" y="120" width="140" height="190" rx="16"/><text class="nt nt-part" x="1060.0" y="206" text-anchor="middle" font-size="22">Evaluate</text><text class="ns ns-part" x="1060.0" y="268" text-anchor="middle" font-size="17">1 baseline run</text></g><path class="svg-no fade-in" d="M110,375 L110,402 L1060,402 L1060,310" style="--d:2400ms"/><text class="svg-t" x="585" y="394" text-anchor="middle" font-size="18" data-anim="fade" data-delay="2500">real test photos: never edited, scored in every run</text></svg></figure>
+        <p class="caption legend-row" data-anim="fade" data-delay="2600"><span class="st st-done">Built</span> <span class="st st-part">In progress</span> <span class="st st-todo">Not written</span> &nbsp; Five training sets: real only, +A, +B, +A+B, +classical augmentation.</p>
       </div>
-      <aside class="notes">Status per box is taken from the repo on dev (9.12): notebooks 00 to 05, synth.py, autolabel.py. There is no code yet for RT-DETR and Faster R-CNN, and notebook 02_validate is not built. The five data setups: S1 real only, S2 real plus A, S3 real plus B, S4 real plus A and B, S5 real plus classical augmentation. Zero-shot Grounding DINO is the off-the-shelf comparison. The dashed line at the bottom is the key design rule: the same real test photos are used for every run.</aside>
+      <aside class="notes">Status per box is taken from the repo on dev (9.12): notebooks 00 to 05, synth.py, autolabel.py. There is no code yet for RT-DETR, Faster R-CNN or classical augmentation, and notebook 02_validate is not built. Training sets: S1 real only, S2 real plus A, S3 real plus B, S4 real plus A and B, S5 real plus classical augmentation. Zero-shot Grounding DINO is the off-the-shelf comparison (not drawn). The dashed line at the bottom is the key design rule: the same real test photos are used for every run. All curves have equal width on purpose: no counts are decided yet.</aside>
     </section>
 
     <!-- 12 · baseline -->
@@ -18616,24 +18642,32 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
     </section>
 
     <!-- 16 · risks -->
-    <section class="slide" data-layout="compare" aria-roledescription="slide" aria-hidden="true">
+    <section class="slide" data-layout="chart" aria-roledescription="slide" aria-hidden="true">
       <span class="ph-flag">PLACEHOLDER on this slide</span>
-      <div class="slide-inner l-chart">
+      <div class="slide-inner l-two l-risk">
         <header>
           <span class="eyebrow" data-anim="fade">Remaining work</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">Risks, and our fallback for each</h2>
+          <h2 class="headline" data-anim="rise" data-delay="110">Risks: three are already likely and costly</h2>
         </header>
-        <div class="cmp">
-          <div class="cmp-head"><span>Risk</span><span></span><span>Fallback</span></div>
-          <div class="cmp-row" data-anim="lead" data-delay="300"><div class="cmp-old is-risk"><i class="ph-duotone ph-warning"></i>Three classes have no real photo yet</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new">Collect more photos; narrow to classes with enough examples</div></div>
-          <div class="cmp-row" data-anim="lead" data-delay="420"><div class="cmp-old is-risk"><i class="ph-duotone ph-warning"></i>Generated objects are often blank or garbled</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new">Stricter filter; drop the sign classes from generation (decision pending)</div></div>
-          <div class="cmp-row" data-anim="lead" data-delay="540"><div class="cmp-old is-risk"><i class="ph-duotone ph-warning"></i>Small test set: a point gain may be noise</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new">Report per-class counts and uncertainty; claim only what the counts support</div></div>
-          <div class="cmp-row" data-anim="lead" data-delay="660"><div class="cmp-old is-risk"><i class="ph-duotone ph-warning"></i>3 detectors on 5 setups on one T4 GPU</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new">Run two detectors on S1, S5 and the best method first, then expand</div></div>
-          <div class="cmp-row" data-anim="lead" data-delay="780"><div class="cmp-old is-risk"><i class="ph-duotone ph-warning"></i>Other risks and delays</div><span class="cmp-arrow"><i class="ph-bold ph-arrow-right"></i></span><div class="cmp-new is-ph"><span class="ph-tag">PLACEHOLDER</span> team to add</div></div>
-        </div>
-        <p class="caption" data-anim="fade" data-delay="900">Rows 3 and 4 carry over from the proposal. Rows 1 and 2 are new.</p>
+        <figure class="card figure-card"><svg viewBox="0 0 470 410" class="quad" role="img" aria-label="Risk matrix: likelihood against impact. Risks 1, 2 and 3 are in the high-likelihood, high-impact quadrant; risk 4 is lower">
+  <rect class="q-hot" x="60" y="24" width="390" height="165" data-anim="fade" data-delay="200"/>
+  <line class="svg-axis" x1="60" y1="24" x2="60" y2="354"/><line class="svg-axis" x1="60" y1="354" x2="450" y2="354"/>
+  <line class="svg-no" x1="255" y1="24" x2="255" y2="354"/><line class="svg-no" x1="60" y1="189" x2="450" y2="189"/>
+  <text class="svg-t" x="68" y="48" font-size="19" data-anim="fade" data-delay="300">Act first</text>
+  <text class="svg-t" x="255" y="392" text-anchor="middle" font-size="20">Likelihood</text>
+  <text class="svg-t" x="8" y="18" font-size="20">Impact</text>
+  <text class="svg-t" x="66" y="372" font-size="17">low</text><text class="svg-t" x="444" y="372" text-anchor="end" font-size="17">high</text>
+  <g data-anim="pop" data-delay="500"><circle class="bd" cx="408" cy="62" r="19"/><text class="bd-t" x="408" y="69" text-anchor="middle" font-size="22">1</text></g><g data-anim="pop" data-delay="750"><circle class="bd" cx="352" cy="100" r="19"/><text class="bd-t" x="352" y="107" text-anchor="middle" font-size="22">2</text></g><g data-anim="pop" data-delay="1000"><circle class="bd" cx="292" cy="72" r="19"/><text class="bd-t" x="292" y="79" text-anchor="middle" font-size="22">3</text></g><g data-anim="pop" data-delay="1250"><circle class="bd" cx="150" cy="228" r="19"/><text class="bd-t" x="150" y="235" text-anchor="middle" font-size="22">4</text></g>
+</svg></figure>
+        <ol class="steps5 risks" data-stagger="150" data-delay="600">
+<li data-anim="lead"><span class="sn">1</span><div><b>Three classes have no real photo yet</b><p>Collect more; narrow to classes with enough examples</p></div></li>
+<li data-anim="lead"><span class="sn">2</span><div><b>Generated objects are often blank or garbled</b><p>Stricter filter; drop the sign classes (decision pending)</p></div></li>
+<li data-anim="lead"><span class="sn">3</span><div><b>Small test set: a point gain may be noise</b><p>Report per-class counts and uncertainty</p></div></li>
+<li data-anim="lead"><span class="sn">4</span><div><b>3 detectors on 5 setups on one T4 GPU</b><p>Run two detectors on S1, S5 and the best method first</p></div></li>
+        </ol>
+        <p class="caption cap-wide" data-anim="fade" data-delay="1700"><span class="ph-tag">PLACEHOLDER</span> positions are our judgment, team to confirm; other risks and delays</p>
       </div>
-      <aside class="notes">Rows 3 and 4 are carried over from the proposal deck. Rows 1 and 2 are new, from the first data and generation results. The sign decision is open: exclude_classes in the config would remove the shelter-sign classes from generation, which needs a PRD change (section 3.2).</aside>
+      <aside class="notes">Risks 3 and 4 carry over from the proposal deck. Risks 1 and 2 are new, from the first data and generation results, and both have already happened, which is why they sit at the high-likelihood end. The positions on the grid are a judgment, not a measurement, and are flagged as placeholders for the team to confirm. The sign decision is open: exclude_classes in the config would remove the shelter-sign classes from generation, which needs a PRD change (section 3.2).</aside>
     </section>
 
     <!-- 17 · conclusion -->
