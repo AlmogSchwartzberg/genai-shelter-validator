@@ -171,3 +171,17 @@ def test_error_rates_count_any_overlapping_prediction_not_only_the_top_one():
     assert got["fake_extinguisher detected as fire_extinguisher"] == (1.0, 1)
     assert got["glass_item not detected"] == (pytest.approx(1 / 3), 3)
     assert math.isnan(got["gas_cylinder not detected"][0]) and got["gas_cylinder not detected"][1] == 0
+
+
+def test_read_yolo_reads_back_what_to_yolo_writes(tmp_path):
+    p = tmp_path / "a.txt"
+    p.write_text(al.to_yolo(3, [10, 20, 30, 60], 100, 100) + "\n\n")
+    assert al.read_yolo(p) == [(3, [0.2, 0.4, 0.2, 0.4])]
+
+
+@pytest.mark.parametrize("line", ["3 0.1 0.2 0.3", "3 0.1 0.2 0.3 0.4 0.5", "cat 0.1 0.2 0.3 0.4", "3 0.1 0.2 0.3 x"])
+def test_read_yolo_rejects_a_broken_line(tmp_path, line):
+    p = tmp_path / "a.txt"
+    p.write_text("1 0.5 0.5 0.1 0.1\n" + line + "\n")
+    with pytest.raises(ValueError, match="line 2"):
+        al.read_yolo(p)

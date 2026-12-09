@@ -17,6 +17,7 @@ We test whether synthetic images generated with Stable Diffusion improve light f
 | `Code/02_validate.ipynb` | Realism checks |
 | `Code/03_finetune.ipynb` | Fine-tune detection models (so far: the YOLO baseline on real photos, with evaluation and error analysis) |
 | `Code/04_results.ipynb` | Results table and plots |
+| `Code/05_eda.ipynb` | EDA of the real and synthetic data (lecturer's EDA guide; real only until there are synthetic images): coverage, balance, boxes, duplicates, FID/IS, leakage. Tables to `Results/eda/`, figures to `Visuals/eda/` |
 
 The real photos live in the repo, in `Data/real/` (`real_dir` in `config.yaml`), with their `annotations.json` and `split.json` (team decision, PRD 13; the photos are web images, so check the copyright risk before the repo goes public). Generated images, checkpoints and models are stored in Google Drive (`drive_root` in `config.yaml`), never in Git. Drive holds two folders, each created when first needed: `synthetic` and `results`.
 
