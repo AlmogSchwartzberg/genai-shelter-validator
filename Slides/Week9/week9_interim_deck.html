@@ -18305,31 +18305,30 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
     </section>
 
     <!-- 4 · progress -->
-    <section class="slide" data-layout="timeline" aria-roledescription="slide" aria-hidden="true">
+    <section class="slide" data-layout="grid" aria-roledescription="slide" aria-hidden="true">
       <span class="ph-flag">PLACEHOLDER on this slide</span>
       <div class="slide-inner l-chart">
         <header>
           <span class="eyebrow" data-anim="fade">Progress since the proposal</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">Five weeks, from proposal to interim</h2>
+          <h2 class="headline" data-anim="rise" data-delay="110">What is done and what is left</h2>
         </header>
-        <div class="mt">
-          <i class="mt-line grow-x" style="--d:300ms"></i>
-<article class="mt-card up" style="grid-column:1; grid-row:1" data-anim="rise" data-delay="500"><span class="mt-date">16 Nov</span><h3>Proposal deck</h3><p>Week 5 proposal merged</p></article>
-<i class="mt-dot" style="grid-column:1" data-anim="pop" data-delay="380"></i>
-<article class="mt-card down" style="grid-column:2; grid-row:3" data-anim="sink" data-delay="720"><span class="mt-date">4 Dec</span><h3>Data and generator</h3><p>Real photos from Roboflow and the generation code merged</p></article>
-<i class="mt-dot" style="grid-column:2" data-anim="pop" data-delay="600"></i>
-<article class="mt-card up" style="grid-column:3; grid-row:1" data-anim="rise" data-delay="940"><span class="mt-date">8 Dec</span><h3>Baseline and EDA</h3><p>YOLO baseline on real photos and the EDA notebook merged</p></article>
-<i class="mt-dot" style="grid-column:3" data-anim="pop" data-delay="820"></i>
-<article class="mt-card down" style="grid-column:4; grid-row:3" data-anim="sink" data-delay="1160"><span class="mt-date">8 Dec</span><h3>Third detector</h3><p>Faster R-CNN joins YOLO and RT-DETR</p></article>
-<i class="mt-dot" style="grid-column:4" data-anim="pop" data-delay="1040"></i>
-<article class="mt-card up" style="grid-column:5; grid-row:1" data-anim="rise" data-delay="1380"><span class="mt-date">9 Dec</span><h3>No numeric targets</h3><p>Direction only: synthetic data should raise accuracy</p></article>
-<i class="mt-dot" style="grid-column:5" data-anim="pop" data-delay="1260"></i>
-<article class="mt-card down is-now" style="grid-column:6; grid-row:3" data-anim="sink" data-delay="1600"><span class="mt-date">14 Dec</span><h3>Interim report</h3><p>Today</p></article>
-<i class="mt-dot" style="grid-column:6" data-anim="pop" data-delay="1480"></i>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px">
+          <article class="card" style="display:grid; gap:16px; align-content:start; padding:22px" data-anim="rise" data-delay="300">
+            <span class="st st-done" style="justify-self:start">Done</span>
+            <ul style="display:grid; gap:14px; padding-inline-start:20px; margin:0"><li class="body" style="font-size:21px; line-height:1.35">Collected real photos</li><li class="body" style="font-size:21px; line-height:1.35">Defined 10 object classes (3 have no photo yet)</li><li class="body" style="font-size:21px; line-height:1.35">Marked a box around each object</li></ul>
+          </article>
+          <article class="card" style="display:grid; gap:16px; align-content:start; padding:22px" data-anim="rise" data-delay="480">
+            <span class="st st-part" style="justify-self:start">Code ready</span>
+            <ul style="display:grid; gap:14px; padding-inline-start:20px; margin:0"><li class="body" style="font-size:21px; line-height:1.35">Turns our labels into YOLO format</li><li class="body" style="font-size:21px; line-height:1.35">Trains YOLO on our photos</li><li class="body" style="font-size:21px; line-height:1.35">Measures how good it is: precision, recall, mAP</li><li class="body" style="font-size:21px; line-height:1.35">Shows mistakes: which objects get mixed up, and failed photos</li></ul>
+          </article>
+          <article class="card" style="display:grid; gap:16px; align-content:start; padding:22px" data-anim="rise" data-delay="660">
+            <span class="st st-todo" style="justify-self:start">Still open</span>
+            <ul style="display:grid; gap:14px; padding-inline-start:20px; margin:0"><li class="body" style="font-size:21px; line-height:1.35">Save a fixed split: train, validation, test</li><li class="body" style="font-size:21px; line-height:1.35">Run YOLO again on the cleaned data (first run was before cleaning)</li></ul>
+          </article>
         </div>
-        <p class="caption" data-anim="fade" data-delay="1900">Still open: <span class="ph-tag">PLACEHOLDER</span> planned vs. done review, and a new name for the look-alike class (lecturer: not &ldquo;fake&rdquo;)</p>
+        <p class="caption" data-anim="fade" data-delay="900">Still open: <span class="ph-tag">PLACEHOLDER</span> a new name for the look-alike class (lecturer: not &ldquo;fake&rdquo;)</p>
       </div>
-      <aside class="notes">Dates are merge dates on dev. 16 Nov: week 5 proposal deck (PR 8). 4 Dec: real photos from Roboflow (PR 27) and the generation code (PR 24). 8 Dec: YOLO baseline (PR 30), EDA notebook (PR 23), and Faster R-CNN as the third detector (PR 32). 9 Dec: no numeric targets (PR 36). GAPS: (1) the look-alike class is still named fake_extinguisher in the code, config, README and annotations; the recommended replacement is lookalike_extinguisher, not yet chosen. (2) A real planned-versus-done comparison against the week 5 timeline is not written. Lecturer, week 5: the word fake sounds like cheating the system.</aside>
+      <aside class="notes">Checked in the repo: Data/real/annotations.json (99 photos, 574 boxes), Data/objects_table.csv (10 classes). No split.json yet. YOLO ran once, before the data was cleaned, so its numbers are preliminary. The look-alike class is still named fake_extinguisher.</aside>
     </section>
 
     <!-- 5 · related work -->
