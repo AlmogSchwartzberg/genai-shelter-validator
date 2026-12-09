@@ -18334,41 +18334,44 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 
     <!-- 5 · related work -->
     <section class="slide" data-layout="metrics" aria-roledescription="slide" aria-hidden="true">
-      <span class="ph-flag">PLACEHOLDER on this slide</span>
       <div class="slide-inner l-chart">
         <header>
           <span class="eyebrow" data-anim="fade">Related work</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">Papers that shaped our choices</h2>
+          <h2 class="headline" data-anim="rise" data-delay="110">Generated data for detection: four papers</h2>
         </header>
         <div class="papers">
           <article class="card paper" data-anim="rise" data-delay="300">
-            <span class="stat" data-anim="count" data-count-to="53.1" data-count-prefix="" data-count-suffix=" AP" data-count-dur="1100">53.1 AP</span>
-            <h3 class="subhead">RT-DETR · 2024</h3>
-            <p class="body">Real-time detection on COCO, 108 FPS</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>One of our three detectors; check small objects</p>
+            <span class="stat" data-anim="count" data-count-to="18" data-count-prefix="+" data-count-suffix="%" data-count-dur="1100">+18%</span>
+            <h3 class="subhead">Fang et al. · 2024</h3>
+            <p class="body">Diffusion + CLIP filter; COCO, 5 images per class (5.0 to 5.9 mAP)</p>
+            <p class="body"><strong>Limit:</strong> failed on 2 of 6 other datasets</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Filter what you generate</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="420">
-            <span class="stat" data-anim="count" data-count-to="52.5" data-count-prefix="" data-count-suffix=" AP" data-count-dur="1100">52.5 AP</span>
-            <h3 class="subhead">Grounding DINO · 2023</h3>
-            <p class="body">Detects by text, with no COCO training</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Our labeler and filter; verify its false positives</p>
+            <span class="stat" data-anim="count" data-count-to="1.4" data-count-prefix="+" data-count-suffix=" mAP" data-count-dur="1100">+1.4 mAP</span>
+            <h3 class="subhead">GeoDiffusion · 2024</h3>
+            <p class="body">Boxes written as text prompts; driving scenes (36.9 to 38.3)</p>
+            <p class="body"><strong>Limit:</strong> helps only together with real images</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Biggest gain when real data is scarce</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="540">
-            <span class="stat" data-anim="count" data-count-to="2.13" data-count-prefix="+" data-count-suffix=" AP" data-count-dur="1100">+2.13 AP</span>
-            <h3 class="subhead">Gen2Det · 2023</h3>
-            <p class="body">Inpainting inside boxes, filtered, on LVIS</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Filtering is needed; too much synthetic hurts</p>
+            <span class="stat" data-anim="count" data-count-to="25.3" data-count-prefix="+" data-count-suffix=" mAP" data-count-dur="1100">+25.3 mAP</span>
+            <h3 class="subhead">ODGEN · 2024</h3>
+            <p class="body">Diffusion fine-tuned per domain; 200 real + 5,000 generated (best of 7 datasets)</p>
+            <p class="body"><strong>Limit:</strong> synthetic alone does not match real data</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Closest setting: a narrow domain, few images</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="660">
             <span class="stat" data-anim="count" data-count-to="13.1" data-count-prefix="+" data-count-suffix=" mAP" data-count-dur="1100">+13.1 mAP</span>
             <h3 class="subhead">TNO · 2026</h3>
             <p class="body">AI image edits, 360 real photos (56.8 to 69.9)</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Closest to our experiment: real vs. no-AI vs. AI</p>
+            <p class="body"><strong>Limit:</strong> small test set, one detector</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Closest experiment: real vs. no-AI vs. AI</p>
           </article>
         </div>
-        <p class="caption" data-anim="fade" data-delay="900"><span class="ph-tag">PLACEHOLDER</span> swap Gen2Det for Fang et al. (WACV 2024) after someone reads it; citation counts from Google Scholar</p>
+        <p class="caption" data-anim="fade" data-delay="900">We found no paper that tests this on shelter equipment and look-alikes.</p>
       </div>
-      <aside class="notes">Source: PR 29 (literature review), results checked against arXiv text on 8.12. RT-DETR: 53.1 AP at 108 FPS (R50, T4); weaker on small objects per the authors. Grounding DINO: 52.5 AP zero-shot on COCO; false positives. Gen2Det: +2.13 Box AP on LVIS with Mask R-CNN; over 2x synthetic data lowers results. TNO: mAP 56.8 real only, 62.6 black stripes (no AI), 69.9 AI edit. Fang et al. is the closest paper to our idea but only the abstract was read. Citation counts in the PR come from OpenAlex, not Scholar. Paper 6 (Lee et al.) is not verified and is not on the slide. The first take-away line is a plan: RT-DETR has not run yet.</aside>
+      <aside class="notes">All numbers checked against the full paper text on 9.12. Fang: YOLOX-S, COCO 5-shot, 5.0 to 5.9 mAP; got worse on PlantDoc and DeepFruits. GeoDiffusion: Faster R-CNN on NuImages, 36.9 to 38.3 mAP; with 10% of the real data 25.0 to 29.5. ODGEN: YOLOv5s on the Cotton dataset, 16.7 to 42.0 mAP@50-95, which is the best case; on full COCO the gain is only 0.5. TNO: mAP 56.8 real only, 62.6 black bars (no AI), 69.9 AI edit, mean of 3 runs. The gains are not comparable between papers: different data and detectors.</aside>
     </section>
 
     <!-- 6 · learned -->
@@ -18381,33 +18384,33 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
         </header>
         <div class="learn">
           <article class="learn-card" data-anim="rise" data-delay="300">
-            <span class="st st-todo">Not run yet</span>
-            <p class="learn-top"><small>We learned</small>Transformer detectors struggle with small objects</p>
+            <span class="st st-part">Code ready</span>
+            <p class="learn-top"><small>We learned</small>Filtering bad generated objects improves results (Fang, ODGEN)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
-            <p class="learn-do"><small>We do</small>Compare RT-DETR with YOLO and Faster R-CNN, check small objects</p>
+            <p class="learn-do"><small>We do</small>Filter with Grounding DINO: is the object really in its box?</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="420">
-            <span class="st st-part">Code ready</span>
-            <p class="learn-top"><small>We learned</small>Text-based detectors make mistakes</p>
+            <span class="st st-part">In progress</span>
+            <p class="learn-top"><small>We learned</small>Generation helps most when real data is scarce (GeoDiffusion)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
-            <p class="learn-do"><small>We do</small>Use Grounding DINO to label and filter, and verify it</p>
+            <p class="learn-do"><small>We do</small>Generate objects into our small set of real photos</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="540">
-            <span class="st st-part">In progress</span>
-            <p class="learn-top"><small>We learned</small>Generated images help when real data is scarce</p>
+            <span class="st st-todo">Not decided</span>
+            <p class="learn-top"><small>We learned</small>Synthetic data cannot replace real, and too much hurts (Fang, TNO)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
-            <p class="learn-do"><small>We do</small>Generate images and filter the bad ones</p>
+            <p class="learn-do"><small>We do</small>Keep real photos, test only on real, choose the synthetic share</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="660">
             <span class="st st-todo">Not run yet</span>
-            <p class="learn-top"><small>We learned</small>AI editing can beat simple augmentation</p>
+            <p class="learn-top"><small>We learned</small>AI editing can beat simple augmentation (TNO)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
             <p class="learn-do"><small>We do</small>Compare real only, classical augmentation and AI</p>
           </article>
         </div>
-        <p class="caption" data-anim="fade" data-delay="900">We found no paper that tests this on shelter equipment and look-alikes.</p>
+        <p class="caption" data-anim="fade" data-delay="900">Risk for us: Fang found that inpainted boxes fit loosely, so plain inpainting helped much less.</p>
       </div>
-      <aside class="notes">Source: PR 29, second slide text and its status column. Say out loud that the right-hand half of each card is a plan: no images were generated at scale and RT-DETR has not run. Spoken line from the PR: the papers showed that AI images can help when real images are few; we test whether that holds for shelters.</aside>
+      <aside class="notes">Say out loud that the lower half of each card is a plan. Fang, filtering: 5.2 to 5.9 mAP at 5-shot. ODGEN label filtering adds about 1 to 2 mAP. Too much synthetic: Fang saw a drop at a ratio of 8 to 1; TNO got the best result with 25% synthetic. Inpainting: in Fang, Stable Diffusion inpainting gave 5.3 mAP against 5.9 for their method (baseline 5.0); our method A is inpainting, so the filter matters.</aside>
     </section>
 
     <!-- 7 · dataset and EDA -->
@@ -18710,16 +18713,17 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <h2 class="headline" data-anim="rise" data-delay="110">Sources</h2>
         </header>
         <ol class="refs">
-<li data-anim="rise" data-delay="250"><span class="ref-n">1</span><span class="ref-t">Liu et al. Grounding DINO. 2023<small>arxiv.org/abs/2303.05499</small></span></li>
-<li data-anim="rise" data-delay="350"><span class="ref-n">2</span><span class="ref-t">Zhao et al. RT-DETR: DETRs Beat YOLOs on Real-time Object Detection. CVPR 2024<small>arxiv.org/abs/2304.08069</small></span></li>
-<li data-anim="rise" data-delay="450"><span class="ref-n">3</span><span class="ref-t">Suri et al. Gen2Det: Generate to Detect. 2023<small>arxiv.org/abs/2312.04566</small></span></li>
-<li data-anim="rise" data-delay="550"><span class="ref-n">4</span><span class="ref-t">Fang et al. Data Augmentation for Object Detection via Controllable Diffusion Models. WACV 2024<small>doi.org/10.1109/wacv57701.2024.00129</small></span></li>
-<li data-anim="rise" data-delay="650"><span class="ref-n">5</span><span class="ref-t">Stein et al. Domain shift-robust object detection with GenAI image editing (TNO). 2026<small>arxiv.org/abs/2609.02299</small></span></li>
-<li data-anim="rise" data-delay="750"><span class="ref-n">6</span><span class="ref-t">Stable Diffusion, YOLOv8, Faster R-CNN, Roboflow, course slides<small><span class="ph-tag">PLACEHOLDER</span> add full references</small></span></li>
+<li data-anim="rise" data-delay="250"><span class="ref-n">1</span><span class="ref-t">Fang et al. Data Augmentation for Object Detection via Controllable Diffusion Models. WACV 2024<small>doi.org/10.1109/wacv57701.2024.00129</small></span></li>
+<li data-anim="rise" data-delay="350"><span class="ref-n">2</span><span class="ref-t">Chen et al. GeoDiffusion: Text-Prompted Geometric Control for Object Detection Data Generation. ICLR 2024<small>arxiv.org/abs/2306.04607</small></span></li>
+<li data-anim="rise" data-delay="450"><span class="ref-n">3</span><span class="ref-t">Zhu et al. ODGEN: Domain-specific Object Detection Data Generation with Diffusion Models. NeurIPS 2024<small>arxiv.org/abs/2405.15199</small></span></li>
+<li data-anim="rise" data-delay="550"><span class="ref-n">4</span><span class="ref-t">Stein et al. Domain shift-robust object detection with GenAI image editing (TNO). 2026<small>arxiv.org/abs/2609.02299</small></span></li>
+<li data-anim="rise" data-delay="650"><span class="ref-n">5</span><span class="ref-t">Liu et al. Grounding DINO. 2023<small>arxiv.org/abs/2303.05499</small></span></li>
+<li data-anim="rise" data-delay="750"><span class="ref-n">6</span><span class="ref-t">Zhao et al. RT-DETR: DETRs Beat YOLOs on Real-time Object Detection. CVPR 2024<small>arxiv.org/abs/2304.08069</small></span></li>
+<li data-anim="rise" data-delay="850"><span class="ref-n">7</span><span class="ref-t">Stable Diffusion, YOLOv8, Faster R-CNN, Roboflow, course slides<small><span class="ph-tag">PLACEHOLDER</span> add full references</small></span></li>
         </ol>
         <p class="caption"></p>
       </div>
-      <aside class="notes">The first five are the papers from PR 29 (links checked there). Fang et al. is listed but only its abstract was read; read it before presenting or remove it. Authors' first names are not on the slide on purpose. GAP: references for the tools and models we use, in one consistent format.</aside>
+      <aside class="notes">The first four are the related-work papers, read in full text on 9.12. Grounding DINO and RT-DETR are models we use. GAP: references for the other tools and models, in one consistent format.</aside>
     </section>
   </div>
 </div>
