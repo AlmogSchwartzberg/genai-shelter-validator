@@ -18305,26 +18305,27 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
     </section>
 
     <!-- 4 · progress -->
-    <section class="slide" data-layout="grid" aria-roledescription="slide" aria-hidden="true">
+    <section class="slide" data-layout="timeline" aria-roledescription="slide" aria-hidden="true">
       <span class="ph-flag">PLACEHOLDER on this slide</span>
       <div class="slide-inner l-chart">
         <header>
           <span class="eyebrow" data-anim="fade">Progress since the proposal</span>
           <h2 class="headline" data-anim="rise" data-delay="110">What is done and what is left</h2>
         </header>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px">
-          <article class="card" style="display:grid; gap:16px; align-content:start; padding:22px" data-anim="rise" data-delay="300">
-            <span class="st st-done" style="justify-self:start">Done</span>
-            <ul style="display:grid; gap:14px; padding-inline-start:20px; margin:0"><li class="body" style="font-size:21px; line-height:1.35">Collected real photos</li><li class="body" style="font-size:21px; line-height:1.35">Defined 10 object classes (3 have no photo yet)</li><li class="body" style="font-size:21px; line-height:1.35">Marked a box around each object</li></ul>
-          </article>
-          <article class="card" style="display:grid; gap:16px; align-content:start; padding:22px" data-anim="rise" data-delay="480">
-            <span class="st st-part" style="justify-self:start">Code ready</span>
-            <ul style="display:grid; gap:14px; padding-inline-start:20px; margin:0"><li class="body" style="font-size:21px; line-height:1.35">Turns our labels into YOLO format</li><li class="body" style="font-size:21px; line-height:1.35">Trains YOLO on our photos</li><li class="body" style="font-size:21px; line-height:1.35">Measures how good it is: precision, recall, mAP</li><li class="body" style="font-size:21px; line-height:1.35">Shows mistakes: which objects get mixed up, and failed photos</li></ul>
-          </article>
-          <article class="card" style="display:grid; gap:16px; align-content:start; padding:22px" data-anim="rise" data-delay="660">
-            <span class="st st-todo" style="justify-self:start">Still open</span>
-            <ul style="display:grid; gap:14px; padding-inline-start:20px; margin:0"><li class="body" style="font-size:21px; line-height:1.35">Save a fixed split: train, validation, test</li><li class="body" style="font-size:21px; line-height:1.35">Run YOLO again on the cleaned data (first run was before cleaning)</li></ul>
-          </article>
+        <div class="mt">
+          <i class="mt-line grow-x" style="--d:300ms"></i>
+<article class="mt-card up" style="grid-column:1; grid-row:1" data-anim="rise" data-delay="500"><span class="mt-date">Done</span><h3>Real photos</h3><p>Collected, with a box around each object</p></article>
+<i class="mt-dot" style="grid-column:1" data-anim="pop" data-delay="380"></i>
+<article class="mt-card down" style="grid-column:2; grid-row:3" data-anim="sink" data-delay="720"><span class="mt-date">Done</span><h3>10 classes</h3><p>Defined. 3 have no photo yet</p></article>
+<i class="mt-dot" style="grid-column:2" data-anim="pop" data-delay="600"></i>
+<article class="mt-card up" style="grid-column:3; grid-row:1" data-anim="rise" data-delay="940"><span class="mt-date">Code ready</span><h3>YOLO format</h3><p>Our labels are converted for training</p></article>
+<i class="mt-dot" style="grid-column:3" data-anim="pop" data-delay="820"></i>
+<article class="mt-card down" style="grid-column:4; grid-row:3" data-anim="sink" data-delay="1160"><span class="mt-date">Code ready</span><h3>Training</h3><p>A notebook that trains YOLO on our photos</p></article>
+<i class="mt-dot" style="grid-column:4" data-anim="pop" data-delay="1040"></i>
+<article class="mt-card up" style="grid-column:5; grid-row:1" data-anim="rise" data-delay="1380"><span class="mt-date">Code ready</span><h3>Scores and mistakes</h3><p>Precision, recall, mAP, mixed-up objects, failed photos</p></article>
+<i class="mt-dot" style="grid-column:5" data-anim="pop" data-delay="1260"></i>
+<article class="mt-card down is-now" style="grid-column:6; grid-row:3" data-anim="sink" data-delay="1600"><span class="mt-date">Still open</span><h3>Clean run</h3><p>Fix the train / test split, then run YOLO again</p></article>
+<i class="mt-dot" style="grid-column:6" data-anim="pop" data-delay="1480"></i>
         </div>
         <p class="caption" data-anim="fade" data-delay="900">Still open: <span class="ph-tag">PLACEHOLDER</span> a new name for the look-alike class (lecturer: not &ldquo;fake&rdquo;)</p>
       </div>
