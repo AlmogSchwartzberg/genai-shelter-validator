@@ -18343,33 +18343,33 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <article class="card paper" data-anim="rise" data-delay="300">
             <span class="stat" data-anim="count" data-count-to="18" data-count-prefix="+" data-count-suffix="%" data-count-dur="1100">+18%</span>
             <h3 class="subhead">Fang et al. · 2024</h3>
-            <p class="body">Diffusion + CLIP filter; COCO, 5 images per class (5.0 to 5.9 mAP)</p>
-            <p class="body"><strong>Limit:</strong> failed on 2 of 6 other datasets</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Filter what you generate</p>
+            <p class="body">AI makes new training images and throws out the bad ones. With 5 real photos per object, detection got 18% better</p>
+            <p class="body"><strong>Limit:</strong> on 2 of 6 other datasets it got worse</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>We filter bad images too</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="420">
-            <span class="stat" data-anim="count" data-count-to="1.4" data-count-prefix="+" data-count-suffix=" mAP" data-count-dur="1100">+1.4 mAP</span>
+            <span class="stat" data-anim="count" data-count-to="1.4" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+1.4 points</span>
             <h3 class="subhead">GeoDiffusion · 2024</h3>
-            <p class="body">Boxes written as text prompts; driving scenes (36.9 to 38.3)</p>
-            <p class="body"><strong>Limit:</strong> helps only together with real images</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Biggest gain when real data is scarce</p>
+            <p class="body">We tell the AI where to draw each object, so every new image is already labeled. Score on street photos: 36.9 to 38.3</p>
+            <p class="body"><strong>Limit:</strong> works only together with real photos</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>The fewer real photos, the more it helps</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="540">
-            <span class="stat" data-anim="count" data-count-to="25.3" data-count-prefix="+" data-count-suffix=" mAP" data-count-dur="1100">+25.3 mAP</span>
+            <span class="stat" data-anim="count" data-count-to="25.3" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+25.3 points</span>
             <h3 class="subhead">ODGEN · 2024</h3>
-            <p class="body">Diffusion fine-tuned per domain; 200 real + 5,000 generated (best of 7 datasets)</p>
-            <p class="body"><strong>Limit:</strong> synthetic alone does not match real data</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Closest setting: a narrow domain, few images</p>
+            <p class="body">The AI first learns one narrow field, then makes 5,000 images from only 200 real ones. Best case: 17 to 42</p>
+            <p class="body"><strong>Limit:</strong> generated images alone are not enough</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Like us: a narrow field, few photos</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="660">
-            <span class="stat" data-anim="count" data-count-to="13.1" data-count-prefix="+" data-count-suffix=" mAP" data-count-dur="1100">+13.1 mAP</span>
+            <span class="stat" data-anim="count" data-count-to="13.1" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+13.1 points</span>
             <h3 class="subhead">TNO · 2026</h3>
-            <p class="body">AI image edits, 360 real photos (56.8 to 69.9)</p>
-            <p class="body"><strong>Limit:</strong> small test set, one detector</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Closest experiment: real vs. no-AI vs. AI</p>
+            <p class="body">AI edits real photos to add camouflage to military vehicles. Score: 57 to 70</p>
+            <p class="body"><strong>Limit:</strong> tested on few photos, with one model</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>We run the same test: with AI vs. without</p>
           </article>
         </div>
-        <p class="caption" data-anim="fade" data-delay="900">We found no paper that tests this on shelter equipment and look-alikes.</p>
+        <p class="caption" data-anim="fade" data-delay="900">Points = detection score from 0 to 100, higher is better. We found no paper that tests this on shelter equipment and look-alikes.</p>
       </div>
       <aside class="notes">All numbers checked against the full paper text on 9.12. Fang: YOLOX-S, COCO 5-shot, 5.0 to 5.9 mAP; got worse on PlantDoc and DeepFruits. GeoDiffusion: Faster R-CNN on NuImages, 36.9 to 38.3 mAP; with 10% of the real data 25.0 to 29.5. ODGEN: YOLOv5s on the Cotton dataset, 16.7 to 42.0 mAP@50-95, which is the best case; on full COCO the gain is only 0.5. TNO: mAP 56.8 real only, 62.6 black bars (no AI), 69.9 AI edit, mean of 3 runs. The gains are not comparable between papers: different data and detectors.</aside>
     </section>
