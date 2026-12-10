@@ -8,6 +8,7 @@ pandas
 pytest
 PyYAML
 scipy
+scikit-learn
 torch-fidelity
 torchmetrics
 transformers>=5

@@ -149,6 +149,27 @@ def test_room_size_paints_letterbox_padding(pad, sample):
     assert image.getpixel((256, 256)) == (114, 114, 114)
 
 
+def test_room_extension_guide_preserves_the_original_interior():
+    canvas = Image.new("RGB", (128, 128), (127, 127, 127))
+    canvas.paste((74, 120, 180), (24, 32, 104, 96))
+    mask = Image.new("L", canvas.size, 255)
+    mask.paste(0, (24, 32, 104, 96))
+    guide = synth.continue_room_edges(canvas, mask)
+    assert guide.crop((24, 32, 104, 96)).tobytes() == canvas.crop((24, 32, 104, 96)).tobytes()
+    assert guide.getpixel((64, 3)) == (74, 120, 180)
+
+
+def test_guided_widening_keeps_top_and_bottom_letterbox_outside_the_mask():
+    source = Image.new("RGB", (512, 512), (70, 100, 130))
+    job = {"edit_type": "room_size", "factor": 1.3, "strength": 0.67, "source_boxes": [],
+           "pad": [[0, 0, 512, 64], [0, 448, 512, 512]]}
+    canvas, mask, _, _ = synth.paint_inputs(job, source, CFG)
+    assert canvas.getpixel((256, 0)) == synth.PAD_GRAY
+    assert mask.getpixel((256, 0)) == 0
+    assert mask.getpixel((0, 256)) == 255
+    assert mask.getpixel((256, 256)) == 0
+
+
 def test_person_placement_requires_floor_and_clear_space():
     surfaces = np.ones((128, 128), dtype=np.uint8)
     assert synth.person_placements(surfaces, []) == []
@@ -220,7 +241,7 @@ def test_sign_placement_uses_wall_above_door():
     assert placements
     for (left, top, right, bottom), _, _ in placements:
         assert 54 <= (left + right) / 2 <= 74
-        assert 28 <= bottom <= 40
+        assert 20 <= bottom <= 36
         assert right - left <= 44
     for cls in ("shelter_sign", "wrong_sign"):
         _, prompt = synth.placed_object_prompt(cls, "wall", ["sign on a door"], random.Random(42))
@@ -265,6 +286,17 @@ def test_person_composite_discards_the_generated_rectangle():
     assert out.getpixel((64, 104))[0] < 160
     assert out.getpixel((24, 24)) == canvas.getpixel((24, 24))
     assert out.getpixel((105, 104)) == canvas.getpixel((105, 104))
+
+
+def test_sign_lettering_is_deterministic_and_confined_to_box():
+    source = Image.new("RGB", (128, 128), "gray")
+    box = [24, 40, 104, 72]
+    shelter = synth.render_sign(source, box, "SHELTER")
+    assert shelter.tobytes() == synth.render_sign(source, box, "SHELTER").tobytes()
+    assert shelter.tobytes() != synth.render_sign(source, box, "STORAGE ONLY").tobytes()
+    changed = np.any(np.asarray(source) != np.asarray(shelter), axis=2)
+    assert changed[40:72, 24:104].all()
+    assert changed.sum() == 80 * 32
 
 
 def test_a_leaking_model_or_a_blank_image_is_rejected_with_a_reason(tmp_path):

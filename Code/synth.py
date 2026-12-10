@@ -35,7 +35,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from autolabel import to_yolo
 
@@ -319,7 +319,7 @@ def make_prompt(kind, attrs, rng, cls=None):
         return f"{used['furniture']} inside a {shelter}, {tail}", used
     if kind == "room_size":
         rng.choice(attrs["clutter"])  # preserve the random sequence for subsequent job sources
-        return f"seamless continuation of the existing walls, ceiling and floor, matching materials and perspective, {tail}", used
+        return f"seamless continuation of the existing walls, ceiling and floor, flat uninterrupted ceiling, continuous floor, matching perspective, {tail}", used
     used["room_style"] = rng.choice(attrs["room_style"])
     used["surfaces"] = style_surfaces(used["room_style"])
     surfaces = " and ".join(used["surfaces"])
@@ -341,6 +341,10 @@ def placed_object_prompt(name, surface, variants, rng):
         lettering = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
         appearance = f"rectangular sign reading {lettering}"
         return appearance, f"{appearance}, mounted on the wall directly above the door frame, realistic photo"
+    if name == "fire_extinguisher":
+        appearance = "bright red fire extinguisher cylinder with a black curved hose, squeeze handle and round pressure gauge"
+        mount = "upright on the floor" if surface == "floor" else "secured to a wall bracket"
+        return appearance, f"one {appearance}, full object visible, {mount}, realistic photo"
     fallback = {
         "fire_extinguisher": "red fire extinguisher with a black hose and pressure gauge",
         "fake_extinguisher": "red decorative metal decoy cylinder with a smooth top",
@@ -560,7 +564,7 @@ def object_placements(surfaces, depth, blocked, allowed, bounds, aspect, cls=Non
             right, bottom = left + w, top + h
             if not (0 <= left < right <= size and 0 <= top < bottom <= size):
                 continue
-            if doors is not None and not 2 * step <= dy - bottom <= min(5 * step, 0.30 * dh):
+            if doors is not None and not 3.5 * step <= dy - bottom <= min(8 * step, 0.45 * dh):
                 continue
             if cls == "vent_no_cover":
                 ceiling_y = ceiling_bottom.get(x)
@@ -678,6 +682,8 @@ def plan_jobs(cfg, rows, attrs, items, split, segment=None, estimate_depth=None,
             if surface:
                 used.update(surface=surface, depth_m=distance)
                 used["variant"], prompt = placed_object_prompt(name, surface, attrs["object_variants"][name], rng)
+                if name in ("shelter_sign", "wrong_sign"):
+                    used["sign_text"] = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
             base_negative = g["negative_prompt"]
             if name in ("shelter_sign", "wrong_sign"):
                 base_negative = ", ".join(term.strip() for term in base_negative.split(",") if term.strip().lower() != "text")
@@ -751,7 +757,10 @@ def plan_jobs(cfg, rows, attrs, items, split, segment=None, estimate_depth=None,
             if segment is not None and edit == "add_people":
                 job["negative"] = ", ".join(filter(None, (g["negative_prompt"], edit_negative)))
             else:
-                job["negative"] = ", ".join(filter(None, (edit_negative, g["scene_negative"], g["negative_prompt"])))
+                base_negative = g["negative_prompt"]
+                if edit == "room_size":
+                    base_negative = ", ".join(base_negative.split(", ")[:3])
+                job["negative"] = ", ".join(filter(None, (edit_negative, g["scene_negative"], base_negative)))
             return job
 
         group(edit, "scene_edits", edit, g["images_per_edit_type"], build_b, sources)
@@ -798,15 +807,25 @@ def paint_inputs(job, src_img, cfg):
     feather = g["feather"]
     if job["edit_type"] == "room_size":
         canvas, mask, scale, off = shrink_canvas(src_img, job["factor"], size, job["pad"])
+        bounds = mask.point(lambda value: 255 - value).getbbox()
+        if job["strength"] < 1:
+            canvas = continue_room_edges(canvas, mask)
         keep = [{"class": b["class"], "xyxy": [round(v * scale + off, 1) for v in b["xyxy"]]} for b in src_boxes]
         # Give the model room to match colors and textures across the original image edge.
         if feather:
             feather = max(feather, 12)
-            overlap = np.asarray(mask.filter(ImageFilter.MaxFilter(65))).copy()
+            overlap = np.asarray(mask.filter(ImageFilter.MaxFilter(33))).copy()
             for box in keep:
                 x0, y0, x1, y1 = grid_round(box["xyxy"], size)
                 overlap[y0:y1, x0:x1] = 0
             mask = Image.fromarray(overlap)
+        if job["strength"] < 1 and bounds:
+            # Widen the view at its existing top and bottom. Keep letterbox padding outside the scene.
+            _, upper, _, lower = bounds
+            bands = [(0, 0, size, upper), (0, lower, size, size)]
+            for band in bands:
+                canvas.paste(PAD_GRAY, band)
+                mask.paste(0, band)
     else:
         canvas, keep = src_img, src_boxes
         if job["edit_type"] == "room_style":  # everything except the boxes (with a margin on the 8 px grid) and the gray border
@@ -820,11 +839,49 @@ def paint_inputs(job, src_img, cfg):
     return canvas, mask, keep, feather
 
 
+def continue_room_edges(canvas, mask):
+    """Initialize only the missing perimeter from the adjacent room surfaces."""
+    from PIL import ImageOps
+
+    bounds = ImageOps.invert(mask).getbbox()
+    if not bounds:
+        return canvas
+    left, top, right, bottom = bounds
+    pixels = np.asarray(canvas.crop(bounds))
+    extension = np.pad(
+        pixels, ((top, canvas.height - bottom), (left, canvas.width - right), (0, 0)), mode="edge")
+    guide = Image.fromarray(extension).filter(ImageFilter.GaussianBlur(7))
+    return Image.composite(guide, canvas, mask)
+
+
+def render_sign(canvas, box, text):
+    """Paint exact lettering into the planned sign rather than sampling glyphs."""
+    left, top, right, bottom = map(int, box)
+    width, height = (right - left) * 3, (bottom - top) * 3
+    sign = Image.new("RGB", (width, height), "#216244" if text == "SHELTER" else "#27364e")
+    draw = ImageDraw.Draw(sign)
+    border = max(1, height // 14)
+    draw.rectangle((border, border, width - border - 1, height - border - 1), outline="#e6e5db", width=border)
+    font_size = max(1, round(height * 0.62))
+    font = ImageFont.load_default(size=font_size)
+    while font_size > 1 and font.getlength(text) > width - 6 * border:
+        font_size -= 1
+        font = ImageFont.load_default(size=font_size)
+    draw.text((width / 2, height / 2), text, fill="#f5f3e8", font=font, anchor="mm")
+    result = canvas.copy()
+    result.paste(sign.resize((right - left, bottom - top), Image.Resampling.LANCZOS), (left, top))
+    return result
+
+
 def render(job, src_img, paint, cfg, segment_image=None):
     """Paint one job and return its composite and verification metadata."""
     g = cfg["generation"]
     canvas, mask, keep, feather = paint_inputs(job, src_img, cfg)
-    raw = paint(canvas, mask, job).convert("RGB")
+    sign_text = job["attributes"].get("sign_text")
+    if sign_text:
+        raw = render_sign(canvas, job["paint_boxes"][0], sign_text)
+    else:
+        raw = paint(canvas, mask, job).convert("RGB")
     protected = [b["xyxy"] for b in keep]
     changed = box_change(canvas, raw, protected)
     inside = np.asarray(mask) > 0
@@ -964,6 +1021,9 @@ def make_painter(cfg):
             if job.get("edit_type") == "add_furniture":
                 crop = g.get("furniture_mask_crop", crop)
                 common["guidance_scale"] = g.get("furniture_guidance_scale", g["guidance_scale"])
+            if job.get("cls") == "fire_extinguisher":
+                crop = min(16, crop) if crop is not None else 16
+                common["guidance_scale"] = max(10.0, common["guidance_scale"])
             return pipe(kind)(image=canvas, mask_image=mask, strength=job["strength"], height=size, width=size,
                               padding_mask_crop=crop, **common).images[0]
         if kind == "controlnet":

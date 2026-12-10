@@ -54,19 +54,19 @@ generation:
     fake_extinguisher: 0.4
     vent_cover: 1.0
     vent_no_cover: 1.0
-    shelter_sign: 2.0
-    wrong_sign: 2.0
+    shelter_sign: 3.6
+    wrong_sign: 3.6
     light_fixture: 1.2
     drinking_water: 0.5
     gas_cylinder: 0.45
     glass_item: 0.8
   exclude_classes: []          # add shelter_sign and wrong_sign here if the Hebrew feasibility run fails (PRD 3.2)
-  room_scale_factors: [1.3, 1.6, 2.0]   # room_size: the photo shrinks by 1/factor, the border is outpainted
-  edit_strength: {room_style: 0.75}     # 1.0 repaints the whole mask; lower keeps more of the room (others use 1.0)
+  room_scale_factors: [1.3]   # modest outpainting leaves less room for invented structures
+  edit_strength: {room_style: 0.75, room_size: 0.67}  # room_size starts from the continued source edges
   scene_negative: "fire extinguisher, gas cylinder, mirror, framed picture, glass, vase, jar, ventilation opening, vent, sign, ceiling light, lamp, water bottle"  # scene edits must not paint class objects: they would have no box
   scene_edit_negative:
     add_people: "deformed anatomy, duplicate limbs"
-    room_size: "column, pillar, post, support beam, partition, doorway, furniture, people, props"
+    room_size: "column, pillar, exposed beam, crossbeam, suspended beam, bulkhead, post, partition, new window, curtain, television, furniture, people, props"
     room_style: "column, pillar, post, support beam, partition, doorway, furniture, people, props"
   feather: 2                   # px of blur on the mask edge when pasting the painted area back (0 = hard edge)
   min_paint_change: 0.04       # drop an image if the painted area changed less than this (generation did nothing; assumed value)

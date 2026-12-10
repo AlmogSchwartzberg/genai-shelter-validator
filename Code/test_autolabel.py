@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import autolabel as al
 
@@ -132,6 +132,64 @@ def test_add_furniture_must_be_detected_and_absent_from_source(tmp_path, source_
         assert "already present" in reason
     elif not edited_has:
         assert "no bench detected" in reason
+
+
+def test_small_sign_crop_uses_same_iou_threshold(tmp_path):
+    root = make_root(tmp_path, [rec(0, box("shelter_sign", [40, 45, 60, 55]))])
+    item = rec(0, box("shelter_sign", [40, 45, 60, 55]))
+
+    def detector(image, phrase):
+        assert phrase == "sign"
+        return [] if image.size == (100, 100) else [[24, 24, 44, 34]]
+
+    assert al.label_image(item, root, NAMES, PARENTS, CFG, detector)[0] == "ok"
+    assert al.label_image(item, root, NAMES, PARENTS, CFG, lambda img, p: [[1, 1, 4, 4]])[0] == "rejected"
+
+
+def test_source_pixels_prevent_false_new_object_flag(tmp_path):
+    item = rec(0, box("vent_cover", [5, 5, 20, 20], "source"))
+    item.update(edit_type="room_style", source="source.png")
+    root = make_root(tmp_path, [item])
+    source = Image.new("RGB", (100, 100), "gray")
+    source.save(root / item["source"])
+    edited = source.copy()
+    edited.paste("white", (75, 75, 95, 95))
+    detector = lambda image, _: [[30, 30, 60, 60]] if image.getpixel((80, 80)) != source.getpixel((80, 80)) else []
+    assert al.added_scene_object(item, root, edited, ["window"], 0.4, detector) is None
+    edited.paste("black", (30, 30, 60, 60))
+    assert al.added_scene_object(item, root, edited, ["window"], 0.4, detector) == "window"
+
+
+def test_room_size_ignores_whole_ceiling_detection_but_flags_narrow_beam(tmp_path):
+    item = rec(0, box("vent_cover", [5, 5, 20, 20], "source"))
+    item.update(edit_type="room_size", source="source.png", factor=1.3)
+    root = make_root(tmp_path, [item])
+    Image.new("RGB", (100, 100), "white").save(root / item["source"])
+    edited = Image.new("RGB", (100, 100), "black")
+    phrase = "column. pillar. ceiling beam"
+    def detect(image, _):
+        return [[0, 0, 100, 30]] if image.getpixel((0, 0)) == (0, 0, 0) else []
+    assert al.added_scene_object(item, root, edited, [phrase], 0.4, detect) is None
+    assert al.added_scene_object(item, root, edited, [phrase], 0.4, lambda image, _: [[20, 12, 80, 20]] if detect(image, _) else []) == phrase
+
+
+def test_room_size_border_check_rejects_padding_and_blur(tmp_path):
+    source = Image.new("RGB", (128, 128), (114, 114, 114))
+    draw = ImageDraw.Draw(source)
+    for x in range(128):
+        draw.line((x, 16, x, 111), fill=(80, 132 if x % 2 else 210, 155))
+    source.save(tmp_path / "source.png")
+    item = {"source": "source.png", "factor": 2.0}
+    genuine = source.copy()
+    assert al.room_size_border_issue(item, tmp_path, genuine) is None
+
+    padding = genuine.copy()
+    padding.paste((114, 114, 114), (0, 40, 30, 88))
+    assert "left: flat gray padding" in al.room_size_border_issue(item, tmp_path, padding)
+
+    blurred = genuine.copy()
+    blurred.paste((80, 170, 155), (98, 40, 128, 88))
+    assert "right: blurred extension" in al.room_size_border_issue(item, tmp_path, blurred)
 
 
 def test_resume(tmp_path):
