@@ -18304,71 +18304,104 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
       <aside class="notes">Source: PRD section 5 on dev after PR 36. There are no numeric targets on purpose: the lecturer asked who decided the number. The direction is the goal: synthetic data should push accuracy up. The sketch has no numbers and is only there to show the hypothesis. Method A paints an object into a training photo; method B edits the scene with AI.</aside>
     </section>
 
+    <!-- 3b · what changed -->
+    <section class="slide" data-layout="list" aria-roledescription="slide" aria-hidden="true">
+      <div class="slide-inner l-chart">
+        <header>
+          <span class="eyebrow" data-anim="fade">Since the proposal</span>
+          <h2 class="headline" data-anim="rise" data-delay="110">What changed since week 5</h2>
+        </header>
+        <div style="display:grid; gap:16px">
+          <div style="display:grid; grid-template-columns:200px 1fr 40px 1.4fr; gap:16px; align-items:center">
+            <h3 class="subhead" data-anim="fade" data-delay="300">Third detector</h3>
+            <p style="padding:14px 20px; border-radius:var(--radius); font-size:20px; line-height:1.3; margin:0; border:1.5px dashed var(--fg-faint); color:var(--fg-muted)" data-anim="rise" data-delay="300">Not chosen yet</p>
+            <i class="ph-bold ph-arrow-right" style="font-size:28px; justify-self:center" data-anim="pop" data-delay="420"></i>
+            <p style="padding:14px 20px; border-radius:var(--radius); font-size:20px; line-height:1.3; margin:0; border:1.5px solid var(--accent); background:var(--bg-elev)" data-anim="rise" data-delay="500">Faster R-CNN, next to YOLO and RT-DETR</p>
+          </div>
+          <div style="display:grid; grid-template-columns:200px 1fr 40px 1.4fr; gap:16px; align-items:center">
+            <h3 class="subhead" data-anim="fade" data-delay="520">Forbidden glass</h3>
+            <p style="padding:14px 20px; border-radius:var(--radius); font-size:20px; line-height:1.3; margin:0; border:1.5px dashed var(--fg-faint); color:var(--fg-muted)" data-anim="rise" data-delay="520">Mirrors and framed glass</p>
+            <i class="ph-bold ph-arrow-right" style="font-size:28px; justify-self:center" data-anim="pop" data-delay="640"></i>
+            <p style="padding:14px 20px; border-radius:var(--radius); font-size:20px; line-height:1.3; margin:0; border:1.5px solid var(--accent); background:var(--bg-elev)" data-anim="rise" data-delay="720">Any glass object</p>
+          </div>
+          <div style="display:grid; grid-template-columns:200px 1fr 40px 1.4fr; gap:16px; align-items:center">
+            <h3 class="subhead" data-anim="fade" data-delay="740">Real photos</h3>
+            <p style="padding:14px 20px; border-radius:var(--radius); font-size:20px; line-height:1.3; margin:0; border:1.5px dashed var(--fg-faint); color:var(--fg-muted)" data-anim="rise" data-delay="740">Shelters</p>
+            <i class="ph-bold ph-arrow-right" style="font-size:28px; justify-self:center" data-anim="pop" data-delay="860"></i>
+            <p style="padding:14px 20px; border-radius:var(--radius); font-size:20px; line-height:1.3; margin:0; border:1.5px solid var(--accent); background:var(--bg-elev)" data-anim="rise" data-delay="940">Also regular rooms, to find rare objects</p>
+          </div>
+        </div>
+        <p class="caption" data-anim="fade" data-delay="1300">Left: the proposal. Right: now.</p>
+      </div>
+      <aside class="notes">Third detector: the proposal said it was still to be chosen. Glass: the proposal listed mirror or framed glass. Real photos: rooms were added to balance rare objects.</aside>
+    </section>
+
     <!-- 4 · progress -->
     <section class="slide" data-layout="timeline" aria-roledescription="slide" aria-hidden="true">
-      <span class="ph-flag">PLACEHOLDER on this slide</span>
       <div class="slide-inner l-chart">
         <header>
           <span class="eyebrow" data-anim="fade">Progress since the proposal</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">Five weeks, from proposal to interim</h2>
+          <h2 class="headline" data-anim="rise" data-delay="110">What is done and what is left</h2>
         </header>
         <div class="mt">
           <i class="mt-line grow-x" style="--d:300ms"></i>
-<article class="mt-card up" style="grid-column:1; grid-row:1" data-anim="rise" data-delay="500"><span class="mt-date">16 Nov</span><h3>Proposal deck</h3><p>Week 5 proposal merged</p></article>
+<article class="mt-card up" style="grid-column:1; grid-row:1" data-anim="rise" data-delay="500"><span class="mt-date">Done</span><h3>Real photos</h3><p>Collected, with a box around each object</p></article>
 <i class="mt-dot" style="grid-column:1" data-anim="pop" data-delay="380"></i>
-<article class="mt-card down" style="grid-column:2; grid-row:3" data-anim="sink" data-delay="720"><span class="mt-date">4 Dec</span><h3>Data and generator</h3><p>Real photos from Roboflow and the generation code merged</p></article>
+<article class="mt-card down" style="grid-column:2; grid-row:3" data-anim="sink" data-delay="720"><span class="mt-date">Done</span><h3>10 classes</h3><p>All have photos. Some only a few</p></article>
 <i class="mt-dot" style="grid-column:2" data-anim="pop" data-delay="600"></i>
-<article class="mt-card up" style="grid-column:3; grid-row:1" data-anim="rise" data-delay="940"><span class="mt-date">8 Dec</span><h3>Baseline and EDA</h3><p>YOLO baseline on real photos and the EDA notebook merged</p></article>
+<article class="mt-card up" style="grid-column:3; grid-row:1" data-anim="rise" data-delay="940"><span class="mt-date">Code ready</span><h3>YOLO format</h3><p>Our labels are converted for training</p></article>
 <i class="mt-dot" style="grid-column:3" data-anim="pop" data-delay="820"></i>
-<article class="mt-card down" style="grid-column:4; grid-row:3" data-anim="sink" data-delay="1160"><span class="mt-date">8 Dec</span><h3>Third detector</h3><p>Faster R-CNN joins YOLO and RT-DETR</p></article>
+<article class="mt-card down" style="grid-column:4; grid-row:3" data-anim="sink" data-delay="1160"><span class="mt-date">Code ready</span><h3>Training</h3><p>A notebook that trains YOLO on our photos</p></article>
 <i class="mt-dot" style="grid-column:4" data-anim="pop" data-delay="1040"></i>
-<article class="mt-card up" style="grid-column:5; grid-row:1" data-anim="rise" data-delay="1380"><span class="mt-date">9 Dec</span><h3>No numeric targets</h3><p>Direction only: synthetic data should raise accuracy</p></article>
+<article class="mt-card up" style="grid-column:5; grid-row:1" data-anim="rise" data-delay="1380"><span class="mt-date">Code ready</span><h3>Scores and mistakes</h3><p>Precision, recall, mAP, mixed-up objects, failed photos</p></article>
 <i class="mt-dot" style="grid-column:5" data-anim="pop" data-delay="1260"></i>
-<article class="mt-card down is-now" style="grid-column:6; grid-row:3" data-anim="sink" data-delay="1600"><span class="mt-date">14 Dec</span><h3>Interim report</h3><p>Today</p></article>
+<article class="mt-card down is-now" style="grid-column:6; grid-row:3" data-anim="sink" data-delay="1600"><span class="mt-date">Still open</span><h3>Clean run</h3><p>Save the train / test split, then run YOLO again</p></article>
 <i class="mt-dot" style="grid-column:6" data-anim="pop" data-delay="1480"></i>
         </div>
-        <p class="caption" data-anim="fade" data-delay="1900">Still open: <span class="ph-tag">PLACEHOLDER</span> planned vs. done review, and a new name for the look-alike class (lecturer: not &ldquo;fake&rdquo;)</p>
       </div>
-      <aside class="notes">Dates are merge dates on dev. 16 Nov: week 5 proposal deck (PR 8). 4 Dec: real photos from Roboflow (PR 27) and the generation code (PR 24). 8 Dec: YOLO baseline (PR 30), EDA notebook (PR 23), and Faster R-CNN as the third detector (PR 32). 9 Dec: no numeric targets (PR 36). GAPS: (1) the look-alike class is still named fake_extinguisher in the code, config, README and annotations; the recommended replacement is lookalike_extinguisher, not yet chosen. (2) A real planned-versus-done comparison against the week 5 timeline is not written. Lecturer, week 5: the word fake sounds like cheating the system.</aside>
+      <aside class="notes">Checked in the repo: Data/real/annotations.json (117 photos, 695 boxes), Data/objects_table.csv (10 classes). No split.json yet. YOLO ran once, before the data was cleaned, so its numbers are preliminary.</aside>
     </section>
 
     <!-- 5 · related work -->
     <section class="slide" data-layout="metrics" aria-roledescription="slide" aria-hidden="true">
-      <span class="ph-flag">PLACEHOLDER on this slide</span>
       <div class="slide-inner l-chart">
         <header>
           <span class="eyebrow" data-anim="fade">Related work</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">Papers that shaped our choices</h2>
+          <h2 class="headline" data-anim="rise" data-delay="110">Generated data for detection: four papers</h2>
         </header>
         <div class="papers">
           <article class="card paper" data-anim="rise" data-delay="300">
-            <span class="stat" data-anim="count" data-count-to="53.1" data-count-prefix="" data-count-suffix=" AP" data-count-dur="1100">53.1 AP</span>
-            <h3 class="subhead">RT-DETR · 2024</h3>
-            <p class="body">Real-time detection on COCO, 108 FPS</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>One of our three detectors; check small objects</p>
+            <span class="stat" data-anim="count" data-count-to="18" data-count-prefix="+" data-count-suffix="%" data-count-dur="1100">+18%</span>
+            <h3 class="subhead">Fang et al. · 2024</h3>
+            <p class="body">AI makes new training images and throws out the bad ones. With 5 real photos per object, detection got 18% better</p>
+            <p class="body"><strong>Limit:</strong> on 2 of 6 other datasets it got worse</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>We filter bad images too</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="420">
-            <span class="stat" data-anim="count" data-count-to="52.5" data-count-prefix="" data-count-suffix=" AP" data-count-dur="1100">52.5 AP</span>
-            <h3 class="subhead">Grounding DINO · 2023</h3>
-            <p class="body">Detects by text, with no COCO training</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Our labeler and filter; verify its false positives</p>
+            <span class="stat" data-anim="count" data-count-to="1.4" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+1.4 points</span>
+            <h3 class="subhead">GeoDiffusion · 2024</h3>
+            <p class="body">We tell the AI where to draw each object, so every new image is already labeled. Score on street photos: 36.9 to 38.3</p>
+            <p class="body"><strong>Limit:</strong> works only together with real photos</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>The fewer real photos, the more it helps</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="540">
-            <span class="stat" data-anim="count" data-count-to="2.13" data-count-prefix="+" data-count-suffix=" AP" data-count-dur="1100">+2.13 AP</span>
-            <h3 class="subhead">Gen2Det · 2023</h3>
-            <p class="body">Inpainting inside boxes, filtered, on LVIS</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Filtering is needed; too much synthetic hurts</p>
+            <span class="stat" data-anim="count" data-count-to="25.3" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+25.3 points</span>
+            <h3 class="subhead">ODGEN · 2024</h3>
+            <p class="body">The AI first learns one narrow field, then makes 5,000 images from only 200 real ones. Best case: 17 to 42</p>
+            <p class="body"><strong>Limit:</strong> generated images alone are not enough</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Like us: a narrow field, few photos</p>
           </article>
           <article class="card paper" data-anim="rise" data-delay="660">
-            <span class="stat" data-anim="count" data-count-to="13.1" data-count-prefix="+" data-count-suffix=" mAP" data-count-dur="1100">+13.1 mAP</span>
+            <span class="stat" data-anim="count" data-count-to="13.1" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+13.1 points</span>
             <h3 class="subhead">TNO · 2026</h3>
-            <p class="body">AI image edits, 360 real photos (56.8 to 69.9)</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Closest to our experiment: real vs. no-AI vs. AI</p>
+            <p class="body">AI edits real photos to add camouflage to military vehicles. Score: 57 to 70</p>
+            <p class="body"><strong>Limit:</strong> tested on few photos, with one model</p>
+            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>We run the same test: with AI vs. without</p>
           </article>
         </div>
-        <p class="caption" data-anim="fade" data-delay="900"><span class="ph-tag">PLACEHOLDER</span> swap Gen2Det for Fang et al. (WACV 2024) after someone reads it; citation counts from Google Scholar</p>
+        <p class="caption" data-anim="fade" data-delay="900">Points = detection score from 0 to 100, higher is better. We found no paper that tests this on shelter equipment and look-alikes.</p>
       </div>
-      <aside class="notes">Source: PR 29 (literature review), results checked against arXiv text on 8.12. RT-DETR: 53.1 AP at 108 FPS (R50, T4); weaker on small objects per the authors. Grounding DINO: 52.5 AP zero-shot on COCO; false positives. Gen2Det: +2.13 Box AP on LVIS with Mask R-CNN; over 2x synthetic data lowers results. TNO: mAP 56.8 real only, 62.6 black stripes (no AI), 69.9 AI edit. Fang et al. is the closest paper to our idea but only the abstract was read. Citation counts in the PR come from OpenAlex, not Scholar. Paper 6 (Lee et al.) is not verified and is not on the slide. The first take-away line is a plan: RT-DETR has not run yet.</aside>
+      <aside class="notes">All numbers checked against the full paper text on 9.12. Fang: YOLOX-S, COCO 5-shot, 5.0 to 5.9 mAP; got worse on PlantDoc and DeepFruits. GeoDiffusion: Faster R-CNN on NuImages, 36.9 to 38.3 mAP; with 10% of the real data 25.0 to 29.5. ODGEN: YOLOv5s on the Cotton dataset, 16.7 to 42.0 mAP@50-95, which is the best case; on full COCO the gain is only 0.5. TNO: mAP 56.8 real only, 62.6 black bars (no AI), 69.9 AI edit, mean of 3 runs. The gains are not comparable between papers: different data and detectors.</aside>
     </section>
 
     <!-- 6 · learned -->
@@ -18381,33 +18414,33 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
         </header>
         <div class="learn">
           <article class="learn-card" data-anim="rise" data-delay="300">
-            <span class="st st-todo">Not run yet</span>
-            <p class="learn-top"><small>We learned</small>Transformer detectors struggle with small objects</p>
+            <span class="st st-part">Code ready</span>
+            <p class="learn-top"><small>We learned</small>Filtering bad generated objects improves results (Fang, ODGEN)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
-            <p class="learn-do"><small>We do</small>Compare RT-DETR with YOLO and Faster R-CNN, check small objects</p>
+            <p class="learn-do"><small>We do</small>Filter with Grounding DINO: is the object really in its box?</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="420">
-            <span class="st st-part">Code ready</span>
-            <p class="learn-top"><small>We learned</small>Text-based detectors make mistakes</p>
+            <span class="st st-part">In progress</span>
+            <p class="learn-top"><small>We learned</small>Generation helps most when real data is scarce (GeoDiffusion)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
-            <p class="learn-do"><small>We do</small>Use Grounding DINO to label and filter, and verify it</p>
+            <p class="learn-do"><small>We do</small>Generate objects into our small set of real photos</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="540">
-            <span class="st st-part">In progress</span>
-            <p class="learn-top"><small>We learned</small>Generated images help when real data is scarce</p>
+            <span class="st st-todo">Not decided</span>
+            <p class="learn-top"><small>We learned</small>Synthetic data cannot replace real, and too much hurts (Fang, TNO)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
-            <p class="learn-do"><small>We do</small>Generate images and filter the bad ones</p>
+            <p class="learn-do"><small>We do</small>Keep real photos, test only on real, choose the synthetic share</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="660">
             <span class="st st-todo">Not run yet</span>
-            <p class="learn-top"><small>We learned</small>AI editing can beat simple augmentation</p>
+            <p class="learn-top"><small>We learned</small>AI editing can beat simple augmentation (TNO)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
             <p class="learn-do"><small>We do</small>Compare real only, classical augmentation and AI</p>
           </article>
         </div>
-        <p class="caption" data-anim="fade" data-delay="900">We found no paper that tests this on shelter equipment and look-alikes.</p>
+        <p class="caption" data-anim="fade" data-delay="900">Risk for us: Fang found that inpainted boxes fit loosely, so plain inpainting helped much less.</p>
       </div>
-      <aside class="notes">Source: PR 29, second slide text and its status column. Say out loud that the right-hand half of each card is a plan: no images were generated at scale and RT-DETR has not run. Spoken line from the PR: the papers showed that AI images can help when real images are few; we test whether that holds for shelters.</aside>
+      <aside class="notes">Say out loud that the lower half of each card is a plan. Fang, filtering: 5.2 to 5.9 mAP at 5-shot. ODGEN label filtering adds about 1 to 2 mAP. Too much synthetic: Fang saw a drop at a ratio of 8 to 1; TNO got the best result with 25% synthetic. Inpainting: in Fang, Stable Diffusion inpainting gave 5.3 mAP against 5.9 for their method (baseline 5.0); our method A is inpainting, so the filter matters.</aside>
     </section>
 
     <!-- 7 · dataset and EDA -->
@@ -18416,19 +18449,19 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
       <div class="slide-inner l-two">
         <header>
           <span class="eyebrow" data-anim="fade">Dataset and EDA</span>
-          <h2 class="headline" data-anim="rise" data-delay="100">99 real photos, 574 boxes, 3 classes with no example yet</h2>
+          <h2 class="headline" data-anim="rise" data-delay="100">117 real photos, 695 boxes, some classes still very rare</h2>
         </header>
         <ul class="bars">
-          <li><span class="bar-label">Fire extinguisher<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:3%; --d:300ms"></span></span><span class="bar-num">6 boxes · 6 photos</span></li>
-          <li><span class="bar-label">Vent with cover<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:84%; --d:370ms"></span></span><span class="bar-num">183 boxes · 80 photos</span></li>
-          <li><span class="bar-label">Shelter sign<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:0%; --d:440ms"></span></span><span class="bar-num is-zero">none yet</span></li>
-          <li><span class="bar-label">Light fixture<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:100%; --d:510ms"></span></span><span class="bar-num">217 boxes · 75 photos</span></li>
-          <li><span class="bar-label">Drinking water<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:11%; --d:580ms"></span></span><span class="bar-num">23 boxes · 14 photos</span></li>
-          <li><span class="bar-label">Look-alike extinguisher<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:0%; --d:650ms"></span></span><span class="bar-num is-zero">none yet</span></li>
-          <li><span class="bar-label">Vent without cover<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:26%; --d:720ms"></span></span><span class="bar-num">56 boxes · 32 photos</span></li>
-          <li><span class="bar-label">Wrong sign<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:33%; --d:790ms"></span></span><span class="bar-num">71 boxes · 45 photos</span></li>
-          <li><span class="bar-label">Gas cylinder<small>Forbidden</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:0%; --d:860ms"></span></span><span class="bar-num is-zero">none yet</span></li>
-          <li><span class="bar-label">Glass item<small>Forbidden</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:8%; --d:930ms"></span></span><span class="bar-num">18 boxes · 13 photos</span></li>
+          <li><span class="bar-label">Fire extinguisher<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:3%; --d:300ms"></span></span><span class="bar-num">7 boxes · 7 photos</span></li>
+          <li><span class="bar-label">Vent with cover<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:80%; --d:370ms"></span></span><span class="bar-num">189 boxes · 84 photos</span></li>
+          <li><span class="bar-label">Shelter sign<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:1%; --d:440ms"></span></span><span class="bar-num">1 box · 1 photo</span></li>
+          <li><span class="bar-label">Light fixture<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:100%; --d:510ms"></span></span><span class="bar-num">237 boxes · 87 photos</span></li>
+          <li><span class="bar-label">Drinking water<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:15%; --d:580ms"></span></span><span class="bar-num">36 boxes · 23 photos</span></li>
+          <li><span class="bar-label">Look-alike extinguisher<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:2%; --d:650ms"></span></span><span class="bar-num">4 boxes · 4 photos</span></li>
+          <li><span class="bar-label">Vent without cover<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:27%; --d:720ms"></span></span><span class="bar-num">63 boxes · 36 photos</span></li>
+          <li><span class="bar-label">Wrong sign<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:31%; --d:790ms"></span></span><span class="bar-num">73 boxes · 47 photos</span></li>
+          <li><span class="bar-label">Gas cylinder<small>Forbidden</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:3%; --d:860ms"></span></span><span class="bar-num">6 boxes · 2 photos</span></li>
+          <li><span class="bar-label">Glass item<small>Forbidden</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:33%; --d:930ms"></span></span><span class="bar-num">79 boxes · 17 photos</span></li>
         </ul>
         <article class="card" data-anim="trail" data-delay="400">
           <h3 class="subhead">What cleaning fixed</h3>
@@ -18440,7 +18473,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <p class="caption"><span class="ph-tag">PLACEHOLDER</span> split and leakage check, EDA charts</p>
         </article>
       </div>
-      <aside class="notes">Numbers computed from Data/real/annotations.json on dev (99 photos, 574 boxes, 1 photo without boxes). Cleaning facts are from the project status, 8.12. The three empty classes: look-alike extinguisher, shelter sign, gas cylinder; the team is collecting about 50 more photos for them and for rare objects. GAPS: the final split is not frozen (split.json), so no leakage statement yet; EDA figures from notebook 05_eda on the clean data are not on the slide.</aside>
+      <aside class="notes">Numbers computed from Data/real/annotations.json on dev (117 photos, 695 boxes, 1 without boxes), after PR 38. Cleaning facts are from the project status, 8.12. Every class now has at least one example; still very rare: shelter sign, look-alike extinguisher, gas cylinder, fire extinguisher. GAPS: the final split is not frozen (split.json), so no leakage statement yet; EDA figures from notebook 05_eda on the clean data are not on the slide.</aside>
     </section>
 
     <!-- 8 · synthetic pipeline -->
@@ -18504,8 +18537,8 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <span class="eyebrow" data-anim="fade">Synthetic data</span>
           <h2 class="headline" data-anim="rise" data-delay="110">Quality checks, and a test set kept clean</h2>
         </header>
-        <figure class="card figure-card"><svg viewBox="0 0 560 400" class="leak" role="img" aria-label="Diagram: 99 real photos split into 80 percent for fine-tuning and 20 percent for the final test; the generator reads only from the fine-tuning part and never from the test part">
-  <g data-anim="rise" data-delay="200"><rect class="nd nd-part" x="10" y="8" width="540" height="62" rx="14"/><text class="nt nt-part" x="280" y="47" text-anchor="middle" font-size="24">99 real photos</text></g>
+        <figure class="card figure-card"><svg viewBox="0 0 560 400" class="leak" role="img" aria-label="Diagram: 117 real photos split into 80 percent for fine-tuning and 20 percent for the final test; the generator reads only from the fine-tuning part and never from the test part">
+  <g data-anim="rise" data-delay="200"><rect class="nd nd-part" x="10" y="8" width="540" height="62" rx="14"/><text class="nt nt-part" x="280" y="47" text-anchor="middle" font-size="24">117 real photos</text></g>
   <path class="svg-ln" d="M150,70 L150,140" data-anim="draw" data-delay="500" style="--draw-len:76"/><polygon class="svg-tip" points="150.0,140.0 156.6,128.0 143.4,128.0" data-anim="fade" data-delay="1150"/>
   <path class="svg-ln" d="M470,70 L470,140" data-anim="draw" data-delay="600" style="--draw-len:76"/><polygon class="svg-tip" points="470.0,140.0 476.6,128.0 463.4,128.0" data-anim="fade" data-delay="1250"/>
   <g data-anim="rise" data-delay="900"><rect class="nd nd-done" x="10" y="140" width="400" height="76" rx="14"/><text class="nt nt-done" x="210" y="173" text-anchor="middle" font-size="24">Fine-tune 80%</text><text class="ns ns-done" x="210" y="201" text-anchor="middle" font-size="18">10% of it for validation</text></g>
@@ -18536,7 +18569,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <span class="eyebrow" data-anim="fade">Methodology and architecture</span>
           <h2 class="headline" data-anim="rise" data-delay="140">Four data sources, three detectors, one real test</h2>
         </header>
-        <figure class="arch-fig"><svg viewBox="0 0 1130 415" class="arch" role="img" aria-label="Curved pipeline: four data sources flow into five training sets, then three detectors, then one evaluation; real test photos go straight to evaluation"><g data-anim="rise" data-delay="200"><rect class="nd nd-todo" x="0" y="20" width="220" height="70" rx="16"/><text class="nt nt-todo" x="110.0" y="52" text-anchor="middle" font-size="22">Augmentation</text><text class="ns ns-todo" x="110.0" y="75" text-anchor="middle" font-size="17">Classical, not written</text></g><g data-anim="rise" data-delay="320"><rect class="nd nd-part" x="0" y="115" width="220" height="70" rx="16"/><text class="nt nt-part" x="110.0" y="146" text-anchor="middle" font-size="22">Method B</text><text class="ns ns-part" x="110.0" y="170" text-anchor="middle" font-size="17">Scene edits, untested</text></g><g data-anim="rise" data-delay="440"><rect class="nd nd-part" x="0" y="210" width="220" height="70" rx="16"/><text class="nt nt-part" x="110.0" y="242" text-anchor="middle" font-size="22">Method A</text><text class="ns ns-part" x="110.0" y="265" text-anchor="middle" font-size="17">Add objects, in progress</text></g><g data-anim="rise" data-delay="560"><rect class="nd nd-done" x="0" y="305" width="220" height="70" rx="16"/><text class="nt nt-done" x="110.0" y="336" text-anchor="middle" font-size="22">Real photos</text><text class="ns ns-done" x="110.0" y="360" text-anchor="middle" font-size="17">Built, 99 photos</text></g><path class="svg-ln" d="M220,55 C325.0,55 325.0,130 430,130" data-anim="draw" data-delay="700" style="--draw-len:280"/><polygon class="svg-tip" points="430,130 417,123 417,137" data-anim="fade" data-delay="1350"/><path class="svg-ln" d="M220,150 C325.0,150 325.0,185 430,185" data-anim="draw" data-delay="850" style="--draw-len:268"/><polygon class="svg-tip" points="430,185 417,178 417,192" data-anim="fade" data-delay="1500"/><path class="svg-ln" d="M220,245 C325.0,245 325.0,240 430,240" data-anim="draw" data-delay="1000" style="--draw-len:265"/><polygon class="svg-tip" points="430,240 417,233 417,247" data-anim="fade" data-delay="1650"/><path class="svg-ln" d="M220,340 C325.0,340 325.0,295 430,295" data-anim="draw" data-delay="1150" style="--draw-len:270"/><polygon class="svg-tip" points="430,295 417,288 417,302" data-anim="fade" data-delay="1800"/><g data-anim="rise" data-delay="1000"><rect class="nd nd-todo" x="430" y="100" width="170" height="230" rx="16"/><text class="nt nt-todo" x="515.0" y="204" text-anchor="middle" font-size="22">Training sets</text><text class="ns ns-todo" x="515.0" y="279" text-anchor="middle" font-size="17">S1 to S5, planned</text></g><path class="svg-ln" d="M600,150 C660.0,150 660.0,80 720,80" data-anim="draw" data-delay="1300" style="--draw-len:179"/><polygon class="svg-tip" points="720,80 707,73 707,87" data-anim="fade" data-delay="1950"/><g data-anim="rise" data-delay="1500"><rect class="nd nd-part" x="720" y="40" width="190" height="80" rx="16"/><text class="nt nt-part" x="815.0" y="76" text-anchor="middle" font-size="22">YOLO</text><text class="ns ns-part" x="815.0" y="102" text-anchor="middle" font-size="17">Baseline ran</text></g><path class="svg-ln" d="M600,215 C660.0,215 660.0,210 720,210" data-anim="draw" data-delay="1420" style="--draw-len:157"/><polygon class="svg-tip" points="720,210 707,203 707,217" data-anim="fade" data-delay="2070"/><g data-anim="rise" data-delay="1620"><rect class="nd nd-todo" x="720" y="170" width="190" height="80" rx="16"/><text class="nt nt-todo" x="815.0" y="206" text-anchor="middle" font-size="22">RT-DETR</text><text class="ns ns-todo" x="815.0" y="232" text-anchor="middle" font-size="17">Not written</text></g><path class="svg-ln" d="M600,280 C660.0,280 660.0,340 720,340" data-anim="draw" data-delay="1540" style="--draw-len:173"/><polygon class="svg-tip" points="720,340 707,333 707,347" data-anim="fade" data-delay="2190"/><g data-anim="rise" data-delay="1740"><rect class="nd nd-todo" x="720" y="300" width="190" height="80" rx="16"/><text class="nt nt-todo" x="815.0" y="336" text-anchor="middle" font-size="22">Faster R-CNN</text><text class="ns ns-todo" x="815.0" y="362" text-anchor="middle" font-size="17">Not written</text></g><path class="svg-ln" d="M910,80 C950.0,80 950.0,170 990,170" data-anim="draw" data-delay="1900" style="--draw-len:157"/><polygon class="svg-tip" points="990,170 977,163 977,177" data-anim="fade" data-delay="2550"/><path class="svg-ln" d="M910,210 C950.0,210 950.0,215 990,215" data-anim="draw" data-delay="2000" style="--draw-len:109"/><polygon class="svg-tip" points="990,215 977,208 977,222" data-anim="fade" data-delay="2650"/><path class="svg-ln" d="M910,340 C950.0,340 950.0,260 990,260" data-anim="draw" data-delay="2100" style="--draw-len:148"/><polygon class="svg-tip" points="990,260 977,253 977,267" data-anim="fade" data-delay="2750"/><g data-anim="rise" data-delay="2150"><rect class="nd nd-part" x="990" y="120" width="140" height="190" rx="16"/><text class="nt nt-part" x="1060.0" y="206" text-anchor="middle" font-size="22">Evaluate</text><text class="ns ns-part" x="1060.0" y="268" text-anchor="middle" font-size="17">1 baseline run</text></g><path class="svg-no fade-in" d="M110,375 L110,402 L1060,402 L1060,310" style="--d:2400ms"/><text class="svg-t" x="585" y="394" text-anchor="middle" font-size="18" data-anim="fade" data-delay="2500">real test photos: never edited, scored in every run</text></svg></figure>
+        <figure class="arch-fig"><svg viewBox="0 0 1130 415" class="arch" role="img" aria-label="Curved pipeline: four data sources flow into five training sets, then three detectors, then one evaluation; real test photos go straight to evaluation"><g data-anim="rise" data-delay="200"><rect class="nd nd-todo" x="0" y="20" width="220" height="70" rx="16"/><text class="nt nt-todo" x="110.0" y="52" text-anchor="middle" font-size="22">Augmentation</text><text class="ns ns-todo" x="110.0" y="75" text-anchor="middle" font-size="17">Classical, not written</text></g><g data-anim="rise" data-delay="320"><rect class="nd nd-part" x="0" y="115" width="220" height="70" rx="16"/><text class="nt nt-part" x="110.0" y="146" text-anchor="middle" font-size="22">Method B</text><text class="ns ns-part" x="110.0" y="170" text-anchor="middle" font-size="17">Scene edits, untested</text></g><g data-anim="rise" data-delay="440"><rect class="nd nd-part" x="0" y="210" width="220" height="70" rx="16"/><text class="nt nt-part" x="110.0" y="242" text-anchor="middle" font-size="22">Method A</text><text class="ns ns-part" x="110.0" y="265" text-anchor="middle" font-size="17">Add objects, in progress</text></g><g data-anim="rise" data-delay="560"><rect class="nd nd-done" x="0" y="305" width="220" height="70" rx="16"/><text class="nt nt-done" x="110.0" y="336" text-anchor="middle" font-size="22">Real photos</text><text class="ns ns-done" x="110.0" y="360" text-anchor="middle" font-size="17">Built, 117 photos</text></g><path class="svg-ln" d="M220,55 C325.0,55 325.0,130 430,130" data-anim="draw" data-delay="700" style="--draw-len:280"/><polygon class="svg-tip" points="430,130 417,123 417,137" data-anim="fade" data-delay="1350"/><path class="svg-ln" d="M220,150 C325.0,150 325.0,185 430,185" data-anim="draw" data-delay="850" style="--draw-len:268"/><polygon class="svg-tip" points="430,185 417,178 417,192" data-anim="fade" data-delay="1500"/><path class="svg-ln" d="M220,245 C325.0,245 325.0,240 430,240" data-anim="draw" data-delay="1000" style="--draw-len:265"/><polygon class="svg-tip" points="430,240 417,233 417,247" data-anim="fade" data-delay="1650"/><path class="svg-ln" d="M220,340 C325.0,340 325.0,295 430,295" data-anim="draw" data-delay="1150" style="--draw-len:270"/><polygon class="svg-tip" points="430,295 417,288 417,302" data-anim="fade" data-delay="1800"/><g data-anim="rise" data-delay="1000"><rect class="nd nd-todo" x="430" y="100" width="170" height="230" rx="16"/><text class="nt nt-todo" x="515.0" y="204" text-anchor="middle" font-size="22">Training sets</text><text class="ns ns-todo" x="515.0" y="279" text-anchor="middle" font-size="17">S1 to S5, planned</text></g><path class="svg-ln" d="M600,150 C660.0,150 660.0,80 720,80" data-anim="draw" data-delay="1300" style="--draw-len:179"/><polygon class="svg-tip" points="720,80 707,73 707,87" data-anim="fade" data-delay="1950"/><g data-anim="rise" data-delay="1500"><rect class="nd nd-part" x="720" y="40" width="190" height="80" rx="16"/><text class="nt nt-part" x="815.0" y="76" text-anchor="middle" font-size="22">YOLO</text><text class="ns ns-part" x="815.0" y="102" text-anchor="middle" font-size="17">Baseline ran</text></g><path class="svg-ln" d="M600,215 C660.0,215 660.0,210 720,210" data-anim="draw" data-delay="1420" style="--draw-len:157"/><polygon class="svg-tip" points="720,210 707,203 707,217" data-anim="fade" data-delay="2070"/><g data-anim="rise" data-delay="1620"><rect class="nd nd-todo" x="720" y="170" width="190" height="80" rx="16"/><text class="nt nt-todo" x="815.0" y="206" text-anchor="middle" font-size="22">RT-DETR</text><text class="ns ns-todo" x="815.0" y="232" text-anchor="middle" font-size="17">Not written</text></g><path class="svg-ln" d="M600,280 C660.0,280 660.0,340 720,340" data-anim="draw" data-delay="1540" style="--draw-len:173"/><polygon class="svg-tip" points="720,340 707,333 707,347" data-anim="fade" data-delay="2190"/><g data-anim="rise" data-delay="1740"><rect class="nd nd-todo" x="720" y="300" width="190" height="80" rx="16"/><text class="nt nt-todo" x="815.0" y="336" text-anchor="middle" font-size="22">Faster R-CNN</text><text class="ns ns-todo" x="815.0" y="362" text-anchor="middle" font-size="17">Not written</text></g><path class="svg-ln" d="M910,80 C950.0,80 950.0,170 990,170" data-anim="draw" data-delay="1900" style="--draw-len:157"/><polygon class="svg-tip" points="990,170 977,163 977,177" data-anim="fade" data-delay="2550"/><path class="svg-ln" d="M910,210 C950.0,210 950.0,215 990,215" data-anim="draw" data-delay="2000" style="--draw-len:109"/><polygon class="svg-tip" points="990,215 977,208 977,222" data-anim="fade" data-delay="2650"/><path class="svg-ln" d="M910,340 C950.0,340 950.0,260 990,260" data-anim="draw" data-delay="2100" style="--draw-len:148"/><polygon class="svg-tip" points="990,260 977,253 977,267" data-anim="fade" data-delay="2750"/><g data-anim="rise" data-delay="2150"><rect class="nd nd-part" x="990" y="120" width="140" height="190" rx="16"/><text class="nt nt-part" x="1060.0" y="206" text-anchor="middle" font-size="22">Evaluate</text><text class="ns ns-part" x="1060.0" y="268" text-anchor="middle" font-size="17">1 baseline run</text></g><path class="svg-no fade-in" d="M110,375 L110,402 L1060,402 L1060,310" style="--d:2400ms"/><text class="svg-t" x="585" y="394" text-anchor="middle" font-size="18" data-anim="fade" data-delay="2500">real test photos: never edited, scored in every run</text></svg></figure>
         <p class="caption legend-row" data-anim="fade" data-delay="2600"><span class="st st-done">Built</span> <span class="st st-part">In progress</span> <span class="st st-todo">Not written</span> &nbsp; Five training sets: real only, +A, +B, +A+B, +classical augmentation.</p>
       </div>
       <aside class="notes">Status per box is taken from the repo on dev (9.12): notebooks 00 to 05, synth.py, autolabel.py. There is no code yet for RT-DETR, Faster R-CNN or classical augmentation, and notebook 02_validate is not built. Training sets: S1 real only, S2 real plus A, S3 real plus B, S4 real plus A and B, S5 real plus classical augmentation. Zero-shot Grounding DINO is the off-the-shelf comparison (not drawn). The dashed line at the bottom is the key design rule: the same real test photos are used for every run. All curves have equal width on purpose: no counts are decided yet.</aside>
@@ -18568,7 +18601,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
             <h3 class="subhead">Recall</h3><p class="body">It finds 1 object in 5</p>
           </div>
         </div>
-        <p class="caption" data-anim="fade" data-delay="1000">YOLOv8s, 512 px, 104 photos (21 test). At confidence 0.25 it found 51 of 129 objects and raised 27 false alarms. <b>Preliminary: data before cleaning.</b> <span class="ph-tag">PLACEHOLDER</span> rerun on the clean data, 99 photos, 960 px</p>
+        <p class="caption" data-anim="fade" data-delay="1000">YOLOv8s, 512 px, 104 photos (21 test). At confidence 0.25 it found 51 of 129 objects and raised 27 false alarms. <b>Preliminary: data before cleaning.</b> <span class="ph-tag">PLACEHOLDER</span> rerun on the clean data, 117 photos, 960 px</p>
       </div>
       <aside class="notes">Source: the first YOLOv8s run (notebook 03 on the data before cleaning), seed 42; files: results zip in Downloads and the results folder on Drive. Do not present these as the final baseline: cleaning removed 5 near-duplicates and fixed 29 wrong labels after this run. A clean rerun at 960 px (detection.image_size, same for every run) is pending. Baseline choice: a pretrained detector with minimal changes, as the course asks. Rings show each score as a fraction of 1.</aside>
     </section>
@@ -18682,7 +18715,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <span class="icon-tile"><i class="ph-duotone ph-check-circle"></i></span>
           <h3 class="subhead">Achieved</h3>
           <ul class="role-list">
-            <li>99 clean real photos, 574 boxes</li>
+            <li>117 clean real photos, 695 boxes</li>
             <li>A first baseline run</li>
             <li>A generator that keeps the real background intact</li>
           </ul>
@@ -18710,16 +18743,17 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <h2 class="headline" data-anim="rise" data-delay="110">Sources</h2>
         </header>
         <ol class="refs">
-<li data-anim="rise" data-delay="250"><span class="ref-n">1</span><span class="ref-t">Liu et al. Grounding DINO. 2023<small>arxiv.org/abs/2303.05499</small></span></li>
-<li data-anim="rise" data-delay="350"><span class="ref-n">2</span><span class="ref-t">Zhao et al. RT-DETR: DETRs Beat YOLOs on Real-time Object Detection. CVPR 2024<small>arxiv.org/abs/2304.08069</small></span></li>
-<li data-anim="rise" data-delay="450"><span class="ref-n">3</span><span class="ref-t">Suri et al. Gen2Det: Generate to Detect. 2023<small>arxiv.org/abs/2312.04566</small></span></li>
-<li data-anim="rise" data-delay="550"><span class="ref-n">4</span><span class="ref-t">Fang et al. Data Augmentation for Object Detection via Controllable Diffusion Models. WACV 2024<small>doi.org/10.1109/wacv57701.2024.00129</small></span></li>
-<li data-anim="rise" data-delay="650"><span class="ref-n">5</span><span class="ref-t">Stein et al. Domain shift-robust object detection with GenAI image editing (TNO). 2026<small>arxiv.org/abs/2609.02299</small></span></li>
-<li data-anim="rise" data-delay="750"><span class="ref-n">6</span><span class="ref-t">Stable Diffusion, YOLOv8, Faster R-CNN, Roboflow, course slides<small><span class="ph-tag">PLACEHOLDER</span> add full references</small></span></li>
+<li data-anim="rise" data-delay="250"><span class="ref-n">1</span><span class="ref-t">Fang et al. Data Augmentation for Object Detection via Controllable Diffusion Models. WACV 2024<small>doi.org/10.1109/wacv57701.2024.00129</small></span></li>
+<li data-anim="rise" data-delay="350"><span class="ref-n">2</span><span class="ref-t">Chen et al. GeoDiffusion: Text-Prompted Geometric Control for Object Detection Data Generation. ICLR 2024<small>arxiv.org/abs/2306.04607</small></span></li>
+<li data-anim="rise" data-delay="450"><span class="ref-n">3</span><span class="ref-t">Zhu et al. ODGEN: Domain-specific Object Detection Data Generation with Diffusion Models. NeurIPS 2024<small>arxiv.org/abs/2405.15199</small></span></li>
+<li data-anim="rise" data-delay="550"><span class="ref-n">4</span><span class="ref-t">Stein et al. Domain shift-robust object detection with GenAI image editing (TNO). 2026<small>arxiv.org/abs/2609.02299</small></span></li>
+<li data-anim="rise" data-delay="650"><span class="ref-n">5</span><span class="ref-t">Liu et al. Grounding DINO. 2023<small>arxiv.org/abs/2303.05499</small></span></li>
+<li data-anim="rise" data-delay="750"><span class="ref-n">6</span><span class="ref-t">Zhao et al. RT-DETR: DETRs Beat YOLOs on Real-time Object Detection. CVPR 2024<small>arxiv.org/abs/2304.08069</small></span></li>
+<li data-anim="rise" data-delay="850"><span class="ref-n">7</span><span class="ref-t">Stable Diffusion, YOLOv8, Faster R-CNN, Roboflow, course slides<small><span class="ph-tag">PLACEHOLDER</span> add full references</small></span></li>
         </ol>
         <p class="caption"></p>
       </div>
-      <aside class="notes">The first five are the papers from PR 29 (links checked there). Fang et al. is listed but only its abstract was read; read it before presenting or remove it. Authors' first names are not on the slide on purpose. GAP: references for the tools and models we use, in one consistent format.</aside>
+      <aside class="notes">The first four are the related-work papers, read in full text on 9.12. Grounding DINO and RT-DETR are models we use. GAP: references for the other tools and models, in one consistent format.</aside>
     </section>
   </div>
 </div>
@@ -18727,7 +18761,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 <!-- The .ltr isolate goes on the inner span, never on the positioned box.
      `direction: ltr` on a box also flips how inset-inline-start resolves, which
      would move the counter to the opposite corner and land it on the nav. -->
-<div class="counter" id="counter" aria-live="polite" aria-atomic="true"><span class="ltr" id="counterText">1 / 18</span></div>
+<div class="counter" id="counter" aria-live="polite" aria-atomic="true"><span class="ltr" id="counterText">1 / 19</span></div>
 
 <nav class="nav" aria-label="Slide navigation">
   <button class="nav-btn" id="btnPrev" type="button" aria-label="Previous slide"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></button>
