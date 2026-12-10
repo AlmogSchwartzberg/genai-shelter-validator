@@ -797,6 +797,12 @@
    "file_name": "ventilated-gas-cylinder-cabinet_600_900.jpg",
    "width": 900,
    "height": 490
+  },
+  {
+   "id": 139,
+   "file_name": "Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "width": 1792,
+   "height": 2390
   }
  ],
  "annotations": [
@@ -10808,6 +10814,19 @@
     14.83
    ],
    "area": 899.29,
+   "iscrowd": 0
+  },
+  {
+   "id": 802,
+   "image_id": 139,
+   "category_id": 5,
+   "bbox": [
+    1073.62,
+    313.92,
+    299.25,
+    245.07
+   ],
+   "area": 73337.2,
    "iscrowd": 0
   }
  ],
