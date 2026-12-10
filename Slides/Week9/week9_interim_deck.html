@@ -18316,7 +18316,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <i class="mt-line grow-x" style="--d:300ms"></i>
 <article class="mt-card up" style="grid-column:1; grid-row:1" data-anim="rise" data-delay="500"><span class="mt-date">Done</span><h3>Real photos</h3><p>Collected, with a box around each object</p></article>
 <i class="mt-dot" style="grid-column:1" data-anim="pop" data-delay="380"></i>
-<article class="mt-card down" style="grid-column:2; grid-row:3" data-anim="sink" data-delay="720"><span class="mt-date">Done</span><h3>10 classes</h3><p>Defined. 3 have no photo yet</p></article>
+<article class="mt-card down" style="grid-column:2; grid-row:3" data-anim="sink" data-delay="720"><span class="mt-date">Done</span><h3>10 classes</h3><p>All have photos. Some only a few</p></article>
 <i class="mt-dot" style="grid-column:2" data-anim="pop" data-delay="600"></i>
 <article class="mt-card up" style="grid-column:3; grid-row:1" data-anim="rise" data-delay="940"><span class="mt-date">Code ready</span><h3>YOLO format</h3><p>Our labels are converted for training</p></article>
 <i class="mt-dot" style="grid-column:3" data-anim="pop" data-delay="820"></i>
@@ -18329,7 +18329,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
         </div>
         <p class="caption" data-anim="fade" data-delay="900">Still open: <span class="ph-tag">PLACEHOLDER</span> a new name for the look-alike class (lecturer: not &ldquo;fake&rdquo;)</p>
       </div>
-      <aside class="notes">Checked in the repo: Data/real/annotations.json (99 photos, 574 boxes), Data/objects_table.csv (10 classes). No split.json yet. YOLO ran once, before the data was cleaned, so its numbers are preliminary. The look-alike class is still named fake_extinguisher.</aside>
+      <aside class="notes">Checked in the repo: Data/real/annotations.json (117 photos, 695 boxes), Data/objects_table.csv (10 classes). No split.json yet. YOLO ran once, before the data was cleaned, so its numbers are preliminary. The look-alike class is still named fake_extinguisher.</aside>
     </section>
 
     <!-- 5 · related work -->
@@ -18419,19 +18419,19 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
       <div class="slide-inner l-two">
         <header>
           <span class="eyebrow" data-anim="fade">Dataset and EDA</span>
-          <h2 class="headline" data-anim="rise" data-delay="100">99 real photos, 574 boxes, 3 classes with no example yet</h2>
+          <h2 class="headline" data-anim="rise" data-delay="100">117 real photos, 695 boxes, some classes still very rare</h2>
         </header>
         <ul class="bars">
-          <li><span class="bar-label">Fire extinguisher<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:3%; --d:300ms"></span></span><span class="bar-num">6 boxes · 6 photos</span></li>
-          <li><span class="bar-label">Vent with cover<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:84%; --d:370ms"></span></span><span class="bar-num">183 boxes · 80 photos</span></li>
-          <li><span class="bar-label">Shelter sign<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:0%; --d:440ms"></span></span><span class="bar-num is-zero">none yet</span></li>
-          <li><span class="bar-label">Light fixture<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:100%; --d:510ms"></span></span><span class="bar-num">217 boxes · 75 photos</span></li>
-          <li><span class="bar-label">Drinking water<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:11%; --d:580ms"></span></span><span class="bar-num">23 boxes · 14 photos</span></li>
-          <li><span class="bar-label">Look-alike extinguisher<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:0%; --d:650ms"></span></span><span class="bar-num is-zero">none yet</span></li>
-          <li><span class="bar-label">Vent without cover<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:26%; --d:720ms"></span></span><span class="bar-num">56 boxes · 32 photos</span></li>
-          <li><span class="bar-label">Wrong sign<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:33%; --d:790ms"></span></span><span class="bar-num">71 boxes · 45 photos</span></li>
-          <li><span class="bar-label">Gas cylinder<small>Forbidden</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:0%; --d:860ms"></span></span><span class="bar-num is-zero">none yet</span></li>
-          <li><span class="bar-label">Glass item<small>Forbidden</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:8%; --d:930ms"></span></span><span class="bar-num">18 boxes · 13 photos</span></li>
+          <li><span class="bar-label">Fire extinguisher<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:3%; --d:300ms"></span></span><span class="bar-num">7 boxes · 7 photos</span></li>
+          <li><span class="bar-label">Vent with cover<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:80%; --d:370ms"></span></span><span class="bar-num">189 boxes · 84 photos</span></li>
+          <li><span class="bar-label">Shelter sign<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:1%; --d:440ms"></span></span><span class="bar-num">1 box · 1 photo</span></li>
+          <li><span class="bar-label">Light fixture<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:100%; --d:510ms"></span></span><span class="bar-num">237 boxes · 87 photos</span></li>
+          <li><span class="bar-label">Drinking water<small>Required</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:15%; --d:580ms"></span></span><span class="bar-num">36 boxes · 23 photos</span></li>
+          <li><span class="bar-label">Look-alike extinguisher<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:2%; --d:650ms"></span></span><span class="bar-num">4 boxes · 4 photos</span></li>
+          <li><span class="bar-label">Vent without cover<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:27%; --d:720ms"></span></span><span class="bar-num">63 boxes · 36 photos</span></li>
+          <li><span class="bar-label">Wrong sign<small>Look-alike</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:31%; --d:790ms"></span></span><span class="bar-num">73 boxes · 47 photos</span></li>
+          <li><span class="bar-label">Gas cylinder<small>Forbidden</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:3%; --d:860ms"></span></span><span class="bar-num">6 boxes · 2 photos</span></li>
+          <li><span class="bar-label">Glass item<small>Forbidden</small></span><span class="bar-track"><span class="bar-fill grow-x" style="--w:33%; --d:930ms"></span></span><span class="bar-num">79 boxes · 17 photos</span></li>
         </ul>
         <article class="card" data-anim="trail" data-delay="400">
           <h3 class="subhead">What cleaning fixed</h3>
@@ -18443,7 +18443,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <p class="caption"><span class="ph-tag">PLACEHOLDER</span> split and leakage check, EDA charts</p>
         </article>
       </div>
-      <aside class="notes">Numbers computed from Data/real/annotations.json on dev (99 photos, 574 boxes, 1 photo without boxes). Cleaning facts are from the project status, 8.12. The three empty classes: look-alike extinguisher, shelter sign, gas cylinder; the team is collecting about 50 more photos for them and for rare objects. GAPS: the final split is not frozen (split.json), so no leakage statement yet; EDA figures from notebook 05_eda on the clean data are not on the slide.</aside>
+      <aside class="notes">Numbers computed from Data/real/annotations.json on dev (117 photos, 695 boxes, 1 without boxes), after PR 38. Cleaning facts are from the project status, 8.12. Every class now has at least one example; still very rare: shelter sign, look-alike extinguisher, gas cylinder, fire extinguisher. GAPS: the final split is not frozen (split.json), so no leakage statement yet; EDA figures from notebook 05_eda on the clean data are not on the slide.</aside>
     </section>
 
     <!-- 8 · synthetic pipeline -->
@@ -18507,8 +18507,8 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <span class="eyebrow" data-anim="fade">Synthetic data</span>
           <h2 class="headline" data-anim="rise" data-delay="110">Quality checks, and a test set kept clean</h2>
         </header>
-        <figure class="card figure-card"><svg viewBox="0 0 560 400" class="leak" role="img" aria-label="Diagram: 99 real photos split into 80 percent for fine-tuning and 20 percent for the final test; the generator reads only from the fine-tuning part and never from the test part">
-  <g data-anim="rise" data-delay="200"><rect class="nd nd-part" x="10" y="8" width="540" height="62" rx="14"/><text class="nt nt-part" x="280" y="47" text-anchor="middle" font-size="24">99 real photos</text></g>
+        <figure class="card figure-card"><svg viewBox="0 0 560 400" class="leak" role="img" aria-label="Diagram: 117 real photos split into 80 percent for fine-tuning and 20 percent for the final test; the generator reads only from the fine-tuning part and never from the test part">
+  <g data-anim="rise" data-delay="200"><rect class="nd nd-part" x="10" y="8" width="540" height="62" rx="14"/><text class="nt nt-part" x="280" y="47" text-anchor="middle" font-size="24">117 real photos</text></g>
   <path class="svg-ln" d="M150,70 L150,140" data-anim="draw" data-delay="500" style="--draw-len:76"/><polygon class="svg-tip" points="150.0,140.0 156.6,128.0 143.4,128.0" data-anim="fade" data-delay="1150"/>
   <path class="svg-ln" d="M470,70 L470,140" data-anim="draw" data-delay="600" style="--draw-len:76"/><polygon class="svg-tip" points="470.0,140.0 476.6,128.0 463.4,128.0" data-anim="fade" data-delay="1250"/>
   <g data-anim="rise" data-delay="900"><rect class="nd nd-done" x="10" y="140" width="400" height="76" rx="14"/><text class="nt nt-done" x="210" y="173" text-anchor="middle" font-size="24">Fine-tune 80%</text><text class="ns ns-done" x="210" y="201" text-anchor="middle" font-size="18">10% of it for validation</text></g>
@@ -18571,7 +18571,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
             <h3 class="subhead">Recall</h3><p class="body">It finds 1 object in 5</p>
           </div>
         </div>
-        <p class="caption" data-anim="fade" data-delay="1000">YOLOv8s, 512 px, 104 photos (21 test). At confidence 0.25 it found 51 of 129 objects and raised 27 false alarms. <b>Preliminary: data before cleaning.</b> <span class="ph-tag">PLACEHOLDER</span> rerun on the clean data, 99 photos, 960 px</p>
+        <p class="caption" data-anim="fade" data-delay="1000">YOLOv8s, 512 px, 104 photos (21 test). At confidence 0.25 it found 51 of 129 objects and raised 27 false alarms. <b>Preliminary: data before cleaning.</b> <span class="ph-tag">PLACEHOLDER</span> rerun on the clean data, 117 photos, 960 px</p>
       </div>
       <aside class="notes">Source: the first YOLOv8s run (notebook 03 on the data before cleaning), seed 42; files: results zip in Downloads and the results folder on Drive. Do not present these as the final baseline: cleaning removed 5 near-duplicates and fixed 29 wrong labels after this run. A clean rerun at 960 px (detection.image_size, same for every run) is pending. Baseline choice: a pretrained detector with minimal changes, as the course asks. Rings show each score as a fraction of 1.</aside>
     </section>
@@ -18685,7 +18685,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <span class="icon-tile"><i class="ph-duotone ph-check-circle"></i></span>
           <h3 class="subhead">Achieved</h3>
           <ul class="role-list">
-            <li>99 clean real photos, 574 boxes</li>
+            <li>117 clean real photos, 695 boxes</li>
             <li>A first baseline run</li>
             <li>A generator that keeps the real background intact</li>
           </ul>
