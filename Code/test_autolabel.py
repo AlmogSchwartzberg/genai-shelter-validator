@@ -78,6 +78,62 @@ def test_refine_clips_to_the_image(tmp_path):
     assert all(0 <= v <= 1 for v in vals) and vals[0] + vals[2] / 2 <= 1.0
 
 
+def test_room_expansion_rejects_new_scene_objects(tmp_path):
+    edited = rec(0, box("gas_cylinder", [35, 35, 50, 50], "source"))
+    edited.update(method="scene_edits", edit_type="room_size", factor=2.0, source="source.png")
+    root = make_root(tmp_path, [edited])
+    Image.new("RGB", (100, 100), "white").save(root / edited["source"])
+
+    def detect(img, phrase):
+        if phrase == "column. pillar. ceiling beam":
+            return [[20, 20, 50, 50]] if img.getpixel((0, 0)) == (255, 255, 255) else [[35, 35, 50, 50]]
+        if phrase == "television. sofa. armchair. table. chair" and img.getpixel((0, 0)) != (255, 255, 255):
+            return [[70, 70, 90, 90]]
+        return []
+
+    status, reason, _, _ = al.label_image(edited, root, NAMES, PARENTS, CFG, detect)
+    assert status == "rejected"
+    assert reason == "possible new object in scene edit: television. sofa. armchair. table. chair"
+
+
+def test_person_at_correct_position_is_rejected_if_too_short(tmp_path):
+    edited = rec(0, box("gas_cylinder", [5, 20, 20, 50], "source"))
+    edited.update(edit_type="add_people", attributes={"placement": [30, 20, 70, 85], "expected_person_height": 65})
+    root = make_root(tmp_path, [edited])
+    status, reason, _, _ = al.label_image(edited, root, NAMES, PARENTS, CFG, stub(boxes=[(42, 55, 57, 83)]))
+    assert status == "rejected"
+    assert reason == "person height 28px differs from scene estimate 65px"
+    status, _, _, _ = al.label_image(edited, root, NAMES, PARENTS, CFG, stub(boxes=[(42, 23, 57, 83)]))
+    assert status == "ok"
+
+
+@pytest.mark.parametrize("source_has, edited_has, expected", [
+    (False, False, "rejected"),
+    (True, True, "rejected"),
+    (False, True, "ok"),
+])
+def test_add_furniture_must_be_detected_and_absent_from_source(tmp_path, source_has, edited_has, expected):
+    item = rec(0, box("vent_cover", [5, 5, 20, 20], "source"))
+    item.update(edit_type="add_furniture", source="source.png",
+                attributes={"furniture": "bench", "placement": [24, 24, 76, 76]})
+    root = make_root(tmp_path, [item])
+    Image.new("RGB", (100, 100), "white").save(root / "source.png")
+
+    def detect(image, phrase):
+        assert phrase == "bench"
+        if image.size != (100, 100):
+            return []
+        present = source_has if image.getpixel((0, 0)) == (255, 255, 255) else edited_has
+        return [[25, 25, 75, 75]] if present else []
+
+    status, reason, _, _ = al.label_image(item, root, NAMES, PARENTS, CFG, detect)
+    assert status == expected
+    if source_has and edited_has:
+        assert "already present" in reason
+    elif not edited_has:
+        assert "no bench detected" in reason
+
+
 def test_resume(tmp_path):
     root = make_root(tmp_path, [rec(0, box("fire_extinguisher", [10, 10, 50, 50])),
                                 rec(0, box("fire_extinguisher", [10, 10, 50, 50])),  # duplicate row

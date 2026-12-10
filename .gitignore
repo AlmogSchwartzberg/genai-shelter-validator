@@ -24,6 +24,8 @@ Visuals/eda/samples_*.png
 __pycache__/
 .ipynb_checkpoints/
 .env
+.venv/
+/local-run/
 
 # Others
 md_files/

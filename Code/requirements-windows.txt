@@ -1,0 +1,14 @@
+accelerate
+diffusers
+ipykernel
+matplotlib
+nbclient
+openai
+pandas
+pytest
+PyYAML
+scipy
+torch-fidelity
+torchmetrics
+transformers>=5
+ultralytics

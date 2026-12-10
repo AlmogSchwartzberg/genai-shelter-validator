@@ -121,6 +121,58 @@ def grounding_dino(cfg):
     return detect
 
 
+def added_scene_object(rec, root, img, prompts, min_iou, detect):
+    """Flag detections in the edit that lack a matching detection in the source."""
+    with Image.open(root / rec["source"]) as source_file:
+        source = source_file.convert("RGB")
+    size = source.width
+    inner = round(size / (rec.get("factor") or 1))
+    offset = (size - inner) // 2
+    scale = inner / size
+    for phrase in prompts:
+        edited = [box for raw in detect(img, phrase) if (box := clip_box(raw, *img.size))]
+        if not edited:
+            continue
+        original = [
+            [v * scale + offset for v in box]
+            for raw in detect(source, phrase)
+            if (box := clip_box(raw, *source.size))
+        ]
+        if any(not any(iou(new, old) >= min_iou for old in original) for new in edited):
+            return phrase
+    return None
+
+
+def verify_added_furniture(rec, root, img, min_iou, detect):
+    """Require newly detected furniture overlapping the intended region."""
+    attrs = rec.get("attributes", {})
+    furniture, target = attrs.get("furniture"), attrs.get("placement")
+    if furniture not in ("bench", "table") or not target:
+        return "missing furniture class or planned placement"
+    left, top, right, bottom = target
+    margin = max(16, round((right - left) * 0.3))
+    crop = (max(0, left - margin), max(0, top - margin),
+            min(img.width, right + margin), min(img.height, bottom + margin))
+
+    def detections(image):
+        found = [box for raw in detect(image, furniture) if (box := clip_box(raw, *image.size))]
+        patch = image.crop(crop)
+        for raw in detect(patch, furniture):
+            box = clip_box(raw, *patch.size)
+            if box:
+                found.append([v + crop[i % 2] for i, v in enumerate(box)])
+        return found
+
+    edited = [box for box in detections(img) if iou(box, target) >= min_iou]
+    if not edited:
+        return f"no {furniture} detected with IoU >= {min_iou:.2f} in the edited region"
+    with Image.open(root / rec["source"]) as source_file:
+        original = detections(source_file.convert("RGB"))
+    if all(any(iou(box, prior) >= min_iou for prior in original) for box in edited):
+        return f"detected {furniture} was already present in the source"
+    return None
+
+
 def label_image(rec, root, names, parents, cfg, detect):
     """-> (status, reason, boxes, (w, h)). Rejects the whole image if any box is invalid or a synthetic box fails."""
     al = cfg["autolabel"]
@@ -148,6 +200,24 @@ def label_image(rec, root, names, parents, cfg, detect):
         if score < al["min_iou"]:
             return "rejected", f"{cls}: detector IoU {score:.2f} < {al['min_iou']}", out, (w, h)
         out.append({"class": cls, "xyxy": best if al["refine"] else box, "iou": round(score, 3)})
+    attributes = rec.get("attributes", {})
+    if rec.get("edit_type") == "add_furniture":
+        reason = verify_added_furniture(rec, root, img, al["min_iou"], detect)
+        if reason:
+            return "rejected", reason, out, (w, h)
+    expected_height = attributes.get("expected_person_height")
+    if rec.get("edit_type") == "add_people" and expected_height is not None:
+        left, top, right, bottom = attributes["placement"]
+        people = [box for raw in detect(img, "person") if (box := clip_box(raw, w, h))]
+        within = [box for box in people if left <= (box[0] + box[2]) / 2 <= right and top <= box[3] <= bottom + h * 0.025]
+        if not within:
+            return "rejected", "no person detected at the planned floor position", out, (w, h)
+        height = max(box[3] - box[1] for box in within)
+        if height < 0.8 * expected_height or height > 1.2 * expected_height:
+            return "rejected", f"person height {height:.0f}px differs from scene estimate {expected_height}px", out, (w, h)
+    prompts = al.get("scene_extra_prompts", {}).get(rec.get("edit_type"), ())
+    if prompts and (phrase := added_scene_object(rec, root, img, prompts, al["min_iou"], detect)):
+        return "rejected", f"possible new object in scene edit: {phrase}", out, (w, h)
     return "ok", None, out, (w, h)
 
 

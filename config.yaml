@@ -15,6 +15,22 @@ generation:
   image_size: 512
   methods: [add_objects, scene_edits]   # add_objects also inserts lookalikes (PRD 3.4)
   scene_edits: [add_people, add_furniture, room_size, room_style]   # method B (PRD 3.5): AI edits, boxes protected
+  surface_model: nvidia/segformer-b2-finetuned-ade-512-512
+  depth_model: depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf
+  object_surfaces:
+    fire_extinguisher: [wall, floor]
+    fake_extinguisher: [floor]
+    vent_cover: [wall]
+    vent_no_cover: [wall]
+    shelter_sign: [wall]
+    wrong_sign: [wall]
+    light_fixture: [ceiling]
+    drinking_water: [floor]
+    gas_cylinder: [floor]
+    glass_item: [wall, floor]
+  standing_person_prompts:
+    - "one adult woman in a red sweater and black jeans, standing upright, full-length photograph, both shoes visible"
+    - "one adult man in a navy jacket and jeans, standing upright, full-length photograph, both shoes visible"
   box_change_threshold: 0.05   # drop an edited image if pixels inside any box changed more than this (assumed value)
   images_per_class: 100        # add_objects: passed images per class (PRD 3.7); extra ones are planned, see overshoot
   images_per_edit_type: 250    # scene_edits: 4 types x 250 = 1000, the same as add_objects (10 classes x 100), so modes 2 and 3 get equal amounts (PRD 3.9)
@@ -26,9 +42,12 @@ generation:
   padding_mask_crop: 32        # inpaint: margin in px of the crop around the mask that is enlarged and painted
   steps: 30
   guidance_scale: 7.5
+  furniture_guidance_scale: 10.0
+  furniture_mask_crop: 16
   negative_prompt: "text, watermark, blurry, deformed, cartoon, drawing, painting"
   class_negative:              # image models ignore "without", so the missing part goes in the negative prompt
     fake_extinguisher: "hose, pressure gauge, handle, nozzle"
+    vent_cover: "electrical outlet, wall switch, thermostat"
     vent_no_cover: "cover, grille, louvers, panel, fan"
   aspect:                      # box width / height per class; the table only has the size range (assumed values)
     fire_extinguisher: 0.4
@@ -45,6 +64,10 @@ generation:
   room_scale_factors: [1.3, 1.6, 2.0]   # room_size: the photo shrinks by 1/factor, the border is outpainted
   edit_strength: {room_style: 0.75}     # 1.0 repaints the whole mask; lower keeps more of the room (others use 1.0)
   scene_negative: "fire extinguisher, gas cylinder, mirror, framed picture, glass, vase, jar, ventilation opening, vent, sign, ceiling light, lamp, water bottle"  # scene edits must not paint class objects: they would have no box
+  scene_edit_negative:
+    add_people: "deformed anatomy, duplicate limbs"
+    room_size: "column, pillar, post, support beam, partition, doorway, furniture, people, props"
+    room_style: "column, pillar, post, support beam, partition, doorway, furniture, people, props"
   feather: 2                   # px of blur on the mask edge when pasting the painted area back (0 = hard edge)
   min_paint_change: 0.04       # drop an image if the painted area changed less than this (generation did nothing; assumed value)
 
@@ -60,6 +83,12 @@ autolabel:             # Code/autolabel.py: verify generated boxes with a zero-s
   box_threshold: 0.3
   text_threshold: 0.25
   min_iou: 0.4         # assumed value: reject an image if the detector finds no box overlapping the generated one this much. Calibrate on the 20-sample manual check
+  scene_extra_prompts:   # compare detections with the source before accepting these scene edits
+    room_size: &scene_extra_prompts
+      - column. pillar. ceiling beam
+      - television. sofa. armchair. table. chair
+      - fire extinguisher. gas cylinder. mirror. picture frame. ventilation opening. sign. ceiling light. water bottle
+    room_style: *scene_extra_prompts
   refine: false        # true = keep the detector's box instead of the generated one (clipped to the image). Decide on the pilot: the generated box is often looser than the object
   prompts:             # detector phrase per class. A lookalike without its own phrase reuses the phrase of the object it imitates
     fire_extinguisher: fire extinguisher

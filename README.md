@@ -27,7 +27,36 @@ The real photos live in the repo, in `Data/real/` (`real_dir` in `config.yaml`),
 2. Runtime > Change runtime type > **T4 GPU**.
 3. Runtime > Run all. The last cell prints a pass/fail summary.
 
-## YOLO baseline
+## Local Windows run
+
+From PowerShell in the repo root, create a Python 3.12 environment and install
+the CUDA wheels and pipeline dependencies.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+.\.venv\Scripts\python.exe -m pip install -r Code/requirements-windows.txt
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name shelter-windows
+.\.venv\Scripts\python.exe Code/run_windows.py check
+```
+
+Set `GEMINI_API_KEY` in the repo's `.env` and run the attributes stage. Review
+`local-run/synthetic/attributes.json`, edit any unsuitable phrases, and set
+`"reviewed": true` before proceeding.
+
+```powershell
+.\.venv\Scripts\python.exe Code/run_windows.py attributes
+.\.venv\Scripts\python.exe Code/run_windows.py pilot
+.\.venv\Scripts\python.exe Code/run_windows.py full
+```
+
+The pilot saves a small batch to `local-run/pilot` for inspection. The full
+run generates and verifies the synthetic dataset and runs the implemented YOLO
+real-photo baseline and EDA notebooks. It saves their executed notebooks and
+reports under `local-run`. The remaining training variants and final results
+notebook are still planned.
+
+## YOLO baseline in Colab
 
 Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. Training, validation and test use real photos only. Metrics, the confusion matrix and a grid of the worst test photos are written to `results/` in Drive. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
 
