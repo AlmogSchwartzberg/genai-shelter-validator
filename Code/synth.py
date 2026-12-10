@@ -990,6 +990,8 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_im
     """Generate every job that has no record yet in metadata.jsonl or rejected.jsonl (resume after a disconnect).
     Image first, record second: a crash in between only repeats that one image. A job id that already has a record
     made with another seed, prompt or model (config or attributes changed since) is an error, not a silent skip.
+    So is a record built from another source photo, or from a photo that is no longer in train (split.json changed):
+    keeping it would leak a val or test photo into training.
     The real photos are read from real_dir (config real_dir, in the repo), default root/real.
     -> number of new images."""
     root, g = Path(root), cfg["generation"]
@@ -998,6 +1000,13 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_im
     (syn / "source_512").mkdir(parents=True, exist_ok=True)
     (syn / "images").mkdir(exist_ok=True)
     done = {r["id"]: r for name in ("metadata", "rejected") for r in read_jsonl(syn / f"{name}.jsonl")}
+    split_file = real / "split.json"
+    if split_file.exists():
+        split_of = {f: part for part, files in json.loads(split_file.read_text()).items() for f in files}
+        leaked = sorted(i for i, r in done.items() if source_part(r.get("source_real"), split_of) != "train")
+        if leaked:
+            raise RuntimeError(f"{len(leaked)} saved images were built from a photo that is not in train, for example "
+                               f"{leaked[:3]}. Use a new drive_root, or delete the synthetic/ folder")
     made = 0
     for job in jobs:
         old = done.get(job["id"])
@@ -1005,6 +1014,9 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_im
             if (old["seed"], old["prompt"], old["model"]) != (job["seed"], job["prompt"], g["model"]):
                 raise RuntimeError(f"{job['id']} already exists with another seed, prompt or model. Use a new drive_root, or "
                                    "delete the synthetic/ folder, before changing the seed, the attributes or the model")
+            if old.get("source_real") != f"real/{job['source']}":
+                raise RuntimeError(f"{job['id']} already exists, built from another source photo. Use a new drive_root, or "
+                                   "delete the synthetic/ folder")
             continue
         if limit is not None and made >= limit:
             break

@@ -60,7 +60,7 @@ generation:
     drinking_water: 0.5
     gas_cylinder: 0.45
     glass_item: 0.8
-  exclude_classes: []          # add shelter_sign and wrong_sign here if the Hebrew feasibility run fails (PRD 3.2)
+  exclude_classes: [shelter_sign, wrong_sign]   # not generated until the Hebrew feasibility run passes (PRD 3.2): the real signs are Hebrew
   room_scale_factors: [1.3]   # modest outpainting leaves less room for invented structures
   edit_strength: {room_style: 0.75, room_size: 0.67}  # room_size starts from the continued source edges
   scene_negative: "fire extinguisher, gas cylinder, mirror, framed picture, glass, vase, jar, ventilation opening, vent, sign, ceiling light, lamp, water bottle"  # scene edits must not paint class objects: they would have no box

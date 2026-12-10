@@ -47,7 +47,7 @@ def stub(leak=False):
 
 def small_cfg(**gen):
     cfg = json.loads(json.dumps(CFG))
-    cfg["generation"].update({"images_per_class": 2, "images_per_edit_type": 2, "overshoot": 1.0, **gen})
+    cfg["generation"].update({"images_per_class": 2, "images_per_edit_type": 2, "overshoot": 1.0, "exclude_classes": [], **gen})
     return cfg
 
 
@@ -460,6 +460,21 @@ def test_resume_survives_a_cut_line_and_refuses_changed_runs(tmp_path):
     other = json.loads(json.dumps(cfg)); other["seed"] = 7
     with pytest.raises(RuntimeError, match="another seed"):
         synth.run(other, tmp_path, synth.plan_jobs(other, ROWS, ATTRS, items, split), stub())
+
+
+def test_resume_refuses_images_built_from_another_or_a_non_train_photo(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg()
+    jobs = synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
+    synth.run(cfg, tmp_path, jobs, stub(), limit=1)
+    used = jobs[0]["source"]
+    other = next(f for f in split["train"] if f != used)
+    with pytest.raises(RuntimeError, match="another source photo"):
+        synth.run(cfg, tmp_path, [{**jobs[0], "source": other}], stub())
+    moved = {**split, "train": [f for f in split["train"] if f != used], "test": split["test"] + [used]}
+    (real / "split.json").write_text(json.dumps(moved))
+    with pytest.raises(RuntimeError, match="not in train"):
+        synth.run(cfg, tmp_path, [], stub())  # also catches a saved image whose job is no longer planned
 
 
 def test_source_copies_of_a_b_and_a_underscore_b_do_not_collide(tmp_path):
