@@ -339,6 +339,20 @@ def test_export_yolo_stops_on_a_stale_split_or_a_copy_across_parts(tmp_path):
         synth.export_yolo(real, tmp_path / "yolo", NAMES, 512, 42)
 
 
+def test_make_folds_keeps_test_photos_out_and_copies_together(tmp_path):
+    real = make_real(tmp_path, 14)
+    (real / "p1.jpg").write_bytes((real / "p0.jpg").read_bytes())    # a copy inside the training pool
+    (real / "p12.jpg").write_bytes((real / "p2.jpg").read_bytes())   # a test photo that looks like a training photo
+    items = synth.load_real(real, NAMES, 512)
+    split = {"train": [f"p{i}.jpg" for i in range(10)], "val": ["p10.jpg", "p11.jpg"], "test": ["p12.jpg", "p13.jpg"]}
+    folds, copies, leaks = synth.make_folds(real, items, split, NAMES, 5, 42)
+    assert len(folds) == 5 and all(folds)
+    assert sorted(f for fold in folds for f in fold) == sorted(split["train"] + split["val"])  # each once, no test photo
+    assert any({"p0.jpg", "p1.jpg"} <= set(fold) for fold in folds)
+    assert copies == [("p0.jpg", "p1.jpg")] and leaks == [("p2.jpg", "p12.jpg")]
+    assert synth.make_folds(real, items, split, NAMES, 5, 42)[0] == folds
+
+
 def test_source_part_finds_the_split_part_of_a_synthetic_source():
     split_of = {"p1.jpg": "test", "images/p2.jpg": "val"}
     assert synth.source_part("real/p1.jpg", split_of) == "test"
