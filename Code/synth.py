@@ -294,6 +294,53 @@ def export_yolo(real_dir, out_dir, names, size, seed, test=0.2, val=0.1):
     return out
 
 
+def dhash(path):
+    """64-bit difference hash: the same picture resized or re-encoded gives (almost) the same bits."""
+    g = np.asarray(Image.open(path).convert("L").resize((9, 8), Image.LANCZOS), np.int16)
+    return (g[:, 1:] > g[:, :-1]).flatten()
+
+
+def make_folds(real_dir, items, split, names, k, seed, near_bits=6, manual_groups=()):
+    """K-fold cross-validation (PRD 3.8): the train + val photos of `split` in k folds, the test photos in none.
+    Near-identical photos (hashes differ in <= near_bits bits) and each of manual_groups share a fold. Folds get a
+    similar number of boxes of each class, rarest classes first.
+    -> (k lists of file names, near-identical pairs inside the pool, (pool photo, test photo) pairs that look alike)"""
+    pool, test = sorted(split["train"] + split["val"]), split["test"]
+    hashes = {f: dhash(Path(real_dir) / f) for f in pool + test}
+    near = lambda a, b: int((hashes[a] != hashes[b]).sum()) <= near_bits
+    copies = [(a, b) for i, a in enumerate(pool) for b in pool[i + 1:] if near(a, b)]
+    leaks = [(a, t) for a in pool for t in test if near(a, t)]
+    parent = {f: f for f in pool}  # union-find
+    def find(f):
+        while parent[f] != f:
+            parent[f] = parent[parent[f]]
+            f = parent[f]
+        return f
+    manual = [[f for f in g if f in parent] for g in manual_groups]
+    for a, b in copies + [(g[0], f) for g in manual for f in g[1:]]:
+        parent[find(a)] = find(b)
+    groups = defaultdict(list)
+    for f in pool:
+        groups[find(f)].append(f)
+    groups = list(groups.values())
+
+    boxes = {i["file"]: Counter(b["class"] for b in i["boxes"]) for i in items}
+    vecs = [np.array([sum(boxes[f][n] for f in g) for n in names]) for g in groups]
+    total = np.maximum(sum(vecs), 1)
+    order = list(range(len(groups)))
+    random.Random(seed).shuffle(order)
+    rarity = lambda i: min(total[vecs[i] > 0], default=10**9)
+    order.sort(key=lambda i: (rarity(i), -len(groups[i])))
+    counts, folds = np.zeros((k, len(names))), [[] for _ in range(k)]
+    cap = math.ceil(len(pool) / k) + 1  # keeps fold sizes close
+    for i in order:
+        open_folds = [j for j in range(k) if len(folds[j]) + len(groups[i]) <= cap] or range(k)
+        j = min(open_folds, key=lambda j: ((counts[j] / total) @ vecs[i], len(folds[j])))
+        folds[j] += groups[i]
+        counts[j] += vecs[i]
+    return folds, copies, leaks
+
+
 def box_change(a, b, boxes):
     """Largest mean absolute pixel change (0..1) inside any of the boxes between two same-size images."""
     a, b = np.asarray(a.convert("RGB"), np.float32), np.asarray(b.convert("RGB"), np.float32)

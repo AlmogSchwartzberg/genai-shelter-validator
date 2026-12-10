@@ -15,7 +15,7 @@ We test whether synthetic images generated with Stable Diffusion improve light f
 | `Data/attributes.json` | The approved LLM attribute list, committed after the team reviewed it. Notebook 01 works on `synthetic/attributes.json` in Drive and refuses to generate until a person sets `"reviewed": true` |
 | `Code/autolabel.py` | Verifies generated boxes with Grounding-DINO and writes YOLO labels; proposes boxes for real photos (`real/prelabels.json`) for a person to review, optionally uploaded to Roboflow (called from notebooks 01 and 02; input format in its docstring; test: `pytest Code/test_autolabel.py`) |
 | `Code/02_validate.ipynb` | Realism checks |
-| `Code/03_finetune.ipynb` | Fine-tune detection models (so far: the YOLO baseline on real photos, with evaluation and error analysis) |
+| `Code/03_finetune.ipynb` | Fine-tune detection models with 5-fold cross-validation (so far: the YOLO baseline on real photos, with evaluation and error analysis) |
 | `Code/04_results.ipynb` | Results table and plots |
 | `Code/05_eda.ipynb` | EDA of the real and synthetic data (lecturer's EDA guide; real only until there are synthetic images): coverage, balance, boxes, duplicates, FID/IS, leakage. Tables to `Results/eda/`, figures to `Visuals/eda/` |
 
@@ -58,7 +58,7 @@ notebook are still planned.
 
 ## YOLO baseline in Colab
 
-Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. Training, validation and test use real photos only. Metrics, the confusion matrix and a grid of the worst test photos are written to `results/` in Drive. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
+Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. Training, validation and test use real photos only. The `test` photos stay aside; the `train` and `val` photos are split into 5 folds and the model is trained 5 times, each time stopping early on a different fold (about 5 times the run time of one training). Metrics are mean ± std over the 5 models on the test photos. They are written to `results/` in Drive with the confusion matrix and the worst test photos. The number of folds and the image size are `detection.folds` and `detection.image_size` in `config.yaml`. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
 
 ## API keys
 
