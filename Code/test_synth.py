@@ -363,3 +363,115 @@ def test_source_part_finds_the_split_part_of_a_synthetic_source():
 @pytest.mark.parametrize("source", ["real/other.jpg", "synthetic/source_512/p1_0a.png", None, float("nan")])
 def test_source_part_is_none_when_the_source_cannot_be_told(source):
     assert synth.source_part(source, {"p1.jpg": "test"}) is None
+
+
+def fake_synthetic(root, records):
+    """records: (id, method, source photo, autolabel status), laid out like 01_generate + autolabel write them."""
+    syn = root / "synthetic"
+    (syn / "images").mkdir(parents=True, exist_ok=True)
+    (syn / "labels").mkdir(exist_ok=True)
+    for ident, method, source, status in records:
+        image = f"synthetic/images/{ident}.png"
+        (root / image).write_bytes(ident.encode())
+        if status == "ok":
+            (syn / "labels" / f"{ident}.txt").write_text("0 0.5 0.5 0.1 0.1\n")
+        for name, row in (("metadata", {"image": image, "method": method, "source_real": f"real/{source}"}),
+                          ("autolabel", {"image": image, "status": status})):
+            with open(syn / f"{name}.jsonl", "a") as f:
+                f.write(json.dumps(row) + "\n")
+
+
+SPLIT = {"train": ["a.jpg", "b.jpg"], "val": ["c.jpg"], "test": ["t.jpg"]}
+
+
+def test_setup_s1_is_real_only_and_s2_adds_the_verified_add_objects_images(tmp_path):
+    fake_synthetic(tmp_path, [("good", "add_objects", "a.jpg", "ok"), ("bad", "add_objects", "a.jpg", "rejected"),
+                              ("edit", "scene_edits", "b.jpg", "ok")])
+    assert synth.load_setup(tmp_path, "S1", SPLIT) == {**SPLIT, "synthetic": []}
+    s2 = synth.load_setup(tmp_path, "S2", SPLIT)
+    assert [s["image"] for s in s2["synthetic"]] == ["synthetic/images/good.png"]
+    assert {p: s2[p] for p in SPLIT} == SPLIT
+    assert (tmp_path / "splits/S1.json").exists() and (tmp_path / "splits/S2.json").exists()
+
+
+def test_setup_file_is_fixed_once_created(tmp_path):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    first = synth.load_setup(tmp_path, "S2", SPLIT)
+    fake_synthetic(tmp_path, [("two", "add_objects", "b.jpg", "ok")])
+    assert synth.load_setup(tmp_path, "S2", SPLIT) == first
+    (tmp_path / "synthetic/images/one.png").write_bytes(b"regenerated")
+    with pytest.raises(ValueError, match="changed"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_setup_refuses_other_test_photos_a_leaked_source_and_an_empty_s2(tmp_path):
+    with pytest.raises(ValueError, match="unknown setup"):
+        synth.load_setup(tmp_path, "S9", SPLIT)
+    with pytest.raises(ValueError, match="no verified synthetic"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+    synth.load_setup(tmp_path, "S1", SPLIT)
+    with pytest.raises(ValueError, match="another split"):
+        synth.load_setup(tmp_path, "S1", {**SPLIT, "test": ["a.jpg"], "train": ["t.jpg", "b.jpg"]})
+    fake_synthetic(tmp_path, [("leak", "add_objects", "t.jpg", "ok")])
+    with pytest.raises(ValueError, match="not in train"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+    assert not (tmp_path / "splits/S2.json").exists()
+
+
+def test_a_fold_gets_only_synthetic_images_of_its_own_training_photos():
+    setup_ = {"synthetic": [{"image": "1", "source": "real/a.jpg"}, {"image": "2", "source": "real/b.jpg"}]}
+    assert [s["image"] for s in synth.fold_synthetic(setup_, ["a.jpg", "c.jpg"])] == ["1"]
+
+
+def test_setup_s3_adds_scene_edits_and_s4_is_as_big_as_s2_half_from_each_method(tmp_path):
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(4)]
+                   + [(f"edit{i}", "scene_edits", "b.jpg", "ok") for i in range(6)])
+    count = lambda name: sorted(s["image"].split("/")[-1][:3] for s in synth.load_setup(tmp_path, name, SPLIT)["synthetic"])
+    assert count("S2") == ["add"] * 4
+    assert count("S3") == ["edi"] * 6
+    assert count("S4") == ["add"] * 2 + ["edi"] * 2
+
+
+def images(setup_):
+    return sorted(s["image"].split("/")[-1][:3] for s in setup_["synthetic"])
+
+
+def test_s4_takes_its_size_from_the_fixed_s2_even_after_more_images_were_generated(tmp_path):
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(5)])
+    synth.load_setup(tmp_path, "S2", SPLIT)
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(5, 20)] + [("edit0", "scene_edits", "b.jpg", "ok")])
+    with pytest.raises(ValueError, match="as big as S2"):  # 5 in S2 needs 3 scene edits, there is 1
+        synth.load_setup(tmp_path, "S4", SPLIT)
+    fake_synthetic(tmp_path, [(f"edit{i}", "scene_edits", "b.jpg", "ok") for i in range(1, 9)])
+    assert images(synth.load_setup(tmp_path, "S4", SPLIT)) == ["add"] * 2 + ["edi"] * 3
+
+
+@pytest.mark.parametrize("break_label", [lambda p: p.unlink(), lambda p: p.write_text("1 0.5 0.5 0.1 0.1\n")])
+def test_a_missing_or_changed_label_stops_a_fixed_setup(tmp_path, break_label):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    synth.load_setup(tmp_path, "S2", SPLIT)
+    break_label(tmp_path / "synthetic/labels/one.txt")
+    with pytest.raises(ValueError, match="changed"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_a_setup_is_not_fixed_before_it_is_confirmed(tmp_path):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    asked = []
+    with pytest.raises(ValueError, match="was not created"):
+        synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: asked.append(message))
+    assert "1 synthetic images" in asked[0] and not (tmp_path / "splits/S2.json").exists()
+    synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: True)
+    synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: pytest.fail("a fixed setup is not asked about again"))
+
+
+def test_a_setup_reads_the_synthetic_images_from_the_repo_folder(tmp_path):
+    fake_synthetic(tmp_path / "make", [("one", "add_objects", "a.jpg", "ok")])
+    repo_folder = tmp_path / "repo" / "Data" / "synthetic_images"
+    repo_folder.parent.mkdir(parents=True)
+    (tmp_path / "make" / "synthetic").rename(repo_folder)  # the synthetic/ folder, committed under that name
+    drive = tmp_path / "drive"
+    s2 = synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder)
+    assert synth.synthetic_file(repo_folder, s2["synthetic"][0]["image"]) == repo_folder / "images/one.png"
+    assert (drive / "splits/S2.json").exists()
+    assert synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder) == s2
