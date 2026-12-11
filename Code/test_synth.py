@@ -421,3 +421,12 @@ def test_setup_refuses_other_test_photos_a_leaked_source_and_an_empty_s2(tmp_pat
 def test_a_fold_gets_only_synthetic_images_of_its_own_training_photos():
     setup_ = {"synthetic": [{"image": "1", "source": "real/a.jpg"}, {"image": "2", "source": "real/b.jpg"}]}
     assert [s["image"] for s in synth.fold_synthetic(setup_, ["a.jpg", "c.jpg"])] == ["1"]
+
+
+def test_setup_s3_adds_scene_edits_and_s4_is_as_big_as_s2_half_from_each_method(tmp_path):
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(4)]
+                   + [(f"edit{i}", "scene_edits", "b.jpg", "ok") for i in range(6)])
+    count = lambda name: sorted(s["image"].split("/")[-1][:3] for s in synth.load_setup(tmp_path, name, SPLIT)["synthetic"])
+    assert count("S2") == ["add"] * 4
+    assert count("S3") == ["edi"] * 6
+    assert count("S4") == ["add"] * 2 + ["edi"] * 2

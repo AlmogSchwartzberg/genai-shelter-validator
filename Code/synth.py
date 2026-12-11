@@ -337,7 +337,7 @@ def make_folds(real_dir, items, split, names, k, seed, near_bits=6, manual_group
 
 
 # Training setups (PRD 3.9): which generation methods are added to the real training photos
-SETUPS = {"S1": [], "S2": ["add_objects"]}
+SETUPS = {"S1": [], "S2": ["add_objects"], "S3": ["scene_edits"], "S4": ["add_objects", "scene_edits"]}
 
 
 def load_setup(root, name, split):
@@ -365,6 +365,10 @@ def load_setup(root, name, split):
         syn = root / "synthetic"
         status = {e["image"]: e["status"] for e in read_jsonl(syn / "autolabel.jsonl")}
         records = [r for r in read_jsonl(syn / "metadata.jsonl") if r["method"] in SETUPS[name] and status.get(r["image"]) == "ok"]
+        if len(SETUPS[name]) == 2:  # PRD 3.9: as many images as S2 has, half from each method
+            added, edited = ([r for r in records if r["method"] == m] for m in SETUPS[name])
+            half = min(len(added) // 2, len(edited))
+            records = random.Random(0).sample(added, half) + random.Random(0).sample(edited, half)
         if not records:
             raise ValueError(f"{name}: no verified synthetic images in {syn}. Generate them first (Code/01_generate.ipynb)")
         split_of = {f: "train" for f in split["train"]}
