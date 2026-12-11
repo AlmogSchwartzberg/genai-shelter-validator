@@ -336,6 +336,55 @@ def make_folds(real_dir, items, split, names, k, seed, near_bits=6, manual_group
     return folds, copies, leaks
 
 
+# Training setups (PRD 3.9): which generation methods are added to the real training photos
+SETUPS = {"S1": [], "S2": ["add_objects"]}
+
+
+def load_setup(root, name, split):
+    """{root}/splits/<name>.json: the split of the real photos plus the synthetic images this setup trains on.
+    Created once and then fixed, so a rerun repeats the same experiment. Every setup uses the same real parts as
+    `split`, so their test scores can be compared. Only images that passed autolabel (autolabel.jsonl "ok") and
+    were built from a train photo are used.
+    -> {"train", "val", "test": file names, "synthetic": [{"image", "source", "md5"}]}"""
+    if name not in SETUPS:
+        raise ValueError(f"unknown setup {name!r}, choose one of {list(SETUPS)}")
+    root = Path(root)
+    path = root / "splits" / f"{name}.json"
+    parts = ("train", "val", "test")
+    digest = lambda image: hashlib.md5((root / image).read_bytes()).hexdigest()
+    if path.exists():
+        setup = json.loads(path.read_text(encoding="utf-8"))
+        if any(setup[p] != split[p] for p in parts):
+            raise ValueError(f"{path} was made with another split of the real photos. Delete it to build it again")
+        changed = [s["image"] for s in setup["synthetic"] if not (root / s["image"]).exists() or digest(s["image"]) != s["md5"]]
+        if changed:
+            raise ValueError(f"{len(changed)} synthetic images of {path} changed or are missing, e.g. {changed[:3]}. Delete it to build it again")
+        return setup
+    synthetic = []
+    if SETUPS[name]:
+        syn = root / "synthetic"
+        status = {e["image"]: e["status"] for e in read_jsonl(syn / "autolabel.jsonl")}
+        records = [r for r in read_jsonl(syn / "metadata.jsonl") if r["method"] in SETUPS[name] and status.get(r["image"]) == "ok"]
+        if not records:
+            raise ValueError(f"{name}: no verified synthetic images in {syn}. Generate them first (Code/01_generate.ipynb)")
+        split_of = {f: "train" for f in split["train"]}
+        leaked = [r["image"] for r in records if source_part(r["source_real"], split_of) != "train"]
+        if leaked:
+            raise ValueError(f"{len(leaked)} synthetic images were built from a photo that is not in train, e.g. {leaked[:3]}. "
+                             "Delete the synthetic/ folder and generate again")
+        synthetic = [{"image": r["image"], "source": r["source_real"], "md5": digest(r["image"])} for r in records]
+    setup = {**{p: split[p] for p in parts}, "synthetic": synthetic}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(setup, indent=1), encoding="utf-8")
+    return setup
+
+
+def fold_synthetic(setup, train_files):
+    """The synthetic images of a setup that one fold may train on: those built from its training photos (PRD 3.8)."""
+    sources = {f"real/{f}" for f in train_files}
+    return [s for s in setup["synthetic"] if s["source"] in sources]
+
+
 def box_change(a, b, boxes):
     """Largest mean absolute pixel change (0..1) inside any of the boxes between two same-size images."""
     a, b = np.asarray(a.convert("RGB"), np.float32), np.asarray(b.convert("RGB"), np.float32)
