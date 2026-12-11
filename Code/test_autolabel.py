@@ -216,59 +216,6 @@ def test_unknown_class_is_an_error(tmp_path):
         al.run(CFG, root, NAMES, PARENTS, stub())
 
 
-def test_prelabel(tmp_path):
-    real = tmp_path / "real"
-    real.mkdir()
-    for n in ("b.jpg", "a.jpg"):
-        Image.new("RGB", (100, 80), "gray").save(real / n)
-    (real / "annotations.json").write_text("{}")  # not a photo, ignored
-
-    def detect(img, phrase):
-        return [[10, 10, 50, 50], [float("nan"), 0, 5, 5]] if phrase == "gas cylinder" else []
-
-    assert al.prelabel(CFG, real, NAMES, detect) == {"images": 2, "boxes": 2}
-    coco = json.load(open(real / "prelabels.json"))
-    assert [i["file_name"] for i in coco["images"]] == ["a.jpg", "b.jpg"]
-    gas = NAMES.index("gas_cylinder") + 1
-    assert [(a["image_id"], a["category_id"], a["bbox"]) for a in coco["annotations"]] == [(1, gas, [10, 10, 40, 40]), (2, gas, [10, 10, 40, 40])]
-    assert len(coco["categories"]) == len(NAMES) and coco["categories"][gas - 1]["name"] == "gas_cylinder"
-    assert not any(c["name"] == "fake_extinguisher" and c["id"] in {a["category_id"] for a in coco["annotations"]} for c in coco["categories"])
-
-
-def test_roboflow_upload(tmp_path, monkeypatch):
-    import sys, types
-    real = tmp_path / "real"
-    real.mkdir()
-    Image.new("RGB", (10, 10)).save(real / "a.jpg")
-    (real / "prelabels.json").write_text("{}")
-    calls = []
-
-    class WS:
-        def project(self, name):
-            if name == "missing":
-                raise RuntimeError("404")
-
-        def upload_dataset(self, stage, project, **kw):
-            calls.append((sorted(p.name for p in Path(stage).iterdir()), project, kw))
-
-    fake = types.ModuleType("roboflow")
-    fake.Roboflow = lambda api_key: types.SimpleNamespace(workspace=lambda name: WS() if name == "w" else None)
-    monkeypatch.setitem(sys.modules, "roboflow", fake)
-    for n in ("ROBOFLOW_API_KEY", "ROBOFLOW_WORKSPACE", "ROBOFLOW_PROJECT"):
-        monkeypatch.delenv(n, raising=False)
-    with pytest.raises(RuntimeError, match="ROBOFLOW_API_KEY, ROBOFLOW_WORKSPACE, ROBOFLOW_PROJECT"):
-        al.roboflow_upload(real)
-    monkeypatch.setenv("ROBOFLOW_API_KEY", "key")
-    monkeypatch.setenv("ROBOFLOW_WORKSPACE", "w")
-    monkeypatch.setenv("ROBOFLOW_PROJECT", "p")
-    al.roboflow_upload(real)
-    assert calls == [(["_annotations.coco.json", "a.jpg"], "p", {"is_prediction": True, "batch_name": "prelabels"})]
-    monkeypatch.setenv("ROBOFLOW_PROJECT", "missing")
-    with pytest.raises(RuntimeError, match="Create it in the Roboflow UI"):
-        al.roboflow_upload(real)
-    assert len(calls) == 1  # nothing is created or uploaded when the project does not exist
-
-
 def test_error_rates_count_any_overlapping_prediction_not_only_the_top_one():
     glass, water, fake = [0, 0, 10, 10], [20, 0, 30, 10], [40, 0, 50, 10]
     images = [

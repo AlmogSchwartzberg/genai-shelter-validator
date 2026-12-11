@@ -11,8 +11,7 @@ Output: {drive_root}/synthetic/labels/<image stem>.txt   YOLO lines, only for im
         {drive_root}/synthetic/autolabel.jsonl           one line per image: status ok|rejected, reason, boxes
         Labels stay in one folder, also when the images are in subfolders of synthetic/images/. A rejected image
         has no label file: train only on images that have one (YOLO treats a missing label as background).
-Real photos (config real_dir, in the repo): prelabel() proposes boxes with the same detector -> prelabels.json (COCO).
-A person reviews and corrects them in CVAT or Roboflow and exports COCO to annotations.json, which 01_generate reads.
+Real photos (config real_dir, in the repo) are labeled by the team in Roboflow, not here.
 Class id = row order of Data/objects_table.csv (load_classes). Rerun resumes: an image is skipped only if its
 journal line says rejected, or says ok and its label file exists.
 """
@@ -20,8 +19,6 @@ import csv
 import json
 import math
 import os
-import shutil
-import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageChops
@@ -337,61 +334,3 @@ def run(cfg, root, names, parents, detect):
             done[rec["image"]] = entry
             counts[status] += 1
     return counts
-
-
-def photos(real):
-    return [p for p in sorted(Path(real).iterdir()) if p.suffix.lower() in (".jpg", ".jpeg", ".png")]
-
-
-def prelabel(cfg, real_dir, names, detect):
-    """Detector proposals for every photo in real_dir -> real_dir/prelabels.json (COCO, category id = row in objects_table + 1).
-    Only classes with a phrase in autolabel.prompts are proposed, so lookalikes are not: the detector cannot tell a
-    fake from the real thing, the reviewer changes the class. A person must review every photo, and look for MISSING
-    boxes too (generation paints into free space and training counts an unlabeled object as background)."""
-    real = Path(real_dir)
-    prompts = cfg["autolabel"]["prompts"]
-    unknown = [c for c in prompts if c not in names]
-    if unknown:
-        raise ValueError(f"autolabel.prompts has classes that are not in objects_table.csv: {unknown}")
-    images, anns = [], []
-    for p in photos(real):
-        img = Image.open(p)
-        w, h = img.size
-        images.append({"id": len(images) + 1, "file_name": p.name, "width": w, "height": h})
-        for cls, phrase in prompts.items():
-            for d in detect(img, phrase):
-                box = clip_box(d, w, h)
-                if box:
-                    anns.append({"id": len(anns) + 1, "image_id": len(images), "category_id": names.index(cls) + 1,
-                                 "bbox": [box[0], box[1], box[2] - box[0], box[3] - box[1]],
-                                 "area": (box[2] - box[0]) * (box[3] - box[1]), "iscrowd": 0})
-    cats = [{"id": i + 1, "name": n} for i, n in enumerate(names)]
-    (real / "prelabels.json").write_text(json.dumps({"images": images, "annotations": anns, "categories": cats}))
-    return {"images": len(images), "boxes": len(anns)}
-
-
-def roboflow_upload(real_dir):
-    """Upload the photos in real_dir with prelabels.json to an EXISTING Roboflow project, as predictions (to review,
-    not ground truth). The team then corrects them in Roboflow and exports COCO to real/annotations.json.
-    Settings come from the environment (.env): ROBOFLOW_API_KEY, ROBOFLOW_WORKSPACE, ROBOFLOW_PROJECT.
-    The project is never created from here: that would use the default public license, and the photos are
-    copyrighted web images (PRD 13). Create it in the Roboflow UI, private if the plan allows. Needs `pip install roboflow`."""
-    from roboflow import Roboflow
-
-    names = ("ROBOFLOW_API_KEY", "ROBOFLOW_WORKSPACE", "ROBOFLOW_PROJECT")
-    missing = [n for n in names if not os.environ.get(n)]
-    if missing:
-        raise RuntimeError(f"Missing in .env or the environment: {', '.join(missing)} (see .env.example)")
-    key, workspace, project = (os.environ[n] for n in names)
-    real = Path(real_dir)
-    ws = Roboflow(api_key=key).workspace(workspace)
-    try:
-        ws.project(project)
-    except Exception as e:
-        raise RuntimeError(f"Roboflow project {project!r} not found in workspace {workspace!r} ({e}). "
-                           "Create it in the Roboflow UI first (type: object detection).") from e
-    with tempfile.TemporaryDirectory() as stage:  # upload_dataset reads one folder: the photos plus one COCO file
-        for p in photos(real):
-            shutil.copy(p, Path(stage) / p.name)
-        shutil.copy(real / "prelabels.json", Path(stage) / "_annotations.coco.json")
-        ws.upload_dataset(stage, project, is_prediction=True, batch_name="prelabels")

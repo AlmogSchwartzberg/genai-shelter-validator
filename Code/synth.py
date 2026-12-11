@@ -8,10 +8,10 @@ Drive layout (drive_root):
   synthetic/images/add_objects/<id>.png    generated image (method A), image_size x image_size
   synthetic/images/room_changes/<id>.png   generated image (method B, scene edits)
   synthetic/source_512/       fitted copy of the real photo each image started from (<stem>_<crc32 of the path>.png)
-  synthetic/attributes.json   working copy of the attribute list (reviewed by hand, then committed as Data/attributes.json)
+  synthetic/prompts.json   working copy of the attribute list (reviewed by hand, then committed as Data/prompts.json)
   synthetic/metadata.jsonl    images that passed the generation filter, one JSON per line (input of Code/autolabel.py)
   synthetic/rejected.jsonl    images the filter dropped, same fields; the png stays on disk (PRD 8)
-Generation refuses to start until attributes.json says "reviewed": true (PRD 3.11). Only a person sets that flag.
+Generation refuses to start until prompts.json says "reviewed": true (PRD 3.11). Only a person sets that flag.
 
 metadata.jsonl line:
   {"id", "image": "synthetic/images/<add_objects|room_changes>/<id>.png", "method": "add_objects"|"scene_edits",
@@ -43,7 +43,7 @@ from autolabel import to_yolo
 EDITS = ("add_people", "add_furniture", "room_size", "room_style")
 # Region sizes for people / furniture at 512 px: (width range, height range, how many). Assumed values.
 REGIONS = {"add_people": ((40, 100), (120, 260), (1, 2)), "add_furniture": ((100, 240), (60, 150), (1, 1))}
-ATTR_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "room_style")
+PROMPT_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "room_style")
 # Phrases in these lists reach scene edits, where a new light, picture, bottle... would be an unlabeled class instance.
 SCENE_LISTS = ("lighting", "clutter", "people", "furniture", "room_style")
 UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|vases?|jars?|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
@@ -150,18 +150,18 @@ def source_part(source_real, split_of):
     return split_of.get(source_real.replace("\\", "/").removeprefix("real/"))
 
 
-def validate_attributes(attrs, names):
+def validate_prompts(prompts, names):
     """Raises on a wrong structure; returns warnings: negations (Stable Diffusion ignores 'no'/'without') and words in
 scene-edit lists that name a class object (light, picture, mirror, bottle...), which would be painted without a box."""
-    for key in ATTR_LISTS:
-        if not attrs.get(key) or not all(isinstance(s, str) and s.strip() for s in attrs[key]):
+    for key in PROMPT_LISTS:
+        if not prompts.get(key) or not all(isinstance(s, str) and s.strip() for s in prompts[key]):
             raise ValueError(f"attributes: {key!r} must be a non-empty list of strings")
-    missing = [n for n in names if not attrs.get("object_variants", {}).get(n)]
+    missing = [n for n in names if not prompts.get("object_variants", {}).get(n)]
     if missing:
         raise ValueError(f"attributes: object_variants has no entries for {missing}")
-    phrases = [(k, s) for k in ATTR_LISTS for s in attrs[k]] + [(n, s) for n, v in attrs["object_variants"].items() for s in v]
+    phrases = [(k, s) for k in PROMPT_LISTS for s in prompts[k]] + [(n, s) for n, v in prompts["object_variants"].items() for s in v]
     warnings = [f"{k}: {s!r}" for k, s in phrases if re.search(r"\b(no|not|without|lacking|missing)\b", s, re.I)]
-    return warnings + [f"{k}: {s!r} (a scene edit may paint an unlabeled class)" for k in SCENE_LISTS for s in attrs[k] if re.search(UNLABELED, s, re.I)]
+    return warnings + [f"{k}: {s!r} (a scene edit may paint an unlabeled class)" for k in SCENE_LISTS for s in prompts[k] if re.search(UNLABELED, s, re.I)]
 
 
 def load_env(path):
@@ -175,7 +175,7 @@ def load_env(path):
             os.environ.setdefault(k.strip().removeprefix("export ").strip(), v.strip().strip("\"'"))
 
 
-def generate_attributes(cfg, rows, api_key):
+def generate_prompts(cfg, rows, api_key):
     """Ask the LLM (any OpenAI-compatible API, cfg['llm']) for the attribute lists. reviewed stays false."""
     from openai import OpenAI
     llm, n = cfg["llm"], cfg["llm"]["n_per_list"]
@@ -195,19 +195,19 @@ Classes:
     reply = client.chat.completions.create(
         model=llm["model"], messages=[{"role": "user", "content": prompt}],
         response_format={"type": "json_object"}, temperature=llm.get("temperature", 0.8))
-    attrs = {**json.loads(reply.choices[0].message.content), "reviewed": False, "llm_model": llm["model"]}  # only a person sets reviewed
-    return attrs, validate_attributes(attrs, [r["name"] for r in rows])
+    prompts = {**json.loads(reply.choices[0].message.content), "reviewed": False, "llm_model": llm["model"]}  # only a person sets reviewed
+    return prompts, validate_prompts(prompts, [r["name"] for r in rows])
 
 
-def load_attributes(path, names):
+def load_prompts(path, names):
     """The gate before generation (PRD 10): missing, invalid or not reviewed -> stop."""
     if not Path(path).exists():
         raise FileNotFoundError(f"{path} is missing: run the attributes cell first")
-    attrs = json.load(open(path))
-    validate_attributes(attrs, names)
-    if attrs.get("reviewed") is not True:
+    prompts = json.load(open(path))
+    validate_prompts(prompts, names)
+    if prompts.get("reviewed") is not True:
         raise RuntimeError(f'{path} is not reviewed: read it, fix it, then set "reviewed": true')
-    return attrs
+    return prompts
 
 
 # ---------- geometry ----------
@@ -428,24 +428,24 @@ def box_change(a, b, boxes):
 
 
 # ---------- planning (deterministic: same seed, same job list; raising a count only appends jobs) ----------
-def make_prompt(kind, attrs, rng, cls=None):
+def make_prompt(kind, prompts, rng, cls=None):
     """-> (prompt, the attribute values it was built from)."""
-    shelter, light = rng.choice(attrs["shelter_types"]), rng.choice(attrs["lighting"])
+    shelter, light = rng.choice(prompts["shelter_types"]), rng.choice(prompts["lighting"])
     used = {"shelter_type": shelter, "lighting": light}
     tail = f"{light}, high resolution photo"
     if kind == "add_objects":
-        used["variant"] = rng.choice(attrs["object_variants"][cls])
+        used["variant"] = rng.choice(prompts["object_variants"][cls])
         return f"{used['variant']}, inside a {shelter}, {tail}", used
     if kind == "add_people":
-        used["person"] = rng.choice(attrs["people"])
+        used["person"] = rng.choice(prompts["people"])
         return f"{used['person']}, standing inside a {shelter}, {tail}", used
     if kind == "add_furniture":
-        used["furniture"] = rng.choice(attrs["furniture"])
+        used["furniture"] = rng.choice(prompts["furniture"])
         return f"{used['furniture']} inside a {shelter}, {tail}", used
     if kind == "room_size":
-        rng.choice(attrs["clutter"])  # preserve the random sequence for subsequent job sources
+        rng.choice(prompts["clutter"])  # preserve the random sequence for subsequent job sources
         return f"seamless continuation of the existing walls, ceiling and floor, flat uninterrupted ceiling, continuous floor, matching perspective, {tail}", used
-    used["room_style"] = rng.choice(attrs["room_style"])
+    used["room_style"] = rng.choice(prompts["room_style"])
     used["surfaces"] = style_surfaces(used["room_style"])
     surfaces = " and ".join(used["surfaces"])
     return f"existing room layout, refinish the {surfaces}: {used['room_style']}, {tail}", used
@@ -737,7 +737,7 @@ def object_placements(surfaces, depth, blocked, allowed, bounds, aspect, cls=Non
     return placements
 
 
-def plan_jobs(cfg, rows, attrs, items, split, segment=None, estimate_depth=None, edges=None):
+def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=None, edges=None):
     """Jobs for method add_objects (images_per_class per class) and scene_edits (images_per_edit_type per edit type),
     interleaved so every class and edit type grows together. Counts are multiplied by `overshoot` because the filter
     drops some images. Backgrounds come from the train part of the real split only (PRD 3.5, 10)."""
@@ -803,10 +803,10 @@ def plan_jobs(cfg, rows, attrs, items, split, segment=None, estimate_depth=None,
                 box = place(rng, size, w, h, blocked)
             if not box:
                 return None
-            prompt, used = make_prompt("add_objects", attrs, rng, name)
+            prompt, used = make_prompt("add_objects", prompts, rng, name)
             if surface:
                 used.update(surface=surface, depth_m=distance)
-                used["variant"], prompt = placed_object_prompt(name, surface, attrs["object_variants"][name], rng)
+                used["variant"], prompt = placed_object_prompt(name, surface, prompts["object_variants"][name], rng)
                 if name in ("shelter_sign", "wrong_sign"):
                     used["sign_text"] = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
             base_negative = g["negative_prompt"]
@@ -857,7 +857,7 @@ def plan_jobs(cfg, rows, attrs, items, split, segment=None, estimate_depth=None,
                     return None
             if edit == "room_size":
                 job["factor"] = rng.choice(g["room_scale_factors"])
-            prompt, used = make_prompt(edit, attrs, rng)
+            prompt, used = make_prompt(edit, prompts, rng)
             job["prompt"] = prompt
             job["attributes"] = used | job.get("attributes", {})
             if "depth_m" in job["attributes"]:

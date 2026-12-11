@@ -16,12 +16,12 @@ import synth
 REPO = Path(__file__).resolve().parents[1]
 
 
-def prepare_attributes(cfg, rows, path):
+def prepare_prompts(cfg, rows, path):
     if path.exists():
         return
-    approved = REPO / "Data" / "attributes.json"
+    approved = REPO / "Data" / "prompts.json"
     if approved.is_file():
-        synth.load_attributes(approved, [row["name"] for row in rows])
+        synth.load_prompts(approved, [row["name"] for row in rows])
         shutil.copyfile(approved, path)
         return
 
@@ -30,9 +30,9 @@ def prepare_attributes(cfg, rows, path):
     key = os.environ.get(key_name)
     if not key:
         raise SystemExit(f"Add {key_name} to {REPO / '.env'} to generate attributes.")
-    attrs, warnings = synth.generate_attributes(cfg, rows, key)
+    prompts, warnings = synth.generate_prompts(cfg, rows, key)
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(attrs, indent=2) + "\n", encoding="utf-8")
+    temporary.write_text(json.dumps(prompts, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
     print(f"Draft ready for review: {path}", flush=True)
     for warning in warnings:
@@ -95,7 +95,7 @@ def write_preview(cfg, root, real, jobs, tokenizer):
     print(f"Jobs exceeding CLIP's 77-token limit: {over_limit}", flush=True)
 
 
-def generate(cfg, rows, attrs, root, pilot, preview=False):
+def generate(cfg, rows, prompts, root, pilot, preview=False):
     import torch
     from transformers import CLIPTokenizer
 
@@ -110,7 +110,7 @@ def generate(cfg, rows, attrs, root, pilot, preview=False):
     segment = synth.cached_source_analysis(cfg, real, segment_image)
     depth = synth.cached_source_analysis(cfg, real, synth.make_depth_estimator(cfg))
     edges = synth.cached_source_analysis(cfg, real, synth.mounting_edges)
-    jobs = synth.plan_jobs(cfg, rows, attrs, items, split, segment, depth, edges)
+    jobs = synth.plan_jobs(cfg, rows, prompts, items, split, segment, depth, edges)
     del segment, depth, edges
     torch.cuda.empty_cache()
     print(f"{len(jobs)} generation jobs from {len(split['train'])} training photos", flush=True)
@@ -170,21 +170,21 @@ def main():
     root = args.output.resolve()
     cfg = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
     rows = synth.load_objects(REPO / "Data" / "objects_table.csv")
-    path = root / "synthetic" / "attributes.json"
+    path = root / "synthetic" / "prompts.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    prepare_attributes(cfg, rows, path)
+    prepare_prompts(cfg, rows, path)
     if args.stage == "attributes":
         print(f"Attributes: {path}", flush=True)
         return
 
     try:
-        attrs = synth.load_attributes(path, [row["name"] for row in rows])
+        prompts = synth.load_prompts(path, [row["name"] for row in rows])
     except RuntimeError as error:
         raise SystemExit(str(error)) from error
     check_cuda()
     preview = args.stage == "preview"
     pilot = args.stage in ("preview", "pilot")
-    generate(cfg, rows, attrs, root / "pilot" if args.stage == "pilot" else root, pilot, preview)
+    generate(cfg, rows, prompts, root / "pilot" if args.stage == "pilot" else root, pilot, preview)
     if not pilot:
         execute_notebooks(root)
 

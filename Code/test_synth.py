@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load(open(REPO / "config.yaml"))
 ROWS = synth.load_objects(REPO / "Data/objects_table.csv")
 NAMES = [r["name"] for r in ROWS]
-ATTRS = {"reviewed": True, **{k: [f"{k} one", f"{k} two"] for k in synth.ATTR_LISTS},
+PROMPTS = {"reviewed": True, **{k: [f"{k} one", f"{k} two"] for k in synth.PROMPT_LISTS},
          "object_variants": {n: [f"{n} variant a", f"{n} variant b"] for n in NAMES}}
 
 
@@ -78,10 +78,10 @@ def test_real_boxes_are_scaled_to_512(tmp_path):
 def test_plan_is_deterministic_extendable_and_keeps_free_of_existing_boxes(tmp_path):
     _, items, split = setup(tmp_path)
     cfg = small_cfg()
-    a = synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
-    assert a == synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
+    a = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
+    assert a == synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
     assert len(a) == 10 * 2 + 4 * 2 and {j["source"] for j in a} <= set(split["train"])
-    more = synth.plan_jobs(small_cfg(images_per_class=3), ROWS, ATTRS, items, split)
+    more = synth.plan_jobs(small_cfg(images_per_class=3), ROWS, PROMPTS, items, split)
     assert {j["id"]: j for j in a}.items() <= {j["id"]: j for j in more}.items()  # raising a count only appends
     for j in a:
         assert not any(synth.overlap(p, b["xyxy"]) for p in j["paint_boxes"] for b in j["source_boxes"])
@@ -89,22 +89,22 @@ def test_plan_is_deterministic_extendable_and_keeps_free_of_existing_boxes(tmp_p
     assert "hose" in fake["negative"]
 
 
-def test_unreviewed_attributes_stop_generation(tmp_path):
-    path = tmp_path / "attributes.json"
+def test_unreviewed_prompts_stop_generation(tmp_path):
+    path = tmp_path / "prompts.json"
     with pytest.raises(FileNotFoundError):
-        synth.load_attributes(path, NAMES)
-    json.dump({**ATTRS, "reviewed": False}, open(path, "w"))
+        synth.load_prompts(path, NAMES)
+    json.dump({**PROMPTS, "reviewed": False}, open(path, "w"))
     with pytest.raises(RuntimeError):
-        synth.load_attributes(path, NAMES)
-    json.dump(ATTRS, open(path, "w"))
-    assert synth.load_attributes(path, NAMES)["reviewed"] is True
-    assert synth.validate_attributes({**ATTRS, "lighting": ["dim, no windows"]}, NAMES) == ["lighting: 'dim, no windows'"]
+        synth.load_prompts(path, NAMES)
+    json.dump(PROMPTS, open(path, "w"))
+    assert synth.load_prompts(path, NAMES)["reviewed"] is True
+    assert synth.validate_prompts({**PROMPTS, "lighting": ["dim, no windows"]}, NAMES) == ["lighting: 'dim, no windows'"]
 
 
 def test_run_resume_contract_and_protected_boxes(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    jobs = synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
     assert synth.run(cfg, tmp_path, jobs, stub(), limit=5) == 5  # "disconnect"
     assert synth.run(cfg, tmp_path, jobs, stub()) == len(jobs) - 5  # resume: only the rest
     assert synth.run(cfg, tmp_path, jobs, stub()) == 0
@@ -126,7 +126,7 @@ def test_run_resume_contract_and_protected_boxes(tmp_path):
 def test_room_size_remaps_boxes(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg(scene_edits=["room_size"], room_scale_factors=[2.0])
-    jobs = [j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["edit_type"] == "room_size"]
+    jobs = [j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["edit_type"] == "room_size"]
     synth.run(cfg, tmp_path, jobs, stub())
     r = json.loads(open(tmp_path / "synthetic/metadata.jsonl").readline())
     assert r["boxes"][0]["xyxy"] == [256.0, 256.0, 281.6, 304.0]  # box * 0.5 + 128
@@ -302,7 +302,7 @@ def test_sign_lettering_is_deterministic_and_confined_to_box():
 def test_a_leaking_model_or_a_blank_image_is_rejected_with_a_reason(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    jobs = [j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["edit_type"] == "add_people"]
+    jobs = [j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["edit_type"] == "add_people"]
     synth.run(cfg, tmp_path, jobs[:1], stub(leak=True))
     blank = lambda canvas, mask, job: Image.new("RGB", canvas.size)
     synth.run(cfg, tmp_path, jobs[1:], blank)
@@ -318,7 +318,7 @@ def test_a_leaking_model_or_a_blank_image_is_rejected_with_a_reason(tmp_path):
 def test_a_black_painted_area_is_rejected_though_the_photo_around_it_is_fine(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    job = next(j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["method"] == "add_objects")
+    job = next(j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["method"] == "add_objects")
 
     def black_inside(canvas, mask, job):  # the safety checker's black crop, pasted back into the photo
         return Image.composite(Image.new("RGB", canvas.size), canvas, mask)
@@ -366,14 +366,14 @@ def test_photos_are_fitted_not_stretched(tmp_path):
 
 def test_nothing_is_painted_in_the_gray_border(tmp_path):
     _, items, split = setup(tmp_path)
-    for j in synth.plan_jobs(small_cfg(), ROWS, ATTRS, items, split):
+    for j in synth.plan_jobs(small_cfg(), ROWS, PROMPTS, items, split):
         assert not any(synth.overlap(p, pad) for p in j["paint_boxes"] for pad in j["pad"])
 
 
 def test_room_style_mask_keeps_a_grid_margin_around_boxes_and_the_border(tmp_path):
     _, items, split = setup(tmp_path)
     cfg = small_cfg()
-    job = next(j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["edit_type"] == "room_style")
+    job = next(j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["edit_type"] == "room_style")
     seen = {}
     def spy(canvas, mask, job):
         seen["mask"] = np.asarray(mask)
@@ -385,11 +385,11 @@ def test_room_style_mask_keeps_a_grid_margin_around_boxes_and_the_border(tmp_pat
     assert synth.grid_round([256, 256, 307.2, 352], 512) == [248, 248, 320, 360]
 
 
-def test_scene_edits_get_the_class_negative_prompt_and_attributes_are_checked(tmp_path):
+def test_scene_edits_get_the_class_negative_prompt_and_prompts_are_checked(tmp_path):
     _, items, split = setup(tmp_path)
-    jobs = synth.plan_jobs(small_cfg(), ROWS, ATTRS, items, split)
+    jobs = synth.plan_jobs(small_cfg(), ROWS, PROMPTS, items, split)
     assert all("ceiling light" in j["negative"] for j in jobs if j["method"] == "scene_edits")
-    warn = synth.validate_attributes({**ATTRS, "room_style": ["green walls, bright ceiling lights"], "furniture": ["wooden bench"]}, NAMES)
+    warn = synth.validate_prompts({**PROMPTS, "room_style": ["green walls, bright ceiling lights"], "furniture": ["wooden bench"]}, NAMES)
     assert len(warn) == 1 and "unlabeled class" in warn[0]
 
 
@@ -407,12 +407,12 @@ def test_placed_prompt_respects_surface_and_illuminated_diffuser():
 
 def test_scene_prompts_express_the_edit_scope(tmp_path):
     real, items, split = setup(tmp_path)
-    attrs = {**ATTRS, "room_style": ["polished concrete floor"]}
+    prompts = {**PROMPTS, "room_style": ["polished concrete floor"]}
     seg = np.ones((512, 512), dtype=np.uint8)
     seg[:160] = 3
     seg[350:] = 2
     cfg = small_cfg(scene_edits=["room_style", "room_size"])
-    jobs = synth.plan_jobs(cfg, [], attrs, items, split, segment=lambda _: seg)
+    jobs = synth.plan_jobs(cfg, [], prompts, items, split, segment=lambda _: seg)
     style = next(j for j in jobs if j["edit_type"] == "room_style")
     assert style["attributes"]["surfaces"] == ["floor"]
     assert "refinish the floor" in style["prompt"] and "ceiling" not in style["prompt"].split(":")[0]
@@ -435,18 +435,18 @@ def test_split_is_validated(tmp_path):
 
 def test_llm_cannot_approve_its_own_list(tmp_path, monkeypatch):
     import sys, types
-    reply = json.dumps({**{k: ["x"] for k in synth.ATTR_LISTS}, "object_variants": {n: ["v"] for n in NAMES}, "reviewed": True})
+    reply = json.dumps({**{k: ["x"] for k in synth.PROMPT_LISTS}, "object_variants": {n: ["v"] for n in NAMES}, "reviewed": True})
     fake = types.SimpleNamespace(OpenAI=lambda **kw: types.SimpleNamespace(chat=types.SimpleNamespace(completions=types.SimpleNamespace(
         create=lambda **kw: types.SimpleNamespace(choices=[types.SimpleNamespace(message=types.SimpleNamespace(content=reply))])))))
     monkeypatch.setitem(sys.modules, "openai", fake)
-    attrs, _ = synth.generate_attributes(CFG, ROWS, "key")
-    assert attrs["reviewed"] is False
+    prompts, _ = synth.generate_prompts(CFG, ROWS, "key")
+    assert prompts["reviewed"] is False
 
 
 def test_resume_survives_a_cut_line_and_refuses_changed_runs(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    jobs = synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
     synth.run(cfg, tmp_path, jobs, stub(), limit=4)
     log = tmp_path / "synthetic/metadata.jsonl"
     whole = log.read_text()
@@ -460,13 +460,13 @@ def test_resume_survives_a_cut_line_and_refuses_changed_runs(tmp_path):
     log.write_text("\n".join(lines) + "\n")
     other = json.loads(json.dumps(cfg)); other["seed"] = 7
     with pytest.raises(RuntimeError, match="another seed"):
-        synth.run(other, tmp_path, synth.plan_jobs(other, ROWS, ATTRS, items, split), stub())
+        synth.run(other, tmp_path, synth.plan_jobs(other, ROWS, PROMPTS, items, split), stub())
 
 
 def test_resume_refuses_images_built_from_another_or_a_non_train_photo(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    jobs = synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
     synth.run(cfg, tmp_path, jobs, stub(), limit=1)
     used = jobs[0]["source"]
     other = next(f for f in split["train"] if f != used)
