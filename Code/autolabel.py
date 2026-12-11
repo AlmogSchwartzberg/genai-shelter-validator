@@ -9,7 +9,7 @@ Input : {drive_root}/synthetic/metadata.jsonl, written by 01_generate (Code/synt
         source boxes are kept as they are (clipped to the image). A missing origin counts as synthetic.
 Output: {drive_root}/synthetic/labels/<image stem>.txt   YOLO lines, only for images that pass
         {drive_root}/synthetic/autolabel.jsonl           one line per image: status ok|rejected, reason, boxes
-        With images in synthetic/images/ this is the images/ + labels/ layout YOLO training reads. A rejected image
+        Labels stay in one folder, also when the images are in subfolders of synthetic/images/. A rejected image
         has no label file: train only on images that have one (YOLO treats a missing label as background).
 Real photos (config real_dir, in the repo): prelabel() proposes boxes with the same detector -> prelabels.json (COCO).
 A person reviews and corrects them in CVAT or Roboflow and exports COCO to annotations.json, which 01_generate reads.
@@ -24,7 +24,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 
 def load_classes(csv_path):
@@ -121,6 +121,139 @@ def grounding_dino(cfg):
     return detect
 
 
+def added_scene_object(rec, root, img, prompts, min_iou, detect):
+    """Flag detections in the edit that lack a matching detection in the source."""
+    with Image.open(root / rec["source"]) as source_file:
+        source = source_file.convert("RGB")
+    size = source.width
+    inner = round(size / (rec.get("factor") or 1))
+    offset = (size - inner) // 2
+    scale = inner / size
+    reference = source.resize((inner, inner), Image.Resampling.LANCZOS) if scale != 1 else source
+
+    def unchanged(box):
+        x0, y0, x1, y1 = [round(v) for v in box]
+        if not (offset <= x0 < x1 <= offset + inner and offset <= y0 < y1 <= offset + inner):
+            return False
+        prior = reference.crop((x0 - offset, y0 - offset, x1 - offset, y1 - offset))
+        diff = ImageChops.difference(prior, img.crop((x0, y0, x1, y1)).convert("RGB"))
+        histogram = diff.histogram()
+        return sum(sum(histogram[start:start + 3]) for start in (0, 256, 512)) >= 0.98 * 3 * prior.width * prior.height
+
+    for phrase in prompts:
+        edited = [box for raw in detect(img, phrase) if (box := clip_box(raw, *img.size))]
+        if rec.get("edit_type") == "room_size" and phrase == "column. pillar. ceiling beam":
+            # An almost full-width swath from the top edge is the ceiling itself, not a beam.
+            edited = [box for box in edited if not (box[1] <= img.height * 0.015
+                      and box[2] - box[0] >= img.width * 0.90 and box[3] - box[1] >= img.height * 0.18)]
+        if not edited:
+            continue
+        original = [
+            [v * scale + offset for v in box]
+            for raw in detect(source, phrase)
+            if (box := clip_box(raw, *source.size))
+        ]
+        if any(not unchanged(new) and not any(iou(new, old) >= min_iou for old in original) for new in edited):
+            return phrase
+    return None
+
+
+def detect_near_box(img, target, phrase, detect):
+    left, top, right, bottom = target
+    margin = max(24, round(max(right - left, bottom - top) * 0.55))
+    crop = (max(0, math.floor(left) - margin), max(0, math.floor(top) - margin),
+            min(img.width, math.ceil(right) + margin), min(img.height, math.ceil(bottom) + margin))
+    patch = img.crop(crop)
+    return [[v + crop[i % 2] for i, v in enumerate(box)]
+            for raw in detect(patch, phrase) if (box := clip_box(raw, *patch.size))]
+
+
+def room_size_border_issue(rec, root, img):
+    """Reject lateral extensions left as flat padding or blurred edge streaks."""
+    import numpy as np
+    from scipy.ndimage import gaussian_filter
+
+    with Image.open(root / rec["source"]) as source_file:
+        source = source_file.convert("RGB")
+    size = source.width
+    pad_gray = 114
+    bounds = ImageChops.difference(source, Image.new("RGB", source.size, (pad_gray,) * 3)).getbbox()
+    if bounds is None:
+        return "source contains no visible room"
+    inner = round(size / (rec.get("factor") or 1))
+    offset, scale = (size - inner) // 2, inner / size
+    left, top, right, bottom = [offset + round(value * scale) for value in bounds]
+    # Ignore intentional padding above and below the room, plus the feathered join.
+    trim = max(2, size // 64)
+    rows = slice(top + trim, bottom - trim)
+    if rows.stop - rows.start < 2 * trim:
+        return "no visible room area to verify"
+    pixels = np.asarray(img.convert("RGB"), dtype=np.float32)
+    luminance = pixels @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    detail = np.abs(luminance - gaussian_filter(luminance, 1))
+    reference_width = max(trim * 2, round(size * 0.07))
+    sides = (
+        ("left", slice(0, left - trim), slice(left + trim, left + trim + reference_width)),
+        ("right", slice(right + trim, size), slice(right - trim - reference_width, right - trim)),
+    )
+    issues = []
+    for name, side, reference in sides:
+        if side.stop - side.start < trim:
+            continue
+        strip, values = pixels[rows, side], luminance[rows, side]
+        side_detail = float(detail[rows, side].mean())
+        room_detail = float(detail[rows, reference].mean())
+        neutral = (np.ptp(strip, axis=2) <= 10) & (np.abs(values - pad_gray) <= 15)
+        reference_gray = (np.ptp(pixels[rows, reference], axis=2) <= 10) & (np.abs(luminance[rows, reference] - pad_gray) <= 15)
+        window = max(3 * trim, neutral.shape[0] // 4)
+        has_gray_patch = any(
+            neutral[start:start + window].mean() >= 0.85
+            and reference_gray[start:start + window].mean() < 0.70
+            and detail[rows, side][start:start + window].mean() <= 0.55
+            for start in range(0, neutral.shape[0] - window + 1, trim)
+        )
+        if has_gray_patch or (neutral.mean() >= 0.72 and side_detail <= 0.65 and reference_gray.mean() < 0.72):
+            issues.append(f"{name}: flat gray padding in the extension")
+            continue
+        horizontal_spread = float(values.std(axis=1).mean())
+        vertical_spread = float(values.mean(axis=1).std())
+        texture_lost = room_detail >= 0.9 and side_detail <= room_detail * 0.30
+        streaked = horizontal_spread <= 1.7 and vertical_spread >= 8
+        if texture_lost and (side_detail <= 0.55 or streaked):
+            issues.append(f"{name}: blurred extension ({side_detail:.2f} detail vs {room_detail:.2f} in source-side strip)")
+    return "; ".join(issues) or None
+
+
+def verify_added_furniture(rec, root, img, min_iou, detect):
+    """Require newly detected furniture overlapping the intended region."""
+    attrs = rec.get("attributes", {})
+    furniture, target = attrs.get("furniture"), attrs.get("placement")
+    if furniture not in ("bench", "table") or not target:
+        return "missing furniture class or planned placement"
+    left, top, right, bottom = target
+    margin = max(16, round((right - left) * 0.3))
+    crop = (max(0, left - margin), max(0, top - margin),
+            min(img.width, right + margin), min(img.height, bottom + margin))
+
+    def detections(image):
+        found = [box for raw in detect(image, furniture) if (box := clip_box(raw, *image.size))]
+        patch = image.crop(crop)
+        for raw in detect(patch, furniture):
+            box = clip_box(raw, *patch.size)
+            if box:
+                found.append([v + crop[i % 2] for i, v in enumerate(box)])
+        return found
+
+    edited = [box for box in detections(img) if iou(box, target) >= min_iou]
+    if not edited:
+        return f"no {furniture} detected with IoU >= {min_iou:.2f} in the edited region"
+    with Image.open(root / rec["source"]) as source_file:
+        original = detections(source_file.convert("RGB"))
+    if all(any(iou(box, prior) >= min_iou for prior in original) for box in edited):
+        return f"detected {furniture} was already present in the source"
+    return None
+
+
 def label_image(rec, root, names, parents, cfg, detect):
     """-> (status, reason, boxes, (w, h)). Rejects the whole image if any box is invalid or a synthetic box fails."""
     al = cfg["autolabel"]
@@ -145,9 +278,35 @@ def label_image(rec, root, names, parents, cfg, detect):
         dets = [d for d in (clip_box(d, w, h) for d in detect(img, phrase)) if d]  # compare inside the image
         best = max(dets, key=lambda d: iou(box, d), default=None)
         score = iou(box, best) if best else 0.0
+        if score < al["min_iou"] and cls in ("shelter_sign", "wrong_sign"):
+            cropped = detect_near_box(img, box, phrase, detect)
+            best = max(cropped, key=lambda d: iou(box, d), default=None)
+            score = iou(box, best) if best else 0.0
         if score < al["min_iou"]:
             return "rejected", f"{cls}: detector IoU {score:.2f} < {al['min_iou']}", out, (w, h)
         out.append({"class": cls, "xyxy": best if al["refine"] else box, "iou": round(score, 3)})
+    attributes = rec.get("attributes", {})
+    if rec.get("edit_type") == "room_size":
+        reason = room_size_border_issue(rec, root, img)
+        if reason:
+            return "rejected", reason, out, (w, h)
+    if rec.get("edit_type") == "add_furniture":
+        reason = verify_added_furniture(rec, root, img, al["min_iou"], detect)
+        if reason:
+            return "rejected", reason, out, (w, h)
+    expected_height = attributes.get("expected_person_height")
+    if rec.get("edit_type") == "add_people" and expected_height is not None:
+        left, top, right, bottom = attributes["placement"]
+        people = [box for raw in detect(img, "person") if (box := clip_box(raw, w, h))]
+        within = [box for box in people if left <= (box[0] + box[2]) / 2 <= right and top <= box[3] <= bottom + h * 0.025]
+        if not within:
+            return "rejected", "no person detected at the planned floor position", out, (w, h)
+        height = max(box[3] - box[1] for box in within)
+        if height < 0.8 * expected_height or height > 1.2 * expected_height:
+            return "rejected", f"person height {height:.0f}px differs from scene estimate {expected_height}px", out, (w, h)
+    prompts = al.get("scene_extra_prompts", {}).get(rec.get("edit_type"), ())
+    if prompts and (phrase := added_scene_object(rec, root, img, prompts, al["min_iou"], detect)):
+        return "rejected", f"possible new object in scene edit: {phrase}", out, (w, h)
     return "ok", None, out, (w, h)
 
 

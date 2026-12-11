@@ -13,7 +13,7 @@ We test whether synthetic images generated with Stable Diffusion improve light f
 | `Code/01_generate.ipynb` | Generate synthetic images (attribute list from an LLM, method A, method B) |
 | `Code/synth.py` | Generation logic used by notebook 01 (test: `pytest Code/test_synth.py`, no GPU needed) |
 | `Data/attributes.json` | The approved LLM attribute list, committed after the team reviewed it. Notebook 01 works on `synthetic/attributes.json` in Drive and refuses to generate until a person sets `"reviewed": true` |
-| `Code/autolabel.py` | Verifies generated boxes with Grounding-DINO and writes YOLO labels; proposes boxes for real photos (`real/prelabels.json`) for a person to review, optionally uploaded to Roboflow (called from notebooks 01 and 02; input format in its docstring; test: `pytest Code/test_autolabel.py`) |
+| `Code/autolabel.py` | Verifies generated boxes with Grounding-DINO and writes YOLO labels; proposes boxes for real photos (`real/prelabels.json`) for a person to review, optionally uploaded to Roboflow (input format in its docstring; test: `pytest Code/test_autolabel.py`) |
 | `Code/02_validate.ipynb` | Realism checks |
 | `Code/03_finetune.ipynb` | Fine-tune detection models with 5-fold cross-validation (so far: the YOLO baseline on real photos, with evaluation and error analysis) |
 | `Code/04_results.ipynb` | Results table and plots |
@@ -27,7 +27,36 @@ The real photos live in the repo, in `Data/real/` (`real_dir` in `config.yaml`),
 2. Runtime > Change runtime type > **T4 GPU**.
 3. Runtime > Run all. The last cell prints a pass/fail summary.
 
-## YOLO baseline
+## Local Windows run
+
+From PowerShell in the repo root, create a Python 3.12 environment and install
+the CUDA wheels and pipeline dependencies.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+.\.venv\Scripts\python.exe -m pip install -r Code/requirements-windows.txt
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name shelter-windows
+.\.venv\Scripts\python.exe Code/run_windows.py check
+```
+
+Set `GEMINI_API_KEY` in the repo's `.env` and run the attributes stage. Review
+`local-run/synthetic/attributes.json`, edit any unsuitable phrases, and set
+`"reviewed": true` before proceeding.
+
+```powershell
+.\.venv\Scripts\python.exe Code/run_windows.py attributes
+.\.venv\Scripts\python.exe Code/run_windows.py pilot
+.\.venv\Scripts\python.exe Code/run_windows.py full
+```
+
+The pilot saves a small batch to `local-run/pilot` for inspection. The full
+run generates and verifies the synthetic dataset and runs the implemented YOLO
+real-photo baseline and EDA notebooks. It saves their executed notebooks and
+reports under `local-run`. The remaining training variants and final results
+notebook are still planned.
+
+## YOLO baseline in Colab
 
 Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. The first cell asks which setup to run: `S1` is real photos only, `S2` adds the synthetic images with added objects to the training part, `S3` adds the synthetic scene edits, `S4` adds both (as many as S2, half each). Synthetic images are read from `Data/synthetic_images/` in the repo: copy the `synthetic/` folder of a generation run there (`images/`, `labels/`, `metadata.jsonl`, `autolabel.jsonl`) and commit it; each setup records its photos in `drive_root/splits/<setup>.json`. When that file is first created with synthetic images, the notebook shows how many there are and asks before locking them in. Validation and test always use real photos only. The `test` photos stay aside; the `train` and `val` photos are split into 5 folds and the model is trained 5 times, each time stopping early on a different fold (about 5 times the run time of one training). Metrics are mean ± std over the 5 models on the test photos. They are written to `results/` in Drive with the confusion matrix and the worst test photos. The number of folds and the image size are `detection.folds` and `detection.image_size` in `config.yaml`. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
 
@@ -45,7 +74,8 @@ Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/
 
 | Path | Content |
 |---|---|
-| `synthetic/images/<id>.png` | Generated image, 512x512. Dropped images stay here too |
+| `synthetic/images/add_objects/<id>.png` | Generated image with an added object, 512x512. Dropped images stay here too |
+| `synthetic/images/room_changes/<id>.png` | Generated image with a scene edit |
 | `synthetic/metadata.jsonl` | One JSON per image that **passed** the generation filter |
 | `synthetic/rejected.jsonl` | Same record for images the filter dropped; the reason is in `filter.reasons` |
 | `synthetic/source_512/` | The real photo each image started from, fitted to 512x512 (file name `<stem>_<hash of the path>.png`) |
@@ -54,7 +84,7 @@ Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/
 Class id = row order of `Data/objects_table.csv`, starting at 0. Ids look like `fire_extinguisher_0007` (method `add_objects`) or `add_people_0012` (method `scene_edits`).
 
 ```json
-{"id": "fake_extinguisher_0003", "image": "synthetic/images/fake_extinguisher_0003.png",
+{"id": "fake_extinguisher_0003", "image": "synthetic/images/add_objects/fake_extinguisher_0003.png",
  "method": "add_objects", "edit_type": null,
  "source": "synthetic/source_512/p12.png", "source_real": "real/p12.jpg",
  "boxes": [{"class": "fire_extinguisher", "xyxy": [256.0, 256.0, 307.2, 384.0], "origin": "source"},
