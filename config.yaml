@@ -81,7 +81,7 @@ detection:
   epochs: 50           # upper limit; training stops earlier on the validation fold
   patience: 30         # epochs without validation improvement before stopping; high because ~22 val photos per fold are noisy
   folds: 5             # K-fold cross-validation (PRD 3.8): this many trainings, results are mean ± std
-  image_size: 640      # detector input size. Separate from generation.image_size
+  image_size: 960      # detector input size. Separate from generation.image_size
 
 split: {train: 0.8, test: 0.2, val_from_train: 0.1}   # PRD 3.1, 3.3; seed above
 small_object_px: 32    # COCO definition of a small object
