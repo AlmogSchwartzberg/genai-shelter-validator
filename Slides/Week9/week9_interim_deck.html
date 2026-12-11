@@ -18284,9 +18284,9 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
       <div class="slide-inner l-two">
         <header>
           <span class="eyebrow" data-anim="fade">Research question and objectives</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">Does generated data beat real-only training?</h2>
+          <h2 class="headline" data-anim="rise" data-delay="110">The research question</h2>
         </header>
-        <article class="card" data-anim="lead" data-delay="260">
+        <article class="card" style="grid-column:1/-1" data-anim="lead" data-delay="260">
           <h3 class="subhead">The question</h3>
           <p class="body">Does adding generated images improve a fine-tuned detector on real photos, and how does it compare with classical augmentation (no AI)?</p>
           <h3 class="subhead" style="margin-block-start:8px">Success</h3>
@@ -18297,22 +18297,8 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
             <li>A negative result counts if the test is fair</li>
           </ul>
         </article>
-        <figure class="card figure-card" data-anim="trail" data-delay="380">
-          <svg viewBox="0 0 430 330" class="concept" role="img" aria-label="Concept sketch: a bar for real-only training and a taller bar for real plus synthetic, with a question mark on the gain">
-  <line class="svg-axis" x1="40" y1="285" x2="420" y2="285"/>
-  <line class="svg-axis" x1="40" y1="20" x2="40" y2="285"/>
-  <text class="svg-t" x="46" y="26" font-size="20">mAP@50</text>
-  <rect class="grow-y bar-a" x="85" y="175" width="120" height="110" rx="10" style="--d:300ms"/>
-  <rect class="grow-y bar-b" x="245" y="175" width="120" height="110" rx="10" style="--d:600ms"/>
-  <rect class="grow-y bar-gain" x="245" y="85" width="120" height="90" rx="10" style="--d:1000ms"/>
-  <text class="svg-q" x="305" y="145" text-anchor="middle" font-size="56" data-anim="pop" data-delay="1500">?</text>
-  <text class="svg-t" x="145" y="315" text-anchor="middle" font-size="20">Real only</text>
-  <text class="svg-t" x="305" y="315" text-anchor="middle" font-size="20">Real + synthetic</text>
-</svg>
-          <figcaption class="caption">Concept sketch, not data. All scores on real test photos only.</figcaption>
-        </figure>
       </div>
-      <aside class="notes">Source: PRD section 5 on dev after PR 36. There are no numeric targets on purpose: the lecturer asked who decided the number. The direction is the goal: synthetic data should push accuracy up. The sketch has no numbers and is only there to show the hypothesis. Method A paints an object into a training photo; method B edits the scene with AI.</aside>
+      <aside class="notes">Source: PRD section 5 on dev after PR 36. There are no numeric targets on purpose: the lecturer asked who decided the number. The direction is the goal: synthetic data should push accuracy up. Method A paints an object into a training photo; method B edits the scene with AI.</aside>
     </section>
 
     <!-- 3b · what changed -->
