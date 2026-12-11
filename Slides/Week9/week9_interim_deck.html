@@ -18507,7 +18507,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 <li data-anim="lead"><span class="sn">4</span><div><b>Label</b><span class="st st-done">Working</span><p>The painted box is the label. No hand labeling</p></div></li>
 <li data-anim="lead"><span class="sn">5</span><div><b>Filter</b><span class="st st-part">Pilot run</span><p>Grounding DINO must see the object in its box</p></div></li>
         </ol>
-        <p class="caption cap-wide" data-anim="fade" data-delay="1700">Example prompt: &ldquo;Large blue five-gallon plastic water jug, standing on the floor, realistic photo&rdquo;. Method B (people, furniture, room changes) waits: we start with A.</p>
+        <p class="caption cap-wide" data-anim="fade" data-delay="1700">Example prompt: &ldquo;Large blue five-gallon plastic water jug, standing on the floor, realistic photo&rdquo;.</p>
       </div>
       <aside class="notes">Method A, as in Code/synth.py on dev, drawn as an exploded view of one image. Layers bottom to top: the real training photo; the mask where the object goes (Place: a segmentation model finds walls, floor and ceiling); the painted object (Paint: inpainting, real pixels outside the mask stay); the label box. The example prompt is what the code builds from one LLM-written variant. Signs are not generated for now: Stable Diffusion cannot write Hebrew. A first pilot ran on 11.12. The layers are a conceptual drawing, not a real generated image.</aside>
     </section>
