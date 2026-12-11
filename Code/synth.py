@@ -5,15 +5,16 @@ Drive layout (drive_root):
   real/                       real photos + annotations.json (COCO, boxes proposed by Code/autolabel.py and reviewed by hand);
                               split.json is written here. It lives in the repo (config real_dir, Data/real), not in Drive
                               (photos are fitted into image_size x image_size without stretching: gray padding, boxes shifted)
-  synthetic/images/<id>.png   generated image, image_size x image_size
+  synthetic/images/add_objects/<id>.png    generated image (method A), image_size x image_size
+  synthetic/images/room_changes/<id>.png   generated image (method B, scene edits)
   synthetic/source_512/       fitted copy of the real photo each image started from (<stem>_<crc32 of the path>.png)
-  synthetic/attributes.json   working copy of the attribute list (reviewed by hand, then committed as Data/attributes.json)
+  synthetic/prompts.json   working copy of the attribute list (reviewed by hand, then committed as Data/prompts.json)
   synthetic/metadata.jsonl    images that passed the generation filter, one JSON per line (input of Code/autolabel.py)
   synthetic/rejected.jsonl    images the filter dropped, same fields; the png stays on disk (PRD 8)
-Generation refuses to start until attributes.json says "reviewed": true (PRD 3.11). Only a person sets that flag.
+Generation refuses to start until prompts.json says "reviewed": true (PRD 3.11). Only a person sets that flag.
 
 metadata.jsonl line:
-  {"id", "image": "synthetic/images/<id>.png", "method": "add_objects"|"scene_edits",
+  {"id", "image": "synthetic/images/<add_objects|room_changes>/<id>.png", "method": "add_objects"|"scene_edits",
    "edit_type": null|"add_people"|"add_furniture"|"room_size"|"room_style",
    "source": "synthetic/source_512/<stem>.png", "source_real": "real/<file>",
    "boxes": [{"class", "xyxy": [x0,y0,x1,y1] px of the saved image, "origin": "synthetic"|"source"}],
@@ -35,14 +36,14 @@ from itertools import zip_longest
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from autolabel import to_yolo
 
 EDITS = ("add_people", "add_furniture", "room_size", "room_style")
 # Region sizes for people / furniture at 512 px: (width range, height range, how many). Assumed values.
 REGIONS = {"add_people": ((40, 100), (120, 260), (1, 2)), "add_furniture": ((100, 240), (60, 150), (1, 1))}
-ATTR_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "room_style")
+PROMPT_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "room_style")
 # Phrases in these lists reach scene edits, where a new light, picture, bottle... would be an unlabeled class instance.
 SCENE_LISTS = ("lighting", "clutter", "people", "furniture", "room_style")
 UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|vases?|jars?|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
@@ -149,32 +150,32 @@ def source_part(source_real, split_of):
     return split_of.get(source_real.replace("\\", "/").removeprefix("real/"))
 
 
-def validate_attributes(attrs, names):
+def validate_prompts(prompts, names):
     """Raises on a wrong structure; returns warnings: negations (Stable Diffusion ignores 'no'/'without') and words in
 scene-edit lists that name a class object (light, picture, mirror, bottle...), which would be painted without a box."""
-    for key in ATTR_LISTS:
-        if not attrs.get(key) or not all(isinstance(s, str) and s.strip() for s in attrs[key]):
+    for key in PROMPT_LISTS:
+        if not prompts.get(key) or not all(isinstance(s, str) and s.strip() for s in prompts[key]):
             raise ValueError(f"attributes: {key!r} must be a non-empty list of strings")
-    missing = [n for n in names if not attrs.get("object_variants", {}).get(n)]
+    missing = [n for n in names if not prompts.get("object_variants", {}).get(n)]
     if missing:
         raise ValueError(f"attributes: object_variants has no entries for {missing}")
-    phrases = [(k, s) for k in ATTR_LISTS for s in attrs[k]] + [(n, s) for n, v in attrs["object_variants"].items() for s in v]
+    phrases = [(k, s) for k in PROMPT_LISTS for s in prompts[k]] + [(n, s) for n, v in prompts["object_variants"].items() for s in v]
     warnings = [f"{k}: {s!r}" for k, s in phrases if re.search(r"\b(no|not|without|lacking|missing)\b", s, re.I)]
-    return warnings + [f"{k}: {s!r} (a scene edit may paint an unlabeled class)" for k in SCENE_LISTS for s in attrs[k] if re.search(UNLABELED, s, re.I)]
+    return warnings + [f"{k}: {s!r} (a scene edit may paint an unlabeled class)" for k in SCENE_LISTS for s in prompts[k] if re.search(UNLABELED, s, re.I)]
 
 
 def load_env(path):
     """KEY=VALUE lines of a .env file into os.environ. A variable that is already set wins; a missing file is fine."""
     if not os.path.exists(path):
         return
-    for line in open(path, encoding="utf8"):
+    for line in open(path, encoding="utf-8-sig"):
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
             os.environ.setdefault(k.strip().removeprefix("export ").strip(), v.strip().strip("\"'"))
 
 
-def generate_attributes(cfg, rows, api_key):
+def generate_prompts(cfg, rows, api_key):
     """Ask the LLM (any OpenAI-compatible API, cfg['llm']) for the attribute lists. reviewed stays false."""
     from openai import OpenAI
     llm, n = cfg["llm"], cfg["llm"]["n_per_list"]
@@ -194,19 +195,19 @@ Classes:
     reply = client.chat.completions.create(
         model=llm["model"], messages=[{"role": "user", "content": prompt}],
         response_format={"type": "json_object"}, temperature=llm.get("temperature", 0.8))
-    attrs = {**json.loads(reply.choices[0].message.content), "reviewed": False, "llm_model": llm["model"]}  # only a person sets reviewed
-    return attrs, validate_attributes(attrs, [r["name"] for r in rows])
+    prompts = {**json.loads(reply.choices[0].message.content), "reviewed": False, "llm_model": llm["model"]}  # only a person sets reviewed
+    return prompts, validate_prompts(prompts, [r["name"] for r in rows])
 
 
-def load_attributes(path, names):
+def load_prompts(path, names):
     """The gate before generation (PRD 10): missing, invalid or not reviewed -> stop."""
     if not Path(path).exists():
         raise FileNotFoundError(f"{path} is missing: run the attributes cell first")
-    attrs = json.load(open(path))
-    validate_attributes(attrs, names)
-    if attrs.get("reviewed") is not True:
+    prompts = json.load(open(path))
+    validate_prompts(prompts, names)
+    if prompts.get("reviewed") is not True:
         raise RuntimeError(f'{path} is not reviewed: read it, fix it, then set "reviewed": true')
-    return attrs
+    return prompts
 
 
 # ---------- geometry ----------
@@ -241,16 +242,21 @@ def grid_round(box, size, margin=8):
             min(size, math.ceil((x1 + margin) / 8) * 8), min(size, math.ceil((y1 + margin) / 8) * 8)]
 
 
-def shrink_canvas(img, factor, size):
-    """Room-size edit (PRD 3.5): the photo shrinks by 1/factor into the middle of a size x size canvas; the border is
-    the area to outpaint. -> canvas, mask (255 = paint), scale, offset (box = box * scale + offset)."""
+def shrink_canvas(img, factor, size, pad=()):
+    """Shrink the photo by 1/factor and mark the outer border and letterbox padding for outpainting.
+    -> canvas, mask (255 = paint), scale, offset (box = box * scale + offset)."""
     inner = round(size / factor)
     off = (size - inner) // 2
     canvas = Image.new("RGB", (size, size), (127, 127, 127))
     canvas.paste(img.resize((inner, inner), Image.LANCZOS), (off, off))
     mask = np.full((size, size), 255, np.uint8)
     mask[off:off + inner, off:off + inner] = 0
-    return canvas, Image.fromarray(mask), inner / size, off
+    scale = inner / size
+    for x0, y0, x1, y1 in pad:
+        left, top = math.floor(x0 * scale) + off, math.floor(y0 * scale) + off
+        right, bottom = math.ceil(x1 * scale) + off, math.ceil(y1 * scale) + off
+        mask[top:bottom, left:right] = 255
+    return canvas, Image.fromarray(mask), scale, off
 
 
 def export_yolo(real_dir, out_dir, names, size, seed, test=0.2, val=0.1):
@@ -336,6 +342,83 @@ def make_folds(real_dir, items, split, names, k, seed, near_bits=6, manual_group
     return folds, copies, leaks
 
 
+# Training setups (PRD 3.9): which generation methods are added to the real training photos
+SETUPS = {"S1": [], "S2": ["add_objects"], "S3": ["scene_edits"], "S4": ["add_objects", "scene_edits"]}
+
+
+def synthetic_file(synthetic_dir, image):
+    """Where a metadata path ("synthetic/images/<id>.png") is inside the folder that holds the synthetic data."""
+    return Path(synthetic_dir) / image.removeprefix("synthetic/")
+
+
+def load_setup(root, name, split, confirm=None, synthetic_dir=None):
+    """{root}/splits/<name>.json: the split of the real photos plus the synthetic images this setup trains on.
+    Created once and then fixed, so a rerun repeats the same experiment. Every setup uses the same real parts as
+    `split`, so their test scores can be compared. Only images that passed autolabel (autolabel.jsonl "ok") and
+    were built from a train photo are used. S4 is as big as S2, so it creates S2 first if needed.
+    The synthetic data is read from synthetic_dir (config synthetic_dir, in the repo), default root/synthetic.
+    The code cannot tell whether the generation has finished, so before a new file with synthetic images is
+    written, confirm(message) is called and must return True.
+    -> {"train", "val", "test": file names, "synthetic": [{"image", "source", "md5", "label_md5"}]}"""
+    if name not in SETUPS:
+        raise ValueError(f"unknown setup {name!r}, choose one of {list(SETUPS)}")
+    root = Path(root)
+    path = root / "splits" / f"{name}.json"
+    parts = ("train", "val", "test")
+    syn = Path(synthetic_dir) if synthetic_dir else root / "synthetic"
+    digest = lambda file: hashlib.md5(file.read_bytes()).hexdigest() if file.exists() else None
+    picture = lambda image: synthetic_file(syn, image)
+    label = lambda image: syn / "labels" / f"{Path(image).stem}.txt"
+    if path.exists():
+        setup = json.loads(path.read_text(encoding="utf-8"))
+        if any(setup[p] != split[p] for p in parts):
+            raise ValueError(f"{path} was made with another split of the real photos. Delete it to build it again")
+        changed = [s["image"] for s in setup["synthetic"]
+                   if (digest(picture(s["image"])), digest(label(s["image"]))) != (s["md5"], s["label_md5"])]
+        if changed:
+            raise ValueError(f"{len(changed)} synthetic images or labels of {path} changed or are missing, e.g. {changed[:3]}. Delete it to build it again")
+        return setup
+    synthetic = []
+    if SETUPS[name]:
+        status = {e["image"]: e["status"] for e in read_jsonl(syn / "autolabel.jsonl")}
+        records = [r for r in read_jsonl(syn / "metadata.jsonl") if r["method"] in SETUPS[name] and status.get(r["image"]) == "ok"]
+        if len(SETUPS[name]) == 2:  # PRD 3.9: as many images as S2 has, half from each method
+            total = len(load_setup(root, "S2", split, confirm, syn)["synthetic"])
+            added, edited = ([r for r in records if r["method"] == m] for m in SETUPS[name])
+            want = total // 2, total - total // 2
+            if len(added) < want[0] or len(edited) < want[1]:
+                raise ValueError(f"{name} needs {want[0]} add_objects and {want[1]} scene_edits images to be as big as S2 "
+                                 f"({total}), found {len(added)} and {len(edited)}")
+            records = random.Random(0).sample(added, want[0]) + random.Random(0).sample(edited, want[1])
+        if not records:
+            raise ValueError(f"{name}: no verified synthetic images in {syn}. It needs metadata.jsonl, autolabel.jsonl, "
+                             "images/ and labels/ from a generation run")
+        split_of = {f: "train" for f in split["train"]}
+        leaked = [r["image"] for r in records if source_part(r["source_real"], split_of) != "train"]
+        if leaked:
+            raise ValueError(f"{len(leaked)} synthetic images were built from a photo that is not in train, e.g. {leaked[:3]}. "
+                             f"Delete {syn} and generate again")
+        synthetic = [{"image": r["image"], "source": r["source_real"], "md5": digest(picture(r["image"])),
+                      "label_md5": digest(label(r["image"]))} for r in records]
+        incomplete = [s["image"] for s in synthetic if not (s["md5"] and s["label_md5"])]
+        if incomplete:
+            raise ValueError(f"{len(incomplete)} synthetic images have no image or label file, e.g. {incomplete[:3]}")
+        classes = Counter(b["class"] for r in records for b in r.get("boxes", []) if b.get("origin") == "synthetic")
+        message = f"{name} will be fixed on {len(synthetic)} synthetic images. Added objects per class: {dict(classes)}"
+        if confirm and not confirm(message):
+            raise ValueError(f"{name} was not created. Run again when the generation has finished")
+    setup = {**{p: split[p] for p in parts}, "synthetic": synthetic}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(setup, indent=1), encoding="utf-8")
+    return setup
+
+
+def fold_synthetic(setup, train_files):
+    """The synthetic images of a setup that one fold may train on: those built from its training photos (PRD 3.8)."""
+    sources = {f"real/{f}" for f in train_files}
+    return [s for s in setup["synthetic"] if s["source"] in sources]
+
+
 def box_change(a, b, boxes):
     """Largest mean absolute pixel change (0..1) inside any of the boxes between two same-size images."""
     a, b = np.asarray(a.convert("RGB"), np.float32), np.asarray(b.convert("RGB"), np.float32)
@@ -345,28 +428,316 @@ def box_change(a, b, boxes):
 
 
 # ---------- planning (deterministic: same seed, same job list; raising a count only appends jobs) ----------
-def make_prompt(kind, attrs, rng, cls=None):
+def make_prompt(kind, prompts, rng, cls=None):
     """-> (prompt, the attribute values it was built from)."""
-    shelter, light = rng.choice(attrs["shelter_types"]), rng.choice(attrs["lighting"])
+    shelter, light = rng.choice(prompts["shelter_types"]), rng.choice(prompts["lighting"])
     used = {"shelter_type": shelter, "lighting": light}
     tail = f"{light}, high resolution photo"
     if kind == "add_objects":
-        used["variant"] = rng.choice(attrs["object_variants"][cls])
+        used["variant"] = rng.choice(prompts["object_variants"][cls])
         return f"{used['variant']}, inside a {shelter}, {tail}", used
     if kind == "add_people":
-        used["person"] = rng.choice(attrs["people"])
+        used["person"] = rng.choice(prompts["people"])
         return f"{used['person']}, standing inside a {shelter}, {tail}", used
     if kind == "add_furniture":
-        used["furniture"] = rng.choice(attrs["furniture"])
+        used["furniture"] = rng.choice(prompts["furniture"])
         return f"{used['furniture']} inside a {shelter}, {tail}", used
     if kind == "room_size":
-        used["clutter"] = rng.choice(attrs["clutter"])
-        return f"interior of a {shelter}, {used['clutter']}, {tail}", used
-    used["room_style"] = rng.choice(attrs["room_style"])
-    return f"interior of a {shelter} with {used['room_style']}, {tail}", used
+        rng.choice(prompts["clutter"])  # preserve the random sequence for subsequent job sources
+        return f"seamless continuation of the existing walls, ceiling and floor, flat uninterrupted ceiling, continuous floor, matching perspective, {tail}", used
+    used["room_style"] = rng.choice(prompts["room_style"])
+    used["surfaces"] = style_surfaces(used["room_style"])
+    surfaces = " and ".join(used["surfaces"])
+    return f"existing room layout, refinish the {surfaces}: {used['room_style']}, {tail}", used
 
 
-def plan_jobs(cfg, rows, attrs, items, split):
+def style_surfaces(style):
+    """Interpret material descriptions once for both the style prompt and its mask."""
+    patterns = {"wall": r"\bwalls?\b", "floor": r"\bfloor(?:s|ing)?\b", "ceiling": r"\bceilings?\b"}
+    return [name for name, pattern in patterns.items() if re.search(pattern, style, re.I)] or ["wall", "floor"]
+
+
+def placed_object_prompt(name, surface, variants, rng):
+    """Use an appearance compatible with the selected support and anchor it explicitly."""
+    if name == "light_fixture":
+        appearance = "rectangular flush-mounted ceiling light with a bright illuminated white diffuser and a thin visible metal frame"
+        return appearance, f"{appearance}, realistic photo"
+    if name in ("shelter_sign", "wrong_sign"):
+        lettering = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
+        appearance = f"rectangular sign reading {lettering}"
+        return appearance, f"{appearance}, mounted on the wall directly above the door frame, realistic photo"
+    if name == "fire_extinguisher":
+        appearance = "bright red fire extinguisher cylinder with a black curved hose, squeeze handle and round pressure gauge"
+        mount = "upright on the floor" if surface == "floor" else "secured to a wall bracket"
+        return appearance, f"one {appearance}, full object visible, {mount}, realistic photo"
+    fallback = {
+        "fire_extinguisher": "red fire extinguisher with a black hose and pressure gauge",
+        "fake_extinguisher": "red decorative metal decoy cylinder with a smooth top",
+        "vent_cover": "square metal ventilation grille with visible louvers",
+        "vent_no_cover": "open rectangular air duct with dark interior",
+        "shelter_sign": "rectangular sign reading SHELTER",
+        "wrong_sign": "rectangular sign reading STORAGE ONLY",
+        "drinking_water": "sealed transparent drinking water bottle",
+        "gas_cylinder": "upright metal gas cylinder with a valve cap",
+        "glass_item": "glass mirror" if surface == "wall" else "upright glass jar",
+    }
+    incompatible = {
+        "wall": r"\b(?:doors?|floor|ceiling|overhead|crate|shelf|table|bench|standing)\b",
+        "door": r"\b(?:wall|floor|ceiling|overhead|crate|shelf|table|bench)\b",
+        "floor": r"\b(?:bench|shelf|crate|table|ceiling|overhead|wall.mounted|mirror|hanging|poster|picture)\b",
+    }
+    choices = []
+    for phrase in variants:
+        if not re.search(incompatible[surface], phrase, re.I):
+            appearance = re.split(
+                r"\b(?:(?:completely\s+)?(?:lacking|without|missing|devoid of|with no)|"
+                r"(?:placed|resting|standing|sitting|stored)\s+(?:upright\s+)?(?:near|beside|against|on|inside))\b",
+                phrase, maxsplit=1, flags=re.I,
+            )[0].strip()
+            if appearance:
+                choices.append(appearance)
+    appearance = rng.choice(choices) if choices else fallback[name]
+    if name == "vent_cover":
+        appearance = f"square wall air vent grille with visible metal louvers, {appearance}"
+    if name == "vent_no_cover":
+        return appearance, f"{appearance}, cut into the wall, realistic photo"
+    mount = f"standing on the {surface}" if surface == "floor" else f"flush mounted on the {surface}"
+    return appearance, f"{appearance}, {mount}, realistic photo"
+
+
+def make_scene_segmenter(cfg):
+    """Classify structural surfaces, size references, and people in a fitted photo."""
+    import torch
+    from transformers import AutoImageProcessor, SegformerForSemanticSegmentation
+
+    settings = cfg["generation"]
+    model_name, size = settings["surface_model"], settings["image_size"]
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    processor = AutoImageProcessor.from_pretrained(model_name)
+    model = SegformerForSemanticSegmentation.from_pretrained(model_name).to(device).eval()
+    surfaces = {int(i): name.split(",")[0] for i, name in model.config.id2label.items()}
+
+    def segment(image):
+        inputs = processor(images=image, return_tensors="pt").to(device)
+        with torch.inference_mode():
+            output = model(**inputs)
+            labels = processor.post_process_semantic_segmentation(output, target_sizes=[(size, size)])[0].cpu().numpy()
+        result = np.zeros((size, size), np.uint8)
+        for value, name in enumerate(("wall", "floor", "ceiling", "door", "chair", "person"), start=1):
+            ids = [i for i, label in surfaces.items() if name == label]
+            result[np.isin(labels, ids)] = value
+        return result
+
+    return segment
+
+
+def make_depth_estimator(cfg):
+    """Estimate indoor depth in the same pixel coordinates as the fitted photo."""
+    import torch
+    from transformers import AutoImageProcessor, AutoModelForDepthEstimation
+
+    name = cfg["generation"]["depth_model"]
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    processor = AutoImageProcessor.from_pretrained(name)
+    model = AutoModelForDepthEstimation.from_pretrained(name).to(device).eval()
+
+    def estimate(image):
+        inputs = processor(images=image, return_tensors="pt").to(device)
+        with torch.inference_mode():
+            prediction = model(**inputs).predicted_depth[:, None]
+            depth = torch.nn.functional.interpolate(prediction, size=image.size[::-1], mode="bilinear", align_corners=False)
+        return depth[0, 0].cpu().numpy()
+
+    return estimate
+
+
+def cached_source_analysis(cfg, real_dir, analyze_image):
+    from functools import lru_cache
+
+    size = cfg["generation"]["image_size"]
+
+    @lru_cache(maxsize=None)
+    def segment(file):
+        return analyze_image(load_photo(Path(real_dir) / file, size))
+
+    return segment
+
+
+def person_placements(surfaces, blocked, scaled=False, depth=None):
+    """Find full-body rectangles with floor under both feet and clear space above."""
+    size = surfaces.shape[0]
+    clear = (surfaces >= 1) & (surfaces <= 3)
+    for box in blocked:
+        x0, y0, x1, y1 = grid_round(box, size)
+        clear[y0:y1, x0:x1] = False
+    floor = clear & (surfaces == 2)
+    placements = []
+    step = max(1, size // 64)
+    references = []
+    if scaled:
+        from scipy.ndimage import find_objects, label
+
+        # Use the apparent height of a nearby door or chair at roughly the same depth.
+        for category, adult_ratio in ((4, 0.86), (5, 1.95)):
+            components, _ = label(surfaces == category)
+            for ys, xs in find_objects(components):
+                h, w = ys.stop - ys.start, xs.stop - xs.start
+                height = round(h * adult_ratio)
+                if w >= size * 0.035 and size * 0.24 <= height <= size * 0.68 and ys.stop < size - step:
+                    references.append((ys.stop, (xs.start + xs.stop) // 2, height))
+    else:
+        references = [(None, None, round(size * ratio)) for ratio in (0.28, 0.34, 0.40)]
+    for ref_feet, ref_x, expected_height in references:
+        ref_depth = depth[ref_feet - step, ref_x] if depth is not None and ref_feet is not None else None
+        start = size // 2 if ref_feet is None else max(size // 2, ref_feet - 10 * step)
+        stop = size - 2 * step if ref_feet is None else min(size - 2 * step, ref_feet + 10 * step)
+        for feet in range(start, stop, 2 * step):
+            for x in range(step, size - step, 2 * step):
+                if not floor[feet, x] or (ref_x is not None and abs(x - ref_x) > size * 0.30):
+                    continue
+                target_depth = depth[feet, x] if ref_depth is not None else None
+                if target_depth is not None and (not np.isfinite(ref_depth + target_depth) or min(ref_depth, target_depth) <= 0):
+                    continue
+                ratio = float(ref_depth / target_depth) if target_depth is not None else 1.0
+                if not 0.65 <= ratio <= 1.65:
+                    continue
+                height = round(expected_height * ratio)
+                width = round(height * (0.40 if scaled else 0.48))
+                left, top = x - width // 2, feet - height
+                right = left + width
+                if top < 0 or left < step or right > size - step:
+                    continue
+                if clear[top:feet + step, left:right].all() and floor[feet - step:feet + step, left:right].all():
+                    box = [left, top, right, feet + step]
+                    placements.append((box, height) if scaled else box)
+    return placements
+
+
+def mounting_edges(image):
+    """Map visible edges, including cables and trim missed by semantic segmentation."""
+    from scipy.ndimage import gaussian_filter, sobel
+
+    gray = gaussian_filter(np.asarray(image.convert("L"), dtype=np.float32), 0.7)
+    return np.hypot(sobel(gray, axis=0), sobel(gray, axis=1)) > 48
+
+
+def object_placements(surfaces, depth, blocked, allowed, bounds, aspect, cls=None, edges=None):
+    """Find unoccupied boxes on a support surface, scaled by depth at the anchor."""
+    size = surfaces.shape[0]
+    free = (surfaces >= 1) & (surfaces <= (2 if cls == "add_furniture" else 4))
+    for box in blocked:
+        x0, y0, x1, y1 = grid_round(box, size)
+        free[y0:y1, x0:x1] = False
+    lo, hi = bounds
+    placements = []
+    ranked = []
+    step = max(4, size // 64)
+    surface_ids = {"wall": 1, "floor": 2, "ceiling": 3, "door": 4}
+    for name in allowed:
+        support = free & (surfaces == surface_ids[name]) & np.isfinite(depth) & (depth > 0)
+        if not support.any():
+            continue
+        reference = float(np.median(depth[support]))
+        doors = None
+        if cls in ("shelter_sign", "wrong_sign"):
+            from scipy.ndimage import find_objects, label
+
+            door_components, _ = label(surfaces == surface_ids["door"])
+            doors = []
+            for index, (ys, xs) in enumerate(find_objects(door_components), start=1):
+                height, width = ys.stop - ys.start, xs.stop - xs.start
+                filled = (door_components[ys, xs] == index).mean()
+                if height >= size * 0.14 and 0.42 * height <= width <= height and filled >= 0.65:
+                    doors.append((xs.start, ys.start, width, height))
+        upper_wall = name == "wall" and cls in ("vent_cover", "vent_no_cover", "light_fixture")
+        rank_mount = edges is not None and cls in ("vent_cover", "vent_no_cover", "light_fixture")
+        if rank_mount:
+            from scipy.ndimage import distance_transform_edt
+
+            clearance = distance_transform_edt(np.pad(support, 1))[1:-1, 1:-1]
+        wall_spans = {}
+        ceiling_bottom = {}
+        if upper_wall:
+            for x in range(0, size, step):
+                wall = np.flatnonzero(surfaces[:, x] == surface_ids["wall"])
+                if wall.size:
+                    wall_spans[x] = (int(wall[0]), int(wall[-1]))
+                if cls == "vent_no_cover":
+                    ceiling = np.flatnonzero(surfaces[:, x] == surface_ids["ceiling"])
+                    if ceiling.size >= step:
+                        ceiling_bottom[x] = int(ceiling[-1])
+        for y, x in zip(*np.nonzero(support[::step, ::step])):
+            y, x = int(y) * step, int(x) * step
+            long_side = round(np.clip(math.sqrt(lo * hi) * reference / depth[y, x], lo, hi))
+            if doors is not None:
+                door = min((door for door in doors
+                            if abs(x - (door[0] + door[2] / 2)) <= 0.16 * door[2] and y < door[1]),
+                           key=lambda door: door[1] - y, default=None)
+                if door is None:
+                    continue
+                dx, dy, dw, dh = door
+                long_side = min(long_side, round(dw * 0.68))
+                if long_side < lo:
+                    continue
+            if upper_wall:
+                first, last = wall_spans[x]
+                if last - first < 2 * step or not 0.16 <= (y - first) / (last - first) <= 0.48:
+                    continue
+            w, h = (round(long_side * aspect), long_side) if aspect < 1 else (long_side, round(long_side / aspect))
+            left = x - w // 2
+            top = y - h if name == "floor" else y - h // 2
+            right, bottom = left + w, top + h
+            if not (0 <= left < right <= size and 0 <= top < bottom <= size):
+                continue
+            if doors is not None and not 3.5 * step <= dy - bottom <= min(8 * step, 0.45 * dh):
+                continue
+            if cls == "vent_no_cover":
+                ceiling_y = ceiling_bottom.get(x)
+                if ceiling_y is None or not step <= top - ceiling_y <= size * 0.18:
+                    continue
+            if not free[top:bottom, left:right].all():
+                continue
+            if name == "floor":
+                if not support[y:min(y + 2, size), left:right].all():
+                    continue
+                if cls == "add_furniture" and not support[y - step:min(y + step, size), left:right].all():
+                    continue
+                if cls == "add_furniture" and not support[top:bottom, left:right].all():
+                    continue
+            else:
+                margin = step if upper_wall or cls == "light_fixture" else 0
+                if min(top, left, size - bottom, size - right) < margin:
+                    continue
+                if not support[top - margin:bottom + margin, left - margin:right + margin].all():
+                    continue
+                if upper_wall:
+                    plane = depth[top - margin:bottom + margin, left - margin:right + margin]
+                    near, far = np.percentile(plane, (5, 95))
+                    if far > near * 1.18:
+                        continue
+            placement = ([left, top, right, bottom], name, round(float(depth[y, x]), 2))
+            if not rank_mount:
+                placements.append(placement)
+                continue
+            border = min(top, left, size - bottom, size - right)
+            halo = max(step, round(size * (0.02 if name == "ceiling" else 0.035)))
+            if border < round(size * (0.05 if name == "ceiling" else 0.075)):
+                continue
+            gap = clearance[top:bottom, left:right].min()
+            if gap < halo:
+                continue
+            inside_edges = edges[top:bottom, left:right].mean()
+            nearby_edges = edges[top - halo:bottom + halo, left - halo:right + halo].mean()
+            # Reward clearance up to one object width, then prefer low-contrast wall or ceiling patches.
+            score = min(float(gap) / min(w, h), 1.0) - 8 * inside_edges - 4 * nearby_edges
+            ranked.append((score, placement))
+    if ranked:
+        ranked.sort(key=lambda candidate: candidate[0], reverse=True)
+        placements.extend(placement for _, placement in ranked[:max(1, len(ranked) // 10)])
+    return placements
+
+
+def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=None, edges=None):
     """Jobs for method add_objects (images_per_class per class) and scene_edits (images_per_edit_type per edit type),
     interleaved so every class and edit type grows together. Counts are multiplied by `overshoot` because the filter
     drops some images. Backgrounds come from the train part of the real split only (PRD 3.5, 10)."""
@@ -376,17 +747,31 @@ def plan_jobs(cfg, rows, attrs, items, split):
     if not train:
         raise ValueError("no labeled real photos in the train split: collect and annotate real photos first")
     groups = []
+    placements = {}
+    object_sites = {}
 
-    def group(gid, method, edit, count, build):
+    def group(gid, method, edit, count, build, sources=train):
         rng, jobs = random.Random(f"{seed}/{gid}"), []
+        person_sources = []
         for k in range(math.ceil(count * g["overshoot"])):
+            if segment is not None and edit == "add_people":
+                if not person_sources:
+                    person_sources = rng.sample(sources, len(sources))
+                room = person_sources.pop()
             for _ in range(20):  # a photo with no free spot for the region is skipped
-                src = rng.choice(train)
+                src = room if segment is not None and edit == "add_people" else rng.choice(sources)
                 job = build(rng, src)
                 if job:
                     break
             else:
-                raise ValueError(f"{gid}: no free spot found in 20 photos, objects/regions too large for the photos")
+                # Mounting sites can be rare. Search the rest of the training split before failing.
+                if (method == "add_objects" or edit == "add_furniture") and segment is not None and estimate_depth is not None:
+                    for src in rng.sample(sources, len(sources)):
+                        job = build(rng, src)
+                        if job:
+                            break
+                if not job:
+                    raise ValueError(f"{gid}: no suitable placement found in the candidate training photos")
             job.update(id=f"{gid}_{k:04d}", method=method, edit_type=edit, source=src["file"], source_boxes=src["boxes"], pad=src["pad"],
                        strength=g.get("edit_strength", {}).get(edit, 1.0))
             job["seed"] = seed + zlib.crc32(job["id"].encode())
@@ -402,19 +787,65 @@ def plan_jobs(cfg, rows, attrs, items, split):
             lo, hi = size_range(row)
             long_side, aspect = rng.randint(lo, hi), g["aspect"].get(name, 1.0)
             w, h = (round(long_side * aspect), long_side) if aspect < 1 else (long_side, round(long_side / aspect))
-            box = place(rng, size, w, h, [b["xyxy"] for b in src["boxes"]] + src["pad"])
+            blocked = [b["xyxy"] for b in src["boxes"]] + src["pad"]
+            surface = None
+            if segment is not None and estimate_depth is not None:
+                key = (name, src["file"])
+                if key not in object_sites:
+                    object_sites[key] = object_placements(
+                        segment(src["file"]), estimate_depth(src["file"]), blocked,
+                        g["object_surfaces"][name], (lo, hi), aspect, name,
+                        edges(src["file"]) if edges is not None and name in ("vent_cover", "vent_no_cover", "light_fixture") else None)
+                if not object_sites[key]:
+                    return None
+                box, surface, distance = rng.choice(object_sites[key])
+            else:
+                box = place(rng, size, w, h, blocked)
             if not box:
                 return None
-            prompt, used = make_prompt("add_objects", attrs, rng, name)
-            neg = ", ".join(s for s in (g["negative_prompt"], g.get("class_negative", {}).get(name)) if s)
+            prompt, used = make_prompt("add_objects", prompts, rng, name)
+            if surface:
+                used.update(surface=surface, depth_m=distance)
+                used["variant"], prompt = placed_object_prompt(name, surface, prompts["object_variants"][name], rng)
+                if name in ("shelter_sign", "wrong_sign"):
+                    used["sign_text"] = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
+            base_negative = g["negative_prompt"]
+            if name in ("shelter_sign", "wrong_sign"):
+                base_negative = ", ".join(term.strip() for term in base_negative.split(",") if term.strip().lower() != "text")
+            neg = ", ".join(s for s in (base_negative, g.get("class_negative", {}).get(name)) if s)
             return {"cls": name, "paint_boxes": [box], "prompt": prompt, "attributes": used, "negative": neg}
 
         group(name, "add_objects", None, g["images_per_class"], build_a)
 
     for edit in g["scene_edits"]:
+        sources = train
+        if segment is not None and edit == "add_people":
+            for src in train:
+                placements[src["file"]] = person_placements(
+                    segment(src["file"]), [b["xyxy"] for b in src["boxes"]] + src["pad"], scaled=True,
+                    depth=estimate_depth(src["file"]) if estimate_depth is not None else None)
+            sources = [src for src in train if placements[src["file"]]]
+            if not sources:
+                raise ValueError("add_people: no training photo has floor space with a usable size reference")
+
         def build_b(rng, src, edit=edit):
             job = {"paint_boxes": []}
-            if edit in REGIONS:
+            if segment is not None and edit == "add_people":
+                placement, expected_height = rng.choice(placements[src["file"]])
+                job["paint_boxes"] = [placement]
+            elif segment is not None and estimate_depth is not None and edit == "add_furniture":
+                key = (edit, src["file"])
+                if key not in object_sites:
+                    blocked = [b["xyxy"] for b in src["boxes"]] + src["pad"]
+                    object_sites[key] = object_placements(
+                        segment(src["file"]), estimate_depth(src["file"]), blocked, ["floor"],
+                        (round(size * 0.18), round(size * 0.34)), 1.65, edit)
+                if not object_sites[key]:
+                    return None
+                placement, _, distance = rng.choice(object_sites[key])
+                job["paint_boxes"] = [placement]
+                job["attributes"] = {"depth_m": distance, "placement": placement}
+            elif edit in REGIONS:
                 (w0, w1), (h0, h1), (n0, n1) = REGIONS[edit]
                 avoid = [b["xyxy"] for b in src["boxes"]] + src["pad"]
                 for _ in range(rng.randint(n0, n1)):
@@ -426,11 +857,38 @@ def plan_jobs(cfg, rows, attrs, items, split):
                     return None
             if edit == "room_size":
                 job["factor"] = rng.choice(g["room_scale_factors"])
-            job["prompt"], job["attributes"] = make_prompt(edit, attrs, rng)
-            job["negative"] = ", ".join([g["negative_prompt"], g["scene_negative"]])  # no new class objects without a box
+            prompt, used = make_prompt(edit, prompts, rng)
+            job["prompt"] = prompt
+            job["attributes"] = used | job.get("attributes", {})
+            if "depth_m" in job["attributes"]:
+                furniture, description = rng.choice((
+                    ("bench", "wooden bench with a solid brown seat and four visible legs"),
+                    ("table", "small wooden table with a rectangular top and four visible legs"),
+                ))
+                job["prompt"] = f"one {description}, full piece of furniture in view on the floor, realistic photo"
+                job["attributes"].update(furniture=furniture, surface="floor")
+            if segment is not None and edit == "add_people":
+                job["prompt"] = rng.choice(g["standing_person_prompts"])
+                job["floor_mask"] = segment(src["file"]) == 2
+                job["attributes"] = {"person": job["prompt"], "placement": placement,
+                                     "expected_person_height": expected_height}
+            if segment is not None and edit == "room_style":
+                surface_ids = {"wall": 1, "floor": 2, "ceiling": 3}
+                allowed = np.isin(segment(src["file"]), [surface_ids[name] for name in job["attributes"]["surfaces"]])
+                job["surface_mask"] = Image.fromarray(allowed).convert("L").filter(ImageFilter.MinFilter(9))
+                if not job["surface_mask"].getbbox():
+                    return None
+            edit_negative = g.get("scene_edit_negative", {}).get(edit)
+            if segment is not None and edit == "add_people":
+                job["negative"] = ", ".join(filter(None, (g["negative_prompt"], edit_negative)))
+            else:
+                base_negative = g["negative_prompt"]
+                if edit == "room_size":
+                    base_negative = ", ".join(base_negative.split(", ")[:3])
+                job["negative"] = ", ".join(filter(None, (edit_negative, g["scene_negative"], base_negative)))
             return job
 
-        group(edit, "scene_edits", edit, g["images_per_edit_type"], build_b)
+        group(edit, "scene_edits", edit, g["images_per_edit_type"], build_b, sources)
     return [j for batch in zip_longest(*groups) for j in batch if j]
 
 
@@ -440,25 +898,115 @@ def long_prompts(jobs, tokenizer, limit=77):
 
 
 # ---------- one image ----------
-def render(job, src_img, paint, cfg):
+def composite_person(canvas, raw, region, floor, segment_image):
+    """Paste the largest person silhouette and darken a small patch of the original floor at the feet."""
+    from scipy.ndimage import label
+
+    components, count = label((segment_image(raw) == 6) & region)
+    if not count:
+        return canvas, False
+    areas = np.bincount(components.ravel())
+    silhouette = components == (1 + areas[1:].argmax())
+    ys, xs = np.nonzero(silhouette)
+    height = int(ys.max() - ys.min() + 1)
+    feet = xs[ys >= ys.max() - max(2, height // 20)]
+    radius = max(5, int((feet.max() - feet.min()) / 2) + height // 22)
+    x, y = int(np.median(feet)), int(ys.max())
+    shadow = Image.new("L", canvas.size)
+    depth = max(2, height // 26)
+    ImageDraw.Draw(shadow).ellipse((x - radius, y - depth, x + radius, y + depth), fill=80)
+    shadow = np.asarray(shadow.filter(ImageFilter.GaussianBlur(max(1, depth / 2))))
+    shadow = Image.fromarray(np.where(floor & region, shadow, 0).astype(np.uint8))
+    shaded = Image.composite(Image.new("RGB", canvas.size), canvas, shadow)
+    alpha = Image.fromarray(silhouette).convert("L").filter(ImageFilter.GaussianBlur(1))
+    alpha = Image.fromarray(np.where(region, np.asarray(alpha), 0).astype(np.uint8))
+    return Image.composite(raw, shaded, alpha), True
+
+
+def paint_inputs(job, src_img, cfg):
     """Edit one image. paint(canvas, mask, job) -> PIL image of the same size (the Stable Diffusion call).
     -> (final image, metadata record). Pixels outside the mask, protected boxes included, are copied back from the
     canvas, so a box can only 'change' inside the raw model output; that is what the filter measures."""
     g, size = cfg["generation"], cfg["generation"]["image_size"]
     src_boxes = job["source_boxes"]
+    feather = g["feather"]
     if job["edit_type"] == "room_size":
-        canvas, mask, scale, off = shrink_canvas(src_img, job["factor"], size)
+        canvas, mask, scale, off = shrink_canvas(src_img, job["factor"], size, job["pad"])
+        bounds = mask.point(lambda value: 255 - value).getbbox()
+        if job["strength"] < 1:
+            canvas = continue_room_edges(canvas, mask)
         keep = [{"class": b["class"], "xyxy": [round(v * scale + off, 1) for v in b["xyxy"]]} for b in src_boxes]
+        # Give the model room to match colors and textures across the original image edge.
+        if feather:
+            feather = max(feather, 12)
+            overlap = np.asarray(mask.filter(ImageFilter.MaxFilter(33))).copy()
+            for box in keep:
+                x0, y0, x1, y1 = grid_round(box["xyxy"], size)
+                overlap[y0:y1, x0:x1] = 0
+            mask = Image.fromarray(overlap)
+        if job["strength"] < 1 and bounds:
+            # Widen the view at its existing top and bottom. Keep letterbox padding outside the scene.
+            _, upper, _, lower = bounds
+            bands = [(0, 0, size, upper), (0, lower, size, size)]
+            for band in bands:
+                canvas.paste(PAD_GRAY, band)
+                mask.paste(0, band)
     else:
         canvas, keep = src_img, src_boxes
         if job["edit_type"] == "room_style":  # everything except the boxes (with a margin on the 8 px grid) and the gray border
-            mask = np.full((size, size), 255, np.uint8)
+            surface_mask = job.get("surface_mask")
+            mask = np.array(surface_mask) if surface_mask is not None else np.full((size, size), 255, np.uint8)
             for x0, y0, x1, y1 in [grid_round(b["xyxy"], size) for b in src_boxes] + job["pad"]:
                 mask[int(y0):int(y1), int(x0):int(x1)] = 0
             mask = Image.fromarray(mask)
         else:
             mask = rects_mask(size, job["paint_boxes"])
-    raw = paint(canvas, mask, job).convert("RGB")
+    return canvas, mask, keep, feather
+
+
+def continue_room_edges(canvas, mask):
+    """Initialize only the missing perimeter from the adjacent room surfaces."""
+    from PIL import ImageOps
+
+    bounds = ImageOps.invert(mask).getbbox()
+    if not bounds:
+        return canvas
+    left, top, right, bottom = bounds
+    pixels = np.asarray(canvas.crop(bounds))
+    extension = np.pad(
+        pixels, ((top, canvas.height - bottom), (left, canvas.width - right), (0, 0)), mode="edge")
+    guide = Image.fromarray(extension).filter(ImageFilter.GaussianBlur(7))
+    return Image.composite(guide, canvas, mask)
+
+
+def render_sign(canvas, box, text):
+    """Paint exact lettering into the planned sign rather than sampling glyphs."""
+    left, top, right, bottom = map(int, box)
+    width, height = (right - left) * 3, (bottom - top) * 3
+    sign = Image.new("RGB", (width, height), "#216244" if text == "SHELTER" else "#27364e")
+    draw = ImageDraw.Draw(sign)
+    border = max(1, height // 14)
+    draw.rectangle((border, border, width - border - 1, height - border - 1), outline="#e6e5db", width=border)
+    font_size = max(1, round(height * 0.62))
+    font = ImageFont.load_default(size=font_size)
+    while font_size > 1 and font.getlength(text) > width - 6 * border:
+        font_size -= 1
+        font = ImageFont.load_default(size=font_size)
+    draw.text((width / 2, height / 2), text, fill="#f5f3e8", font=font, anchor="mm")
+    result = canvas.copy()
+    result.paste(sign.resize((right - left, bottom - top), Image.Resampling.LANCZOS), (left, top))
+    return result
+
+
+def render(job, src_img, paint, cfg, segment_image=None):
+    """Paint one job and return its composite and verification metadata."""
+    g = cfg["generation"]
+    canvas, mask, keep, feather = paint_inputs(job, src_img, cfg)
+    sign_text = job["attributes"].get("sign_text")
+    if sign_text:
+        raw = render_sign(canvas, job["paint_boxes"][0], sign_text)
+    else:
+        raw = paint(canvas, mask, job).convert("RGB")
     protected = [b["xyxy"] for b in keep]
     changed = box_change(canvas, raw, protected)
     inside = np.asarray(mask) > 0
@@ -470,17 +1018,28 @@ def render(job, src_img, paint, cfg):
         reasons.append("image is blank (safety checker or failed generation)")
     elif paint_change < g["min_paint_change"]:
         reasons.append(f"painted area barely changed ({paint_change:.3f})")
+    if "floor_mask" in job:
+        if segment_image is None:
+            raise ValueError("Person compositing requires a scene segmenter")
+        final, found = composite_person(canvas, raw, inside, job["floor_mask"], segment_image)
+        if not found:
+            reasons.append("no person silhouette detected in the placement mask")
+    else:
+        alpha = mask.filter(ImageFilter.GaussianBlur(feather)) if feather else mask
+        if job.get("surface_mask") is not None:
+            alpha = Image.fromarray(np.minimum(np.asarray(alpha), np.asarray(mask)))
+        final = Image.composite(raw, canvas, alpha)
     new = [{"class": job["cls"], "xyxy": b, "origin": "synthetic"} for b in job["paint_boxes"]] if job["method"] == "add_objects" else []
     boxes = [{**b, "origin": "source"} for b in keep] + new
     stem = f"{Path(job['source']).stem}_{zlib.crc32(job['source'].encode()):08x}"  # the hash keeps a/b.jpg and a_b.jpg apart
-    rec = {"id": job["id"], "image": f"synthetic/images/{job['id']}.png", "method": job["method"], "edit_type": job["edit_type"],
+    folder = "add_objects" if job["method"] == "add_objects" else "room_changes"
+    rec = {"id": job["id"], "image": f"synthetic/images/{folder}/{job['id']}.png", "method": job["method"], "edit_type": job["edit_type"],
            "source": f"synthetic/source_512/{stem}.png", "source_real": f"real/{job['source']}", "boxes": boxes,
            "prompt": job["prompt"], "negative_prompt": job["negative"], "attributes": job["attributes"], "seed": job["seed"],
            "model": g["model"], "placement": g["placement"] if job["method"] == "add_objects" else "inpaint",
            "strength": job["strength"], "factor": job.get("factor"),
            "filter": {"passed": not reasons, "reasons": reasons, "box_change": round(changed, 4), "paint_change": round(paint_change, 4)}}
     # feathered edge against a visible seam; the boxes are then copied back exactly, the feather cannot reach them
-    final = Image.composite(raw, canvas, mask.filter(ImageFilter.GaussianBlur(g["feather"])) if g["feather"] else mask)
     for x0, y0, x1, y1 in protected:
         box = (math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1))
         final.paste(canvas.crop(box), box[:2])
@@ -506,18 +1065,26 @@ def read_jsonl(path):
     return recs
 
 
-def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None):
+def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_image=None):
     """Generate every job that has no record yet in metadata.jsonl or rejected.jsonl (resume after a disconnect).
     Image first, record second: a crash in between only repeats that one image. A job id that already has a record
     made with another seed, prompt or model (config or attributes changed since) is an error, not a silent skip.
+    So is a record built from another source photo, or from a photo that is no longer in train (split.json changed):
+    keeping it would leak a val or test photo into training.
     The real photos are read from real_dir (config real_dir, in the repo), default root/real.
     -> number of new images."""
     root, g = Path(root), cfg["generation"]
     real = Path(real_dir) if real_dir else root / "real"
     syn = root / "synthetic"
     (syn / "source_512").mkdir(parents=True, exist_ok=True)
-    (syn / "images").mkdir(exist_ok=True)
     done = {r["id"]: r for name in ("metadata", "rejected") for r in read_jsonl(syn / f"{name}.jsonl")}
+    split_file = real / "split.json"
+    if split_file.exists():
+        split_of = {f: part for part, files in json.loads(split_file.read_text()).items() for f in files}
+        leaked = sorted(i for i, r in done.items() if source_part(r.get("source_real"), split_of) != "train")
+        if leaked:
+            raise RuntimeError(f"{len(leaked)} saved images were built from a photo that is not in train, for example "
+                               f"{leaked[:3]}. Use a new drive_root, or delete the synthetic/ folder")
     made = 0
     for job in jobs:
         old = done.get(job["id"])
@@ -525,14 +1092,18 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None):
             if (old["seed"], old["prompt"], old["model"]) != (job["seed"], job["prompt"], g["model"]):
                 raise RuntimeError(f"{job['id']} already exists with another seed, prompt or model. Use a new drive_root, or "
                                    "delete the synthetic/ folder, before changing the seed, the attributes or the model")
+            if old.get("source_real") != f"real/{job['source']}":
+                raise RuntimeError(f"{job['id']} already exists, built from another source photo. Use a new drive_root, or "
+                                   "delete the synthetic/ folder")
             continue
         if limit is not None and made >= limit:
             break
         img = load_photo(real / job["source"], g["image_size"])
-        final, rec = render(job, img, paint, cfg)
+        final, rec = render(job, img, paint, cfg, segment_image)
         copy = root / rec["source"]
         if not copy.exists():
             img.save(copy)
+        (root / rec["image"]).parent.mkdir(parents=True, exist_ok=True)
         final.save(root / rec["image"])
         with open(syn / ("metadata.jsonl" if rec["filter"]["passed"] else "rejected.jsonl"), "a") as f:
             f.write(json.dumps(rec) + "\n")
@@ -584,8 +1155,15 @@ def make_painter(cfg):
         if kind == "inpaint":
             # padding_mask_crop: paints an enlarged crop around the mask and copies every pixel outside the mask from canvas.
             # Without it the 9-channel model shifts the whole image, and box_change drops good images.
+            crop = g["padding_mask_crop"]
+            if job.get("edit_type") == "add_furniture":
+                crop = g.get("furniture_mask_crop", crop)
+                common["guidance_scale"] = g.get("furniture_guidance_scale", g["guidance_scale"])
+            if job.get("cls") == "fire_extinguisher":
+                crop = min(16, crop) if crop is not None else 16
+                common["guidance_scale"] = max(10.0, common["guidance_scale"])
             return pipe(kind)(image=canvas, mask_image=mask, strength=job["strength"], height=size, width=size,
-                              padding_mask_crop=g["padding_mask_crop"], **common).images[0]
+                              padding_mask_crop=crop, **common).images[0]
         if kind == "controlnet":
             a, m = np.asarray(canvas, np.float32) / 255, np.asarray(mask.convert("L"), np.float32) / 255
             a[m > 0.5] = -1.0  # masked pixels are -1 in the control image (diffusers ControlNet inpaint recipe)

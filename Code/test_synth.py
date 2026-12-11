@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load(open(REPO / "config.yaml"))
 ROWS = synth.load_objects(REPO / "Data/objects_table.csv")
 NAMES = [r["name"] for r in ROWS]
-ATTRS = {"reviewed": True, **{k: [f"{k} one", f"{k} two"] for k in synth.ATTR_LISTS},
+PROMPTS = {"reviewed": True, **{k: [f"{k} one", f"{k} two"] for k in synth.PROMPT_LISTS},
          "object_variants": {n: [f"{n} variant a", f"{n} variant b"] for n in NAMES}}
 
 
@@ -47,7 +47,7 @@ def stub(leak=False):
 
 def small_cfg(**gen):
     cfg = json.loads(json.dumps(CFG))
-    cfg["generation"].update({"images_per_class": 2, "images_per_edit_type": 2, "overshoot": 1.0, **gen})
+    cfg["generation"].update({"images_per_class": 2, "images_per_edit_type": 2, "overshoot": 1.0, "exclude_classes": [], **gen})
     return cfg
 
 
@@ -78,10 +78,10 @@ def test_real_boxes_are_scaled_to_512(tmp_path):
 def test_plan_is_deterministic_extendable_and_keeps_free_of_existing_boxes(tmp_path):
     _, items, split = setup(tmp_path)
     cfg = small_cfg()
-    a = synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
-    assert a == synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
+    a = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
+    assert a == synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
     assert len(a) == 10 * 2 + 4 * 2 and {j["source"] for j in a} <= set(split["train"])
-    more = synth.plan_jobs(small_cfg(images_per_class=3), ROWS, ATTRS, items, split)
+    more = synth.plan_jobs(small_cfg(images_per_class=3), ROWS, PROMPTS, items, split)
     assert {j["id"]: j for j in a}.items() <= {j["id"]: j for j in more}.items()  # raising a count only appends
     for j in a:
         assert not any(synth.overlap(p, b["xyxy"]) for p in j["paint_boxes"] for b in j["source_boxes"])
@@ -89,22 +89,22 @@ def test_plan_is_deterministic_extendable_and_keeps_free_of_existing_boxes(tmp_p
     assert "hose" in fake["negative"]
 
 
-def test_unreviewed_attributes_stop_generation(tmp_path):
-    path = tmp_path / "attributes.json"
+def test_unreviewed_prompts_stop_generation(tmp_path):
+    path = tmp_path / "prompts.json"
     with pytest.raises(FileNotFoundError):
-        synth.load_attributes(path, NAMES)
-    json.dump({**ATTRS, "reviewed": False}, open(path, "w"))
+        synth.load_prompts(path, NAMES)
+    json.dump({**PROMPTS, "reviewed": False}, open(path, "w"))
     with pytest.raises(RuntimeError):
-        synth.load_attributes(path, NAMES)
-    json.dump(ATTRS, open(path, "w"))
-    assert synth.load_attributes(path, NAMES)["reviewed"] is True
-    assert synth.validate_attributes({**ATTRS, "lighting": ["dim, no windows"]}, NAMES) == ["lighting: 'dim, no windows'"]
+        synth.load_prompts(path, NAMES)
+    json.dump(PROMPTS, open(path, "w"))
+    assert synth.load_prompts(path, NAMES)["reviewed"] is True
+    assert synth.validate_prompts({**PROMPTS, "lighting": ["dim, no windows"]}, NAMES) == ["lighting: 'dim, no windows'"]
 
 
 def test_run_resume_contract_and_protected_boxes(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    jobs = synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
     assert synth.run(cfg, tmp_path, jobs, stub(), limit=5) == 5  # "disconnect"
     assert synth.run(cfg, tmp_path, jobs, stub()) == len(jobs) - 5  # resume: only the rest
     assert synth.run(cfg, tmp_path, jobs, stub()) == 0
@@ -126,7 +126,7 @@ def test_run_resume_contract_and_protected_boxes(tmp_path):
 def test_room_size_remaps_boxes(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg(scene_edits=["room_size"], room_scale_factors=[2.0])
-    jobs = [j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["edit_type"] == "room_size"]
+    jobs = [j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["edit_type"] == "room_size"]
     synth.run(cfg, tmp_path, jobs, stub())
     r = json.loads(open(tmp_path / "synthetic/metadata.jsonl").readline())
     assert r["boxes"][0]["xyxy"] == [256.0, 256.0, 281.6, 304.0]  # box * 0.5 + 128
@@ -134,17 +134,183 @@ def test_room_size_remaps_boxes(tmp_path):
     assert synth.box_change(Image.open(tmp_path / r["image"]), synth.shrink_canvas(Image.open(tmp_path / r["source"]), 2.0, 512)[0], [[256, 256, 281, 304]]) == 0
 
 
+@pytest.mark.parametrize("pad, sample", [
+    ([[0, 0, 512, 64], [0, 448, 512, 512]], (256, 144)),
+    ([[0, 0, 64, 512], [448, 0, 512, 512]], (144, 256)),
+])
+def test_room_size_paints_letterbox_padding(pad, sample):
+    cfg = small_cfg(feather=0)
+    source = Image.new("RGB", (512, 512), (114, 114, 114))
+    job = {"id": "room_size_0000", "source": "room.jpg", "source_boxes": [], "pad": pad,
+           "method": "scene_edits", "edit_type": "room_size", "factor": 2.0, "strength": 1.0,
+           "attributes": {}, "prompt": "larger room", "negative": "", "seed": 42}
+    image, _ = synth.render(job, source, stub(), cfg)
+    assert image.getpixel(sample) == (255, 255, 255)
+    assert image.getpixel((256, 256)) == (114, 114, 114)
+
+
+def test_room_extension_guide_preserves_the_original_interior():
+    canvas = Image.new("RGB", (128, 128), (127, 127, 127))
+    canvas.paste((74, 120, 180), (24, 32, 104, 96))
+    mask = Image.new("L", canvas.size, 255)
+    mask.paste(0, (24, 32, 104, 96))
+    guide = synth.continue_room_edges(canvas, mask)
+    assert guide.crop((24, 32, 104, 96)).tobytes() == canvas.crop((24, 32, 104, 96)).tobytes()
+    assert guide.getpixel((64, 3)) == (74, 120, 180)
+
+
+def test_guided_widening_keeps_top_and_bottom_letterbox_outside_the_mask():
+    source = Image.new("RGB", (512, 512), (70, 100, 130))
+    job = {"edit_type": "room_size", "factor": 1.3, "strength": 0.67, "source_boxes": [],
+           "pad": [[0, 0, 512, 64], [0, 448, 512, 512]]}
+    canvas, mask, _, _ = synth.paint_inputs(job, source, CFG)
+    assert canvas.getpixel((256, 0)) == synth.PAD_GRAY
+    assert mask.getpixel((256, 0)) == 0
+    assert mask.getpixel((0, 256)) == 255
+    assert mask.getpixel((256, 256)) == 0
+
+
+def test_person_placement_requires_floor_and_clear_space():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    assert synth.person_placements(surfaces, []) == []
+    surfaces[80:] = 2
+    surfaces[40:100, 48:72] = 0  # existing person or furniture
+    blocked = [[88, 44, 106, 104]]
+    boxes = synth.person_placements(surfaces, blocked)
+    assert boxes
+    for left, top, right, bottom in boxes:
+        assert bottom - top >= 36
+        assert np.all(surfaces[bottom - 2:bottom, left:right] == 2)
+        assert np.all(surfaces[top:bottom, left:right] != 0)
+        assert not synth.overlap([left, top, right, bottom], blocked[0])
+
+
+def test_room_style_preserves_pixels_outside_surface_mask():
+    cfg = small_cfg()
+    source = Image.new("RGB", (512, 512), (114, 114, 114))
+    surface = Image.new("L", source.size)
+    surface.paste(255, (80, 80, 300, 300))
+    job = {"id": "room_style_0000", "source": "room.jpg", "source_boxes": [], "pad": [],
+           "method": "scene_edits", "edit_type": "room_style", "strength": 0.75, "surface_mask": surface,
+           "attributes": {}, "prompt": "stone wall", "negative": "", "seed": 42}
+    image, _ = synth.render(job, source, stub(), cfg)
+    assert image.getpixel((100, 100)) == (255, 255, 255)
+    outside = np.asarray(surface) == 0
+    assert np.array_equal(np.asarray(image)[outside], np.asarray(source)[outside])
+
+
+def test_person_scale_uses_nearby_chair_height():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    surfaces[80:] = 2
+    assert synth.person_placements(surfaces, [], scaled=True) == []
+    surfaces[80:104, 28:40] = 5
+    placements = synth.person_placements(surfaces, [], scaled=True)
+    assert placements
+    assert all(height == round(24 * 1.95) for _, height in placements)
+
+
+def test_person_height_tracks_depth_at_feet():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    surfaces[80:] = 2
+    surfaces[80:104, 28:40] = 5
+    depth = np.full(surfaces.shape, 4.0)
+    depth[104:] = 3.0
+    heights = {height for _, height in synth.person_placements(surfaces, [], scaled=True, depth=depth)}
+    assert round(24 * 1.95) in heights
+    assert round(round(24 * 1.95) * 4 / 3) in heights
+
+
+def test_mounted_object_uses_requested_surface_and_scales_by_depth():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    surfaces[:48] = 3
+    depth = np.full(surfaces.shape, 4.0)
+    depth[:, :50] = 2.0
+    placements = synth.object_placements(surfaces, depth, [], ["ceiling"], (12, 40), 2)
+    assert placements
+    assert all(name == "ceiling" and box[3] <= 48 for box, name, _ in placements)
+    near = [box[2] - box[0] for box, _, z in placements if z == 2]
+    far = [box[2] - box[0] for box, _, z in placements if z == 4]
+    assert min(near) > max(far)
+
+
+def test_sign_placement_uses_wall_above_door():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    surfaces[48:120, 32:96] = 4
+    depth = np.full(surfaces.shape, 4.0)
+    placements = synth.object_placements(surfaces, depth, [], ["wall"], (24, 56), 2, "shelter_sign")
+    assert placements
+    for (left, top, right, bottom), _, _ in placements:
+        assert 54 <= (left + right) / 2 <= 74
+        assert 20 <= bottom <= 36
+        assert right - left <= 44
+    for cls in ("shelter_sign", "wrong_sign"):
+        _, prompt = synth.placed_object_prompt(cls, "wall", ["sign on a door"], random.Random(42))
+        assert "above the door frame" in prompt
+
+
+def test_furniture_placement_needs_clear_floor_and_avoids_existing_furniture():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    surfaces[64:] = 2
+    surfaces[72:117, :48] = 0
+    depth = np.full(surfaces.shape, 4.0)
+    placements = synth.object_placements(surfaces, depth, [], ["floor"], (25, 36), 1.65, "add_furniture")
+    assert placements
+    for (left, top, right, bottom), _, _ in placements:
+        assert np.all(surfaces[bottom - 4:bottom + 4, left:right] == 2)
+        assert (surfaces[top:bottom, left:right] > 0).all()
+
+
+def test_vent_mount_avoids_door_edges_and_visible_wire():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    surfaces[:, :28] = 4
+    depth = np.full(surfaces.shape, 4.0)
+    edges = np.zeros_like(surfaces, dtype=bool)
+    edges[:, 48:52] = True
+    placements = synth.object_placements(surfaces, depth, [], ["wall"], (20, 24), 1, "vent_cover", edges)
+    assert placements
+    assert all(left > 52 and right <= 118 for (left, _, right, _), _, _ in placements)
+
+
+def test_person_composite_discards_the_generated_rectangle():
+    canvas = Image.new("RGB", (128, 128), (160, 160, 160))
+    raw = Image.new("RGB", canvas.size, (230, 230, 230))
+    region = np.zeros((128, 128), dtype=bool)
+    region[15:115, 20:110] = True
+    floor = np.zeros_like(region)
+    floor[98:] = True
+    labels = np.zeros((128, 128), dtype=np.uint8)
+    labels[30:101, 55:73] = 6
+    out, found = synth.composite_person(canvas, raw, region, floor, lambda _: labels)
+    assert found
+    assert out.getpixel((64, 60)) == (230, 230, 230)
+    assert out.getpixel((64, 104))[0] < 160
+    assert out.getpixel((24, 24)) == canvas.getpixel((24, 24))
+    assert out.getpixel((105, 104)) == canvas.getpixel((105, 104))
+
+
+def test_sign_lettering_is_deterministic_and_confined_to_box():
+    source = Image.new("RGB", (128, 128), "gray")
+    box = [24, 40, 104, 72]
+    shelter = synth.render_sign(source, box, "SHELTER")
+    assert shelter.tobytes() == synth.render_sign(source, box, "SHELTER").tobytes()
+    assert shelter.tobytes() != synth.render_sign(source, box, "STORAGE ONLY").tobytes()
+    changed = np.any(np.asarray(source) != np.asarray(shelter), axis=2)
+    assert changed[40:72, 24:104].all()
+    assert changed.sum() == 80 * 32
+
+
 def test_a_leaking_model_or_a_blank_image_is_rejected_with_a_reason(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    jobs = [j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["edit_type"] == "add_people"]
+    jobs = [j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["edit_type"] == "add_people"]
     synth.run(cfg, tmp_path, jobs[:1], stub(leak=True))
     blank = lambda canvas, mask, job: Image.new("RGB", canvas.size)
     synth.run(cfg, tmp_path, jobs[1:], blank)
     assert not (tmp_path / "synthetic/metadata.jsonl").exists()
     reasons = [" | ".join(json.loads(l)["filter"]["reasons"]) for l in open(tmp_path / "synthetic/rejected.jsonl")]
     assert "protected box changed by 0.5" in reasons[0] and "blank" in reasons[1]
-    assert all((tmp_path / f"synthetic/images/{j['id']}.png").exists() for j in jobs)  # dropped images stay on disk
+    folders = {"add_objects": "add_objects", "scene_edits": "room_changes"}
+    assert all((tmp_path / f"synthetic/images/{folders[j['method']]}/{j['id']}.png").exists() for j in jobs)  # dropped images stay on disk
     assert synth.coverage(tmp_path, ROWS)["rejected_reasons"] == {
         "pixels inside a protected box changed by #": 2, "image is blank (safety checker or failed generation)": 1}
 
@@ -152,7 +318,7 @@ def test_a_leaking_model_or_a_blank_image_is_rejected_with_a_reason(tmp_path):
 def test_a_black_painted_area_is_rejected_though_the_photo_around_it_is_fine(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    job = next(j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["method"] == "add_objects")
+    job = next(j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["method"] == "add_objects")
 
     def black_inside(canvas, mask, job):  # the safety checker's black crop, pasted back into the photo
         return Image.composite(Image.new("RGB", canvas.size), canvas, mask)
@@ -200,14 +366,14 @@ def test_photos_are_fitted_not_stretched(tmp_path):
 
 def test_nothing_is_painted_in_the_gray_border(tmp_path):
     _, items, split = setup(tmp_path)
-    for j in synth.plan_jobs(small_cfg(), ROWS, ATTRS, items, split):
+    for j in synth.plan_jobs(small_cfg(), ROWS, PROMPTS, items, split):
         assert not any(synth.overlap(p, pad) for p in j["paint_boxes"] for pad in j["pad"])
 
 
 def test_room_style_mask_keeps_a_grid_margin_around_boxes_and_the_border(tmp_path):
     _, items, split = setup(tmp_path)
     cfg = small_cfg()
-    job = next(j for j in synth.plan_jobs(cfg, ROWS, ATTRS, items, split) if j["edit_type"] == "room_style")
+    job = next(j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["edit_type"] == "room_style")
     seen = {}
     def spy(canvas, mask, job):
         seen["mask"] = np.asarray(mask)
@@ -219,12 +385,42 @@ def test_room_style_mask_keeps_a_grid_margin_around_boxes_and_the_border(tmp_pat
     assert synth.grid_round([256, 256, 307.2, 352], 512) == [248, 248, 320, 360]
 
 
-def test_scene_edits_get_the_class_negative_prompt_and_attributes_are_checked(tmp_path):
+def test_scene_edits_get_the_class_negative_prompt_and_prompts_are_checked(tmp_path):
     _, items, split = setup(tmp_path)
-    jobs = synth.plan_jobs(small_cfg(), ROWS, ATTRS, items, split)
+    jobs = synth.plan_jobs(small_cfg(), ROWS, PROMPTS, items, split)
     assert all("ceiling light" in j["negative"] for j in jobs if j["method"] == "scene_edits")
-    warn = synth.validate_attributes({**ATTRS, "room_style": ["green walls, bright ceiling lights"], "furniture": ["wooden bench"]}, NAMES)
+    warn = synth.validate_prompts({**PROMPTS, "room_style": ["green walls, bright ceiling lights"], "furniture": ["wooden bench"]}, NAMES)
     assert len(warn) == 1 and "unlabeled class" in warn[0]
+
+
+def test_placed_prompt_respects_surface_and_illuminated_diffuser():
+    rng = random.Random(42)
+    _, light = synth.placed_object_prompt("light_fixture", "ceiling", ["wall sconce"], rng)
+    assert "illuminated white diffuser" in light and "ceiling" in light and "wall sconce" not in light
+    _, water = synth.placed_object_prompt("drinking_water", "floor", ["bottle resting on a bench"], rng)
+    assert "on the floor" in water and "bench" not in water
+    _, vent = synth.placed_object_prompt("vent_no_cover", "wall", ["opening without a cover"], rng)
+    assert "opening" in vent and "without" not in vent and "cut into the wall" in vent
+    _, gas = synth.placed_object_prompt("gas_cylinder", "floor", ["green gas cylinder placed beside storage crates"], rng)
+    assert "crates" not in gas and "on the floor" in gas
+
+
+def test_scene_prompts_express_the_edit_scope(tmp_path):
+    real, items, split = setup(tmp_path)
+    prompts = {**PROMPTS, "room_style": ["polished concrete floor"]}
+    seg = np.ones((512, 512), dtype=np.uint8)
+    seg[:160] = 3
+    seg[350:] = 2
+    cfg = small_cfg(scene_edits=["room_style", "room_size"])
+    jobs = synth.plan_jobs(cfg, [], prompts, items, split, segment=lambda _: seg)
+    style = next(j for j in jobs if j["edit_type"] == "room_style")
+    assert style["attributes"]["surfaces"] == ["floor"]
+    assert "refinish the floor" in style["prompt"] and "ceiling" not in style["prompt"].split(":")[0]
+    _, mask, _, _ = synth.paint_inputs(style, synth.load_photo(real / style["source"], 512), cfg)
+    assert np.asarray(mask)[:350].max() == 0
+    size = next(j for j in jobs if j["edit_type"] == "room_size")
+    assert "continuation of the existing walls, ceiling and floor" in size["prompt"]
+    assert all(word in size["negative"] for word in ("pillar", "props"))
 
 
 def test_split_is_validated(tmp_path):
@@ -239,18 +435,18 @@ def test_split_is_validated(tmp_path):
 
 def test_llm_cannot_approve_its_own_list(tmp_path, monkeypatch):
     import sys, types
-    reply = json.dumps({**{k: ["x"] for k in synth.ATTR_LISTS}, "object_variants": {n: ["v"] for n in NAMES}, "reviewed": True})
+    reply = json.dumps({**{k: ["x"] for k in synth.PROMPT_LISTS}, "object_variants": {n: ["v"] for n in NAMES}, "reviewed": True})
     fake = types.SimpleNamespace(OpenAI=lambda **kw: types.SimpleNamespace(chat=types.SimpleNamespace(completions=types.SimpleNamespace(
         create=lambda **kw: types.SimpleNamespace(choices=[types.SimpleNamespace(message=types.SimpleNamespace(content=reply))])))))
     monkeypatch.setitem(sys.modules, "openai", fake)
-    attrs, _ = synth.generate_attributes(CFG, ROWS, "key")
-    assert attrs["reviewed"] is False
+    prompts, _ = synth.generate_prompts(CFG, ROWS, "key")
+    assert prompts["reviewed"] is False
 
 
 def test_resume_survives_a_cut_line_and_refuses_changed_runs(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg()
-    jobs = synth.plan_jobs(cfg, ROWS, ATTRS, items, split)
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
     synth.run(cfg, tmp_path, jobs, stub(), limit=4)
     log = tmp_path / "synthetic/metadata.jsonl"
     whole = log.read_text()
@@ -264,7 +460,22 @@ def test_resume_survives_a_cut_line_and_refuses_changed_runs(tmp_path):
     log.write_text("\n".join(lines) + "\n")
     other = json.loads(json.dumps(cfg)); other["seed"] = 7
     with pytest.raises(RuntimeError, match="another seed"):
-        synth.run(other, tmp_path, synth.plan_jobs(other, ROWS, ATTRS, items, split), stub())
+        synth.run(other, tmp_path, synth.plan_jobs(other, ROWS, PROMPTS, items, split), stub())
+
+
+def test_resume_refuses_images_built_from_another_or_a_non_train_photo(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg()
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
+    synth.run(cfg, tmp_path, jobs, stub(), limit=1)
+    used = jobs[0]["source"]
+    other = next(f for f in split["train"] if f != used)
+    with pytest.raises(RuntimeError, match="another source photo"):
+        synth.run(cfg, tmp_path, [{**jobs[0], "source": other}], stub())
+    moved = {**split, "train": [f for f in split["train"] if f != used], "test": split["test"] + [used]}
+    (real / "split.json").write_text(json.dumps(moved))
+    with pytest.raises(RuntimeError, match="not in train"):
+        synth.run(cfg, tmp_path, [], stub())  # also catches a saved image whose job is no longer planned
 
 
 def test_source_copies_of_a_b_and_a_underscore_b_do_not_collide(tmp_path):
@@ -363,3 +574,115 @@ def test_source_part_finds_the_split_part_of_a_synthetic_source():
 @pytest.mark.parametrize("source", ["real/other.jpg", "synthetic/source_512/p1_0a.png", None, float("nan")])
 def test_source_part_is_none_when_the_source_cannot_be_told(source):
     assert synth.source_part(source, {"p1.jpg": "test"}) is None
+
+
+def fake_synthetic(root, records):
+    """records: (id, method, source photo, autolabel status), laid out like 01_generate + autolabel write them."""
+    syn = root / "synthetic"
+    (syn / "images").mkdir(parents=True, exist_ok=True)
+    (syn / "labels").mkdir(exist_ok=True)
+    for ident, method, source, status in records:
+        image = f"synthetic/images/{ident}.png"
+        (root / image).write_bytes(ident.encode())
+        if status == "ok":
+            (syn / "labels" / f"{ident}.txt").write_text("0 0.5 0.5 0.1 0.1\n")
+        for name, row in (("metadata", {"image": image, "method": method, "source_real": f"real/{source}"}),
+                          ("autolabel", {"image": image, "status": status})):
+            with open(syn / f"{name}.jsonl", "a") as f:
+                f.write(json.dumps(row) + "\n")
+
+
+SPLIT = {"train": ["a.jpg", "b.jpg"], "val": ["c.jpg"], "test": ["t.jpg"]}
+
+
+def test_setup_s1_is_real_only_and_s2_adds_the_verified_add_objects_images(tmp_path):
+    fake_synthetic(tmp_path, [("good", "add_objects", "a.jpg", "ok"), ("bad", "add_objects", "a.jpg", "rejected"),
+                              ("edit", "scene_edits", "b.jpg", "ok")])
+    assert synth.load_setup(tmp_path, "S1", SPLIT) == {**SPLIT, "synthetic": []}
+    s2 = synth.load_setup(tmp_path, "S2", SPLIT)
+    assert [s["image"] for s in s2["synthetic"]] == ["synthetic/images/good.png"]
+    assert {p: s2[p] for p in SPLIT} == SPLIT
+    assert (tmp_path / "splits/S1.json").exists() and (tmp_path / "splits/S2.json").exists()
+
+
+def test_setup_file_is_fixed_once_created(tmp_path):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    first = synth.load_setup(tmp_path, "S2", SPLIT)
+    fake_synthetic(tmp_path, [("two", "add_objects", "b.jpg", "ok")])
+    assert synth.load_setup(tmp_path, "S2", SPLIT) == first
+    (tmp_path / "synthetic/images/one.png").write_bytes(b"regenerated")
+    with pytest.raises(ValueError, match="changed"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_setup_refuses_other_test_photos_a_leaked_source_and_an_empty_s2(tmp_path):
+    with pytest.raises(ValueError, match="unknown setup"):
+        synth.load_setup(tmp_path, "S9", SPLIT)
+    with pytest.raises(ValueError, match="no verified synthetic"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+    synth.load_setup(tmp_path, "S1", SPLIT)
+    with pytest.raises(ValueError, match="another split"):
+        synth.load_setup(tmp_path, "S1", {**SPLIT, "test": ["a.jpg"], "train": ["t.jpg", "b.jpg"]})
+    fake_synthetic(tmp_path, [("leak", "add_objects", "t.jpg", "ok")])
+    with pytest.raises(ValueError, match="not in train"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+    assert not (tmp_path / "splits/S2.json").exists()
+
+
+def test_a_fold_gets_only_synthetic_images_of_its_own_training_photos():
+    setup_ = {"synthetic": [{"image": "1", "source": "real/a.jpg"}, {"image": "2", "source": "real/b.jpg"}]}
+    assert [s["image"] for s in synth.fold_synthetic(setup_, ["a.jpg", "c.jpg"])] == ["1"]
+
+
+def test_setup_s3_adds_scene_edits_and_s4_is_as_big_as_s2_half_from_each_method(tmp_path):
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(4)]
+                   + [(f"edit{i}", "scene_edits", "b.jpg", "ok") for i in range(6)])
+    count = lambda name: sorted(s["image"].split("/")[-1][:3] for s in synth.load_setup(tmp_path, name, SPLIT)["synthetic"])
+    assert count("S2") == ["add"] * 4
+    assert count("S3") == ["edi"] * 6
+    assert count("S4") == ["add"] * 2 + ["edi"] * 2
+
+
+def images(setup_):
+    return sorted(s["image"].split("/")[-1][:3] for s in setup_["synthetic"])
+
+
+def test_s4_takes_its_size_from_the_fixed_s2_even_after_more_images_were_generated(tmp_path):
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(5)])
+    synth.load_setup(tmp_path, "S2", SPLIT)
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(5, 20)] + [("edit0", "scene_edits", "b.jpg", "ok")])
+    with pytest.raises(ValueError, match="as big as S2"):  # 5 in S2 needs 3 scene edits, there is 1
+        synth.load_setup(tmp_path, "S4", SPLIT)
+    fake_synthetic(tmp_path, [(f"edit{i}", "scene_edits", "b.jpg", "ok") for i in range(1, 9)])
+    assert images(synth.load_setup(tmp_path, "S4", SPLIT)) == ["add"] * 2 + ["edi"] * 3
+
+
+@pytest.mark.parametrize("break_label", [lambda p: p.unlink(), lambda p: p.write_text("1 0.5 0.5 0.1 0.1\n")])
+def test_a_missing_or_changed_label_stops_a_fixed_setup(tmp_path, break_label):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    synth.load_setup(tmp_path, "S2", SPLIT)
+    break_label(tmp_path / "synthetic/labels/one.txt")
+    with pytest.raises(ValueError, match="changed"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_a_setup_is_not_fixed_before_it_is_confirmed(tmp_path):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    asked = []
+    with pytest.raises(ValueError, match="was not created"):
+        synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: asked.append(message))
+    assert "1 synthetic images" in asked[0] and not (tmp_path / "splits/S2.json").exists()
+    synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: True)
+    synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: pytest.fail("a fixed setup is not asked about again"))
+
+
+def test_a_setup_reads_the_synthetic_images_from_the_repo_folder(tmp_path):
+    fake_synthetic(tmp_path / "make", [("one", "add_objects", "a.jpg", "ok")])
+    repo_folder = tmp_path / "repo" / "Data" / "synthetic_images"
+    repo_folder.parent.mkdir(parents=True)
+    (tmp_path / "make" / "synthetic").rename(repo_folder)  # the synthetic/ folder, committed under that name
+    drive = tmp_path / "drive"
+    s2 = synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder)
+    assert synth.synthetic_file(repo_folder, s2["synthetic"][0]["image"]) == repo_folder / "images/one.png"
+    assert (drive / "splits/S2.json").exists()
+    assert synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder) == s2

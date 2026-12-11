@@ -19,11 +19,15 @@ Visuals/eda/samples_*.png
 !Data/real/*.jpg
 !Data/real/*.jpeg
 !Data/real/*.png
+# ...and the generated images the training reads (PRD 13)
+!Data/synthetic_images/**/*.png
 
 # Python / Jupyter
 __pycache__/
 .ipynb_checkpoints/
 .env
+.venv/
+/local-run/
 
 # Others
 md_files/
