@@ -340,25 +340,29 @@ def make_folds(real_dir, items, split, names, k, seed, near_bits=6, manual_group
 SETUPS = {"S1": [], "S2": ["add_objects"], "S3": ["scene_edits"], "S4": ["add_objects", "scene_edits"]}
 
 
-def load_setup(root, name, split):
+def load_setup(root, name, split, confirm=None):
     """{root}/splits/<name>.json: the split of the real photos plus the synthetic images this setup trains on.
     Created once and then fixed, so a rerun repeats the same experiment. Every setup uses the same real parts as
     `split`, so their test scores can be compared. Only images that passed autolabel (autolabel.jsonl "ok") and
-    were built from a train photo are used.
-    -> {"train", "val", "test": file names, "synthetic": [{"image", "source", "md5"}]}"""
+    were built from a train photo are used. S4 is as big as S2, so it creates S2 first if needed.
+    The code cannot tell whether the generation has finished, so before a new file with synthetic images is
+    written, confirm(message) is called and must return True.
+    -> {"train", "val", "test": file names, "synthetic": [{"image", "source", "md5", "label_md5"}]}"""
     if name not in SETUPS:
         raise ValueError(f"unknown setup {name!r}, choose one of {list(SETUPS)}")
     root = Path(root)
     path = root / "splits" / f"{name}.json"
     parts = ("train", "val", "test")
-    digest = lambda image: hashlib.md5((root / image).read_bytes()).hexdigest()
+    digest = lambda file: hashlib.md5((root / file).read_bytes()).hexdigest() if (root / file).exists() else None
+    label = lambda image: f"synthetic/labels/{Path(image).stem}.txt"
     if path.exists():
         setup = json.loads(path.read_text(encoding="utf-8"))
         if any(setup[p] != split[p] for p in parts):
             raise ValueError(f"{path} was made with another split of the real photos. Delete it to build it again")
-        changed = [s["image"] for s in setup["synthetic"] if not (root / s["image"]).exists() or digest(s["image"]) != s["md5"]]
+        changed = [s["image"] for s in setup["synthetic"]
+                   if (digest(s["image"]), digest(label(s["image"]))) != (s["md5"], s["label_md5"])]
         if changed:
-            raise ValueError(f"{len(changed)} synthetic images of {path} changed or are missing, e.g. {changed[:3]}. Delete it to build it again")
+            raise ValueError(f"{len(changed)} synthetic images or labels of {path} changed or are missing, e.g. {changed[:3]}. Delete it to build it again")
         return setup
     synthetic = []
     if SETUPS[name]:
@@ -366,9 +370,13 @@ def load_setup(root, name, split):
         status = {e["image"]: e["status"] for e in read_jsonl(syn / "autolabel.jsonl")}
         records = [r for r in read_jsonl(syn / "metadata.jsonl") if r["method"] in SETUPS[name] and status.get(r["image"]) == "ok"]
         if len(SETUPS[name]) == 2:  # PRD 3.9: as many images as S2 has, half from each method
+            total = len(load_setup(root, "S2", split, confirm)["synthetic"])
             added, edited = ([r for r in records if r["method"] == m] for m in SETUPS[name])
-            half = min(len(added) // 2, len(edited))
-            records = random.Random(0).sample(added, half) + random.Random(0).sample(edited, half)
+            want = total // 2, total - total // 2
+            if len(added) < want[0] or len(edited) < want[1]:
+                raise ValueError(f"{name} needs {want[0]} add_objects and {want[1]} scene_edits images to be as big as S2 "
+                                 f"({total}), found {len(added)} and {len(edited)}")
+            records = random.Random(0).sample(added, want[0]) + random.Random(0).sample(edited, want[1])
         if not records:
             raise ValueError(f"{name}: no verified synthetic images in {syn}. Generate them first (Code/01_generate.ipynb)")
         split_of = {f: "train" for f in split["train"]}
@@ -376,7 +384,15 @@ def load_setup(root, name, split):
         if leaked:
             raise ValueError(f"{len(leaked)} synthetic images were built from a photo that is not in train, e.g. {leaked[:3]}. "
                              "Delete the synthetic/ folder and generate again")
-        synthetic = [{"image": r["image"], "source": r["source_real"], "md5": digest(r["image"])} for r in records]
+        synthetic = [{"image": r["image"], "source": r["source_real"], "md5": digest(r["image"]),
+                      "label_md5": digest(label(r["image"]))} for r in records]
+        incomplete = [s["image"] for s in synthetic if not (s["md5"] and s["label_md5"])]
+        if incomplete:
+            raise ValueError(f"{len(incomplete)} synthetic images have no image or label file, e.g. {incomplete[:3]}")
+        classes = Counter(b["class"] for r in records for b in r.get("boxes", []) if b.get("origin") == "synthetic")
+        message = f"{name} will be fixed on {len(synthetic)} synthetic images. Added objects per class: {dict(classes)}"
+        if confirm and not confirm(message):
+            raise ValueError(f"{name} was not created. Run again when the generation has finished")
     setup = {**{p: split[p] for p in parts}, "synthetic": synthetic}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(setup, indent=1), encoding="utf-8")

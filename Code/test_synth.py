@@ -430,3 +430,36 @@ def test_setup_s3_adds_scene_edits_and_s4_is_as_big_as_s2_half_from_each_method(
     assert count("S2") == ["add"] * 4
     assert count("S3") == ["edi"] * 6
     assert count("S4") == ["add"] * 2 + ["edi"] * 2
+
+
+def images(setup_):
+    return sorted(s["image"].split("/")[-1][:3] for s in setup_["synthetic"])
+
+
+def test_s4_takes_its_size_from_the_fixed_s2_even_after_more_images_were_generated(tmp_path):
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(5)])
+    synth.load_setup(tmp_path, "S2", SPLIT)
+    fake_synthetic(tmp_path, [(f"add{i}", "add_objects", "a.jpg", "ok") for i in range(5, 20)] + [("edit0", "scene_edits", "b.jpg", "ok")])
+    with pytest.raises(ValueError, match="as big as S2"):  # 5 in S2 needs 3 scene edits, there is 1
+        synth.load_setup(tmp_path, "S4", SPLIT)
+    fake_synthetic(tmp_path, [(f"edit{i}", "scene_edits", "b.jpg", "ok") for i in range(1, 9)])
+    assert images(synth.load_setup(tmp_path, "S4", SPLIT)) == ["add"] * 2 + ["edi"] * 3
+
+
+@pytest.mark.parametrize("break_label", [lambda p: p.unlink(), lambda p: p.write_text("1 0.5 0.5 0.1 0.1\n")])
+def test_a_missing_or_changed_label_stops_a_fixed_setup(tmp_path, break_label):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    synth.load_setup(tmp_path, "S2", SPLIT)
+    break_label(tmp_path / "synthetic/labels/one.txt")
+    with pytest.raises(ValueError, match="changed"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_a_setup_is_not_fixed_before_it_is_confirmed(tmp_path):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    asked = []
+    with pytest.raises(ValueError, match="was not created"):
+        synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: asked.append(message))
+    assert "1 synthetic images" in asked[0] and not (tmp_path / "splits/S2.json").exists()
+    synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: True)
+    synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: pytest.fail("a fixed setup is not asked about again"))
