@@ -139,6 +139,7 @@ def execute_notebooks(root):
     import nbformat
     from nbclient import NotebookClient
 
+    os.environ.setdefault("SHELTER_SETUP", "S1")  # notebook 03 asks which setup, and there is no keyboard here
     os.environ.update(
         SHELTER_LOCAL_RUN=str(root),
         EDA_DATA=str(root),

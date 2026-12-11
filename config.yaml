@@ -5,7 +5,8 @@ seed: 42
 # Google Drive (mounted in Colab). Images and models live here, never in Git.
 drive_root: /content/drive/MyDrive/genai-shelter-validator
 
-real_dir: Data/real    # real photos + annotations.json + split.json, in the repo (path from the repo root). Generated files stay in Drive
+real_dir: Data/real    # real photos + annotations.json + split.json, in the repo (path from the repo root). 
+synthetic_dir: Data/synthetic_images   # generated images that setups S2-S4 train on, in the repo: images/, labels/, metadata.jsonl, autolabel.jsonl
 
 domain: shelters       # check whether a shelter is valid: required objects + lookalike distractors
 object_classes: []     # filled from Data/objects_table.csv (required objects and their lookalikes)
