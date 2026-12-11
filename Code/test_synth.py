@@ -463,3 +463,15 @@ def test_a_setup_is_not_fixed_before_it_is_confirmed(tmp_path):
     assert "1 synthetic images" in asked[0] and not (tmp_path / "splits/S2.json").exists()
     synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: True)
     synth.load_setup(tmp_path, "S2", SPLIT, confirm=lambda message: pytest.fail("a fixed setup is not asked about again"))
+
+
+def test_a_setup_reads_the_synthetic_images_from_the_repo_folder(tmp_path):
+    fake_synthetic(tmp_path / "make", [("one", "add_objects", "a.jpg", "ok")])
+    repo_folder = tmp_path / "repo" / "Data" / "synthetic_images"
+    repo_folder.parent.mkdir(parents=True)
+    (tmp_path / "make" / "synthetic").rename(repo_folder)  # the synthetic/ folder, committed under that name
+    drive = tmp_path / "drive"
+    s2 = synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder)
+    assert synth.synthetic_file(repo_folder, s2["synthetic"][0]["image"]) == repo_folder / "images/one.png"
+    assert (drive / "splits/S2.json").exists()
+    assert synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder) == s2
