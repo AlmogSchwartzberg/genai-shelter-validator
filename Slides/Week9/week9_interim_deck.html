@@ -18610,32 +18610,6 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
       <aside class="notes">Image from notebook 03 (cv_confusion_sum.png), run 11.12, Drive: results/yolo_cv_79ffd58d. Checked against the per-class table: 113 vent covers and 146 lights found, 91 and 83 missed. Rows with 1 to 3 objects in the test photos say very little. The label fake_extinguisher is the code name; in speech say look-alike extinguisher.</aside>
     </section>
 
-    <!-- 14 · error analysis -->
-    <section class="slide" data-layout="chart" aria-roledescription="slide" aria-hidden="true">
-      <div class="slide-inner l-two l-err">
-        <header>
-          <span class="eyebrow" data-anim="fade">Error analysis</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">Mostly misses: 392 of 700 objects</h2>
-        </header>
-        <figure class="card figure-card">
-          <svg viewBox="0 0 260 260" class="donut" role="img" aria-label="Donut chart of 700 objects (140 test objects x 5 models): 300 found, 8 with the wrong class, 392 missed">
-            <circle class="dn-track" cx="130" cy="130" r="90"/><circle class="ring dn dn-found" cx="130" cy="130" r="90" transform="rotate(-90 130 130)" style="stroke-dasharray:242.4 1000; stroke-dashoffset:0.0; --d:300ms"/><circle class="ring dn dn-wrong" cx="130" cy="130" r="90" transform="rotate(-90 130 130)" style="stroke-dasharray:6.5 1000; stroke-dashoffset:-242.4; --d:750ms"/><circle class="ring dn dn-missed" cx="130" cy="130" r="90" transform="rotate(-90 130 130)" style="stroke-dasharray:316.6 1000; stroke-dashoffset:-248.9; --d:1200ms"/>
-            <text x="130" y="128" text-anchor="middle" font-size="46" class="g-num">700</text>
-            <text x="130" y="158" text-anchor="middle" font-size="18" class="svg-t">140 x 5 models</text>
-          </svg>
-          <figcaption class="caption">Baseline, 5 models together, confidence 0.25.</figcaption>
-        </figure>
-        <ul class="errs" data-stagger="140" data-delay="500">
-          <li data-anim="lead"><span class="dot dot-found"></span><b>300 found</b><small>Best: lights and covered vents</small></li>
-          <li data-anim="lead"><span class="dot dot-wrong"></span><b>8 wrong class</b><small>Mixing up objects is rare</small></li>
-          <li data-anim="lead"><span class="dot dot-missed"></span><b>392 missed</b><small>Glass: 0 of 50 found. Extinguisher: 0 of 15</small></li>
-          <li data-anim="lead"><span class="dot dot-fa"></span><b>109 false alarms</b><small>Extra boxes, on top of the 700</small></li>
-          <li data-anim="lead"><span class="dot dot-fa"></span><b>Image size is not the fix</b><small>640 to 960 px: mAP@50 0.40 to 0.41</small></li>
-        </ul>
-      </div>
-      <aside class="notes">Same numbers as the confusion matrix on the previous slide (11.12 run, 5 models together): the 700 is the 140 test objects counted once per model, not 700 different objects. 300 found, 8 wrong class, 392 missed; 109 false alarms. Look-alikes: an open vent without a cover is missed in 51 of 60 cases. Forbidden objects: gas cylinder missed in 27 of 30, glass in 50 of 50. Likely reason for the rare classes: very few examples (not proven).</aside>
-    </section>
-
     <!-- 14b · one test photo -->
     <section class="slide" data-layout="image" aria-roledescription="slide" aria-hidden="true">
       <div class="slide-inner l-gallery">
