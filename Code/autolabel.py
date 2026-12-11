@@ -9,7 +9,7 @@ Input : {drive_root}/synthetic/metadata.jsonl, written by 01_generate (Code/synt
         source boxes are kept as they are (clipped to the image). A missing origin counts as synthetic.
 Output: {drive_root}/synthetic/labels/<image stem>.txt   YOLO lines, only for images that pass
         {drive_root}/synthetic/autolabel.jsonl           one line per image: status ok|rejected, reason, boxes
-        With images in synthetic/images/ this is the images/ + labels/ layout YOLO training reads. A rejected image
+        Labels stay in one folder, also when the images are in subfolders of synthetic/images/. A rejected image
         has no label file: train only on images that have one (YOLO treats a missing label as background).
 Real photos (config real_dir, in the repo): prelabel() proposes boxes with the same detector -> prelabels.json (COCO).
 A person reviews and corrects them in CVAT or Roboflow and exports COCO to annotations.json, which 01_generate reads.

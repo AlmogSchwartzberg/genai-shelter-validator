@@ -309,7 +309,8 @@ def test_a_leaking_model_or_a_blank_image_is_rejected_with_a_reason(tmp_path):
     assert not (tmp_path / "synthetic/metadata.jsonl").exists()
     reasons = [" | ".join(json.loads(l)["filter"]["reasons"]) for l in open(tmp_path / "synthetic/rejected.jsonl")]
     assert "protected box changed by 0.5" in reasons[0] and "blank" in reasons[1]
-    assert all((tmp_path / f"synthetic/images/{j['id']}.png").exists() for j in jobs)  # dropped images stay on disk
+    folders = {"add_objects": "add_objects", "scene_edits": "room_changes"}
+    assert all((tmp_path / f"synthetic/images/{folders[j['method']]}/{j['id']}.png").exists() for j in jobs)  # dropped images stay on disk
     assert synth.coverage(tmp_path, ROWS)["rejected_reasons"] == {
         "pixels inside a protected box changed by #": 2, "image is blank (safety checker or failed generation)": 1}
 

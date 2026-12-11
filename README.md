@@ -74,7 +74,8 @@ Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/
 
 | Path | Content |
 |---|---|
-| `synthetic/images/<id>.png` | Generated image, 512x512. Dropped images stay here too |
+| `synthetic/images/add_objects/<id>.png` | Generated image with an added object, 512x512. Dropped images stay here too |
+| `synthetic/images/room_changes/<id>.png` | Generated image with a scene edit |
 | `synthetic/metadata.jsonl` | One JSON per image that **passed** the generation filter |
 | `synthetic/rejected.jsonl` | Same record for images the filter dropped; the reason is in `filter.reasons` |
 | `synthetic/source_512/` | The real photo each image started from, fitted to 512x512 (file name `<stem>_<hash of the path>.png`) |
@@ -83,7 +84,7 @@ Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/
 Class id = row order of `Data/objects_table.csv`, starting at 0. Ids look like `fire_extinguisher_0007` (method `add_objects`) or `add_people_0012` (method `scene_edits`).
 
 ```json
-{"id": "fake_extinguisher_0003", "image": "synthetic/images/fake_extinguisher_0003.png",
+{"id": "fake_extinguisher_0003", "image": "synthetic/images/add_objects/fake_extinguisher_0003.png",
  "method": "add_objects", "edit_type": null,
  "source": "synthetic/source_512/p12.png", "source_real": "real/p12.jpg",
  "boxes": [{"class": "fire_extinguisher", "xyxy": [256.0, 256.0, 307.2, 384.0], "origin": "source"},

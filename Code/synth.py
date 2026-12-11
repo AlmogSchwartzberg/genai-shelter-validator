@@ -5,7 +5,8 @@ Drive layout (drive_root):
   real/                       real photos + annotations.json (COCO, boxes proposed by Code/autolabel.py and reviewed by hand);
                               split.json is written here. It lives in the repo (config real_dir, Data/real), not in Drive
                               (photos are fitted into image_size x image_size without stretching: gray padding, boxes shifted)
-  synthetic/images/<id>.png   generated image, image_size x image_size
+  synthetic/images/add_objects/<id>.png    generated image (method A), image_size x image_size
+  synthetic/images/room_changes/<id>.png   generated image (method B, scene edits)
   synthetic/source_512/       fitted copy of the real photo each image started from (<stem>_<crc32 of the path>.png)
   synthetic/attributes.json   working copy of the attribute list (reviewed by hand, then committed as Data/attributes.json)
   synthetic/metadata.jsonl    images that passed the generation filter, one JSON per line (input of Code/autolabel.py)
@@ -13,7 +14,7 @@ Drive layout (drive_root):
 Generation refuses to start until attributes.json says "reviewed": true (PRD 3.11). Only a person sets that flag.
 
 metadata.jsonl line:
-  {"id", "image": "synthetic/images/<id>.png", "method": "add_objects"|"scene_edits",
+  {"id", "image": "synthetic/images/<add_objects|room_changes>/<id>.png", "method": "add_objects"|"scene_edits",
    "edit_type": null|"add_people"|"add_furniture"|"room_size"|"room_style",
    "source": "synthetic/source_512/<stem>.png", "source_real": "real/<file>",
    "boxes": [{"class", "xyxy": [x0,y0,x1,y1] px of the saved image, "origin": "synthetic"|"source"}],
@@ -954,7 +955,8 @@ def render(job, src_img, paint, cfg, segment_image=None):
     new = [{"class": job["cls"], "xyxy": b, "origin": "synthetic"} for b in job["paint_boxes"]] if job["method"] == "add_objects" else []
     boxes = [{**b, "origin": "source"} for b in keep] + new
     stem = f"{Path(job['source']).stem}_{zlib.crc32(job['source'].encode()):08x}"  # the hash keeps a/b.jpg and a_b.jpg apart
-    rec = {"id": job["id"], "image": f"synthetic/images/{job['id']}.png", "method": job["method"], "edit_type": job["edit_type"],
+    folder = "add_objects" if job["method"] == "add_objects" else "room_changes"
+    rec = {"id": job["id"], "image": f"synthetic/images/{folder}/{job['id']}.png", "method": job["method"], "edit_type": job["edit_type"],
            "source": f"synthetic/source_512/{stem}.png", "source_real": f"real/{job['source']}", "boxes": boxes,
            "prompt": job["prompt"], "negative_prompt": job["negative"], "attributes": job["attributes"], "seed": job["seed"],
            "model": g["model"], "placement": g["placement"] if job["method"] == "add_objects" else "inpaint",
@@ -998,7 +1000,6 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_im
     real = Path(real_dir) if real_dir else root / "real"
     syn = root / "synthetic"
     (syn / "source_512").mkdir(parents=True, exist_ok=True)
-    (syn / "images").mkdir(exist_ok=True)
     done = {r["id"]: r for name in ("metadata", "rejected") for r in read_jsonl(syn / f"{name}.jsonl")}
     split_file = real / "split.json"
     if split_file.exists():
@@ -1025,6 +1026,7 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_im
         copy = root / rec["source"]
         if not copy.exists():
             img.save(copy)
+        (root / rec["image"]).parent.mkdir(parents=True, exist_ok=True)
         final.save(root / rec["image"])
         with open(syn / ("metadata.jsonl" if rec["filter"]["passed"] else "rejected.jsonl"), "a") as f:
             f.write(json.dumps(rec) + "\n")
