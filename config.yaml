@@ -46,10 +46,30 @@ generation:
   furniture_guidance_scale: 10.0
   furniture_mask_crop: 16
   negative_prompt: "text, watermark, blurry, deformed, cartoon, drawing, painting"
+  # Draw an opaque bolted plate for vent_cover. Disable to use model inpainting.
+  render_vent_cover: true
+  # Appearance overrides based on the labeled training crops.
+  object_variants:
+    fire_extinguisher:
+      - "bright red fire extinguisher, tall red steel tank with a small white label, squeeze lever and a short hose clipped to its side"
+      - "red fire extinguisher with a printed instruction sticker on the front of the red cylinder, metal lever and short black hose along one side"
+    fake_extinguisher:
+      - "bright red thermos flask with a black screw cap, plain matte red cylindrical body, black carrying loop"
+    vent_cover:
+      - "round industrial steel access hatch, flat solid metal disc bolted shut, gray paint"
+      - "round white metal vent cover, flat closed circular lid secured with screws around its edge"
+      - "round rust red metal cover, flat sealed plate with bolts around the perimeter"
+      - "solid circular steel vent cover with pale green paint and perimeter bolts"
+    vent_no_cover:
+      - "deep round hole in concrete, dark black empty opening with a thin rim"
+      - "deep dark round hole in concrete, empty black circular opening"
+      - "round ventilation hole in concrete, dark empty interior, narrow gray rim"
+      - "deep rectangular hole in concrete, dark empty opening with straight edges"
   class_negative:              # image models ignore "without", so the missing part goes in the negative prompt
-    fake_extinguisher: "hose, pressure gauge, handle, nozzle"
-    vent_cover: "electrical outlet, wall switch, thermostat"
-    vent_no_cover: "cover, grille, louvers, panel, fan"
+    fire_extinguisher: "floating, cropped, upside down, duplicate tanks, long looping hose, faucet, gas cylinder, thermos"
+    fake_extinguisher: "person, toy, fire extinguisher, hose, pressure gauge, nozzle, label, transparent, silver, empty floor, background only"
+    vent_cover: "electrical outlet, wall switch, thermostat, clock, open duct"
+    vent_no_cover: "cover, grille, mesh, louvers, panel, fan, camera, speaker, glass, window"
   aspect:                      # box width / height per class; the table only has the size range (assumed values)
     fire_extinguisher: 0.4
     fake_extinguisher: 0.4

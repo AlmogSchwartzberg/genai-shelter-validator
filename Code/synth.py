@@ -48,6 +48,8 @@ PROMPT_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "
 SCENE_LISTS = ("lighting", "clutter", "people", "furniture", "room_style")
 UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|vases?|jars?|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
 PAD_GRAY = (114, 114, 114)  # the same gray YOLO letterboxing uses
+VENT_PAINT = {"gray": (132, 147, 149), "off-white": (216, 215, 201),
+              "rust red": (155, 77, 60), "sage green": (134, 154, 131)}
 
 
 # ---------- objects table, real photos, attributes ----------
@@ -466,15 +468,11 @@ def placed_object_prompt(name, surface, variants, rng):
         lettering = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
         appearance = f"rectangular sign reading {lettering}"
         return appearance, f"{appearance}, mounted on the wall directly above the door frame, realistic photo"
-    if name == "fire_extinguisher":
-        appearance = "bright red fire extinguisher cylinder with a black curved hose, squeeze handle and round pressure gauge"
-        mount = "upright on the floor" if surface == "floor" else "secured to a wall bracket"
-        return appearance, f"one {appearance}, full object visible, {mount}, realistic photo"
     fallback = {
-        "fire_extinguisher": "red fire extinguisher with a black hose and pressure gauge",
-        "fake_extinguisher": "red decorative metal decoy cylinder with a smooth top",
-        "vent_cover": "square metal ventilation grille with visible louvers",
-        "vent_no_cover": "open rectangular air duct with dark interior",
+        "fire_extinguisher": "red fire extinguisher with a white label and black hose along the side",
+        "fake_extinguisher": "plain red metal flask with a black screw cap",
+        "vent_cover": "solid round steel plate with bolts around the rim",
+        "vent_no_cover": "open circular air duct with dark interior",
         "shelter_sign": "rectangular sign reading SHELTER",
         "wrong_sign": "rectangular sign reading STORAGE ONLY",
         "drinking_water": "sealed transparent drinking water bottle",
@@ -497,8 +495,9 @@ def placed_object_prompt(name, surface, variants, rng):
             if appearance:
                 choices.append(appearance)
     appearance = rng.choice(choices) if choices else fallback[name]
-    if name == "vent_cover":
-        appearance = f"square wall air vent grille with visible metal louvers, {appearance}"
+    if name in ("fire_extinguisher", "fake_extinguisher"):
+        mount = "standing upright on the floor" if surface == "floor" else "secured upright to a wall bracket"
+        return appearance, f"one {appearance}, {mount}, full object visible, realistic photo"
     if name == "vent_no_cover":
         return appearance, f"{appearance}, cut into the wall, realistic photo"
     mount = f"standing on the {surface}" if surface == "floor" else f"flush mounted on the {surface}"
@@ -742,6 +741,8 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
     interleaved so every class and edit type grows together. Counts are multiplied by `overshoot` because the filter
     drops some images. Backgrounds come from the train part of the real split only (PRD 3.5, 10)."""
     g, seed, size = cfg["generation"], cfg["seed"], cfg["generation"]["image_size"]
+    # Apply the same training-derived appearances with and without surface analysis.
+    prompts = {**prompts, "object_variants": {**prompts["object_variants"], **g.get("object_variants", {})}}
     train_files = set(split["train"])
     train = [i for i in items if i["file"] in train_files]
     if not train:
@@ -775,6 +776,11 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
             job.update(id=f"{gid}_{k:04d}", method=method, edit_type=edit, source=src["file"], source_boxes=src["boxes"], pad=src["pad"],
                        strength=g.get("edit_strength", {}).get(edit, 1.0))
             job["seed"] = seed + zlib.crc32(job["id"].encode())
+            if job.get("cls") == "vent_cover" and g.get("render_vent_cover"):
+                color = random.Random(job["seed"]).choice(list(VENT_PAINT))
+                variant = f"solid round {color} steel cover with perimeter bolts"
+                job["attributes"].update(variant=variant, vent_paint=color)
+                job.update(prompt=f"{variant} on the wall", negative="", model="bolted-cover-v1")
             jobs.append(job)
         groups.append(jobs)
 
@@ -979,6 +985,44 @@ def continue_room_edges(canvas, mask):
     return Image.composite(guide, canvas, mask)
 
 
+def render_vent_cover(canvas, box, color, seed):
+    """Draw a solid plate at 4x resolution, matching the local exposure and wall texture."""
+    rng = random.Random(seed)
+    left, top, right, bottom = map(int, box)
+    patch = canvas.crop((left, top, right, bottom))
+    w, h = patch.width * 4, patch.height * 4
+    wall = np.asarray(patch.resize((w, h)), dtype=float)
+    light = wall.mean(axis=2)
+    exposure = np.clip((light.mean() + 48) / 215, .38, 1.16)
+    base = np.array(VENT_PAINT[color]) * exposure
+    y, x = np.mgrid[:h, :w]
+    x = (x / w - .48) / rng.uniform(.38, .45)
+    y = (y / h - .47) / .448
+    radius = np.hypot(x, y)
+    shade = .98 - .07*x - .10*y + .12*(light - light.mean())/160
+    shade += np.random.default_rng(seed).normal(0, .055, shade.shape)
+    # Contact shadow, visible thickness and a narrow beveled lip.
+    shadow = np.clip((1.18 - np.hypot(x - .105, y - .11)) / .24, 0, 1)
+    pixels = wall * (1 - .58*shadow[..., None])
+    pixels[np.hypot(x - .045, y - .045) < 1] = base * .48
+    shade[radius > .97] *= .68
+    shade[(radius > .93) & (radius <= .97)] += .14
+    face = radius <= 1
+    pixels[face] = shade[face, None] * base
+    phase = rng.uniform(0, math.pi)
+    count = rng.choice((6, 8, 8, 10))
+    for i in range(count):
+        angle = phase + i * math.tau / count
+        dx, dy = x - .86*math.cos(angle), y - .86*math.sin(angle)
+        pixels[np.hypot(dx - .021, dy - .025) < .077] = base * .32
+        bolt = np.hypot(dx, dy) < .061
+        pixels[bolt] = base * (.82 - 5*dx[bolt] - 6*dy[bolt])[:, None]
+    tile = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
+    result = canvas.copy()
+    result.paste(tile.resize(patch.size, Image.Resampling.LANCZOS), (left, top))
+    return result
+
+
 def render_sign(canvas, box, text):
     """Paint exact lettering into the planned sign rather than sampling glyphs."""
     left, top, right, bottom = map(int, box)
@@ -1003,7 +1047,9 @@ def render(job, src_img, paint, cfg, segment_image=None):
     g = cfg["generation"]
     canvas, mask, keep, feather = paint_inputs(job, src_img, cfg)
     sign_text = job["attributes"].get("sign_text")
-    if sign_text:
+    if "vent_paint" in job["attributes"]:
+        raw = render_vent_cover(canvas, job["paint_boxes"][0], job["attributes"]["vent_paint"], job["seed"])
+    elif sign_text:
         raw = render_sign(canvas, job["paint_boxes"][0], sign_text)
     else:
         raw = paint(canvas, mask, job).convert("RGB")
@@ -1036,7 +1082,8 @@ def render(job, src_img, paint, cfg, segment_image=None):
     rec = {"id": job["id"], "image": f"synthetic/images/{folder}/{job['id']}.png", "method": job["method"], "edit_type": job["edit_type"],
            "source": f"synthetic/source_512/{stem}.png", "source_real": f"real/{job['source']}", "boxes": boxes,
            "prompt": job["prompt"], "negative_prompt": job["negative"], "attributes": job["attributes"], "seed": job["seed"],
-           "model": g["model"], "placement": g["placement"] if job["method"] == "add_objects" else "inpaint",
+           "model": job.get("model", g["model"]),
+           "placement": "procedural" if "vent_paint" in job["attributes"] else (g["placement"] if job["method"] == "add_objects" else "inpaint"),
            "strength": job["strength"], "factor": job.get("factor"),
            "filter": {"passed": not reasons, "reasons": reasons, "box_change": round(changed, 4), "paint_change": round(paint_change, 4)}}
     # feathered edge against a visible seam; the boxes are then copied back exactly, the feather cannot reach them
@@ -1089,7 +1136,7 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_im
     for job in jobs:
         old = done.get(job["id"])
         if old:
-            if (old["seed"], old["prompt"], old["model"]) != (job["seed"], job["prompt"], g["model"]):
+            if (old["seed"], old["prompt"], old["model"]) != (job["seed"], job["prompt"], job.get("model", g["model"])):
                 raise RuntimeError(f"{job['id']} already exists with another seed, prompt or model. Use a new drive_root, or "
                                    "delete the synthetic/ folder, before changing the seed, the attributes or the model")
             if old.get("source_real") != f"real/{job['source']}":
