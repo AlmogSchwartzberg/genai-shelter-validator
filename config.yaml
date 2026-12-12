@@ -116,6 +116,7 @@ autolabel:             # Code/autolabel.py: verify generated boxes with a zero-s
   refine: false        # true = keep the detector's box instead of the generated one (clipped to the image). Decide on the pilot: the generated box is often looser than the object
   prompts:             # detector phrase per class. A lookalike without its own phrase reuses the phrase of the object it imitates
     fire_extinguisher: fire extinguisher
+    fake_extinguisher: red thermos
     vent_cover: ventilation opening
     shelter_sign: sign
     light_fixture: ceiling light
