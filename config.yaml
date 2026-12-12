@@ -13,7 +13,7 @@ object_classes: []     # filled from Data/objects_table.csv (required objects an
 
 generation:
   model: stable-diffusion-v1-5/stable-diffusion-inpainting   # open question
-  image_size: 512      # synthetic output size, independent of detection.image_size
+  image_size: 960      # synthetic output size, independent of detection.image_size
   methods: [add_objects, scene_edits]   # add_objects also inserts lookalikes (PRD 3.4)
   scene_edits: [add_people, add_furniture, room_size, room_style]   # method B (PRD 3.5): AI edits, boxes protected
   surface_model: nvidia/segformer-b2-finetuned-ade-512-512
@@ -40,6 +40,7 @@ generation:
   controlnet: lllyasviel/control_v11p_sd15_inpaint
   controlnet_base: stable-diffusion-v1-5/stable-diffusion-v1-5
   gligen: masterful/gligen-1-4-inpainting-text-box
+  # Crop margins and feather are reference pixels at 512, scaled to image_size at runtime.
   padding_mask_crop: 32        # inpaint: margin in px of the crop around the mask that is enlarged and painted
   steps: 30
   guidance_scale: 7.5
