@@ -761,14 +761,14 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                 room = person_sources.pop()
             for _ in range(20):  # a photo with no free spot for the region is skipped
                 src = room if segment is not None and edit == "add_people" else rng.choice(sources)
-                job = build(rng, src)
+                job = build(rng, src, k)
                 if job:
                     break
             else:
                 # Mounting sites can be rare. Search the rest of the training split before failing.
                 if (method == "add_objects" or edit == "add_furniture") and segment is not None and estimate_depth is not None:
                     for src in rng.sample(sources, len(sources)):
-                        job = build(rng, src)
+                        job = build(rng, src, k)
                         if job:
                             break
                 if not job:
@@ -778,9 +778,12 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
             job["seed"] = seed + zlib.crc32(job["id"].encode())
             if job.get("cls") == "vent_cover" and g.get("render_vent_cover"):
                 color = random.Random(job["seed"]).choice(list(VENT_PAINT))
-                variant = f"solid round {color} steel cover with perimeter bolts"
+                style = job["attributes"]["vent_style"]
+                variant = {"plate": f"solid round {color} steel cover with perimeter bolts",
+                           "single": f"single exhaust fan with visible blades in a {color} casing",
+                           "twin": f"two exhaust fans with visible blades in one {color} housing"}[style]
                 job["attributes"].update(variant=variant, vent_paint=color)
-                job.update(prompt=f"{variant} on the wall", negative="", model="bolted-cover-v1")
+                job.update(prompt=f"{variant} on the wall", negative="", model="bolted-cover-v1" if style == "plate" else "vent-fan-v1")
             jobs.append(job)
         groups.append(jobs)
 
@@ -789,14 +792,22 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
         if name in g.get("exclude_classes", []):
             continue
 
-        def build_a(rng, src, row=row, name=name):
+        def build_a(rng, src, index, row=row, name=name):
             lo, hi = size_range(row)
             long_side, aspect = rng.randint(lo, hi), g["aspect"].get(name, 1.0)
+            style = None
+            if name == "vent_cover" and g.get("render_vent_cover"):
+                styles = g.get("vent_styles", ["plate"])
+                style = styles[index % len(styles)]
+                if style == "twin":
+                    aspect = 1.65
+                    lo = max(lo, 56)
+                    long_side = max(lo, long_side)
             w, h = (round(long_side * aspect), long_side) if aspect < 1 else (long_side, round(long_side / aspect))
             blocked = [b["xyxy"] for b in src["boxes"]] + src["pad"]
             surface = None
             if segment is not None and estimate_depth is not None:
-                key = (name, src["file"])
+                key = (name, src["file"], aspect, lo)
                 if key not in object_sites:
                     object_sites[key] = object_placements(
                         segment(src["file"]), estimate_depth(src["file"]), blocked,
@@ -815,6 +826,8 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                 used["variant"], prompt = placed_object_prompt(name, surface, prompts["object_variants"][name], rng)
                 if name in ("shelter_sign", "wrong_sign"):
                     used["sign_text"] = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
+            if style:
+                used["vent_style"] = style
             base_negative = g["negative_prompt"]
             if name in ("shelter_sign", "wrong_sign"):
                 base_negative = ", ".join(term.strip() for term in base_negative.split(",") if term.strip().lower() != "text")
@@ -834,7 +847,7 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
             if not sources:
                 raise ValueError("add_people: no training photo has floor space with a usable size reference")
 
-        def build_b(rng, src, edit=edit):
+        def build_b(rng, src, index, edit=edit):
             job = {"paint_boxes": []}
             if segment is not None and edit == "add_people":
                 placement, expected_height = rng.choice(placements[src["file"]])
@@ -985,6 +998,58 @@ def continue_room_edges(canvas, mask):
     return Image.composite(guide, canvas, mask)
 
 
+def render_vent_fan(canvas, box, attrs, seed):
+    """One housing and one annotation, even for a paired exhaust unit."""
+    rng = random.Random(seed)
+    left, top, right, bottom = map(int, box)
+    patch = canvas.crop((left, top, right, bottom))
+    w, h = patch.width * 5, patch.height * 5
+    tile = patch.resize((w, h))
+    draw = ImageDraw.Draw(tile)
+    exposure = np.clip((np.asarray(patch).mean() + 55) / 210, .45, 1.15)
+    paint = np.array(VENT_PAINT[attrs["vent_paint"]])
+    ivory = np.array(rng.choice([(218, 211, 184), (191, 193, 185), (166, 165, 148)]))
+
+    def tone(rgb, gain=1):
+        return tuple(np.clip(rgb * exposure * gain, 0, 255).astype(int))
+
+    count = 2 if attrs["vent_style"] == "twin" else 1
+    radius = min(.445*h, .46*w/count)
+    blades = rng.choice((5, 6, 8, 8))
+    draw.rectangle((.05*w, .07*h, .99*w, .99*h), fill=tone(paint, .31))
+    draw.rectangle((.02*w, .02*h, .96*w, .94*h), fill=tone(paint, .83), outline=tone(paint, .53), width=3)
+    for x in (.06*w, .92*w):
+        for y in (.07*h, .89*h):
+            draw.ellipse((x-4, y-4, x+4, y+4), fill=tone(paint, .3))
+    for i in range(count):
+        cx, cy = w*(.49 + (i - (count-1)/2)*.46), h*.47
+
+        def circle(r, color):
+            d = r * radius
+            draw.ellipse((cx-d, cy-d, cx+d, cy+d), fill=color)
+
+        circle(1, tone(ivory, .43))
+        circle(.97, tone(ivory))
+        circle(.89, tone(ivory, .57))
+        circle(.84, tone(ivory, .15))
+        for r in (.46, .58, .70, .79):
+            d = r * radius
+            draw.ellipse((cx-d, cy-d, cx+d, cy+d), outline=tone(ivory, .32), width=2)
+        phase = rng.random() * math.tau
+        for k in range(blades):
+            angle = phase + math.tau*k/blades
+            points = [(cx + radius*r*math.cos(angle+a), cy + radius*r*math.sin(angle+a))
+                      for r, a in ((.15, -.28), (.76, -.04), (.82, .22), (.65, .30), (.15, .18))]
+            draw.polygon(points, fill=tone(ivory, rng.uniform(.6, .9)))
+            draw.line(points[:2], fill=tone(ivory, 1.13), width=3)
+        circle(.31, tone(ivory, .5))
+        circle(.27, tone(ivory, 1.08))
+        circle(.115, tone(ivory, .2))
+    result = canvas.copy()
+    result.paste(tile.resize(patch.size, Image.Resampling.LANCZOS), (left, top))
+    return result
+
+
 def render_vent_cover(canvas, box, color, seed):
     """Draw a solid plate at 4x resolution, matching the local exposure and wall texture."""
     rng = random.Random(seed)
@@ -1047,7 +1112,9 @@ def render(job, src_img, paint, cfg, segment_image=None):
     g = cfg["generation"]
     canvas, mask, keep, feather = paint_inputs(job, src_img, cfg)
     sign_text = job["attributes"].get("sign_text")
-    if "vent_paint" in job["attributes"]:
+    if job["attributes"].get("vent_style") in ("single", "twin"):
+        raw = render_vent_fan(canvas, job["paint_boxes"][0], job["attributes"], job["seed"])
+    elif "vent_paint" in job["attributes"]:
         raw = render_vent_cover(canvas, job["paint_boxes"][0], job["attributes"]["vent_paint"], job["seed"])
     elif sign_text:
         raw = render_sign(canvas, job["paint_boxes"][0], sign_text)

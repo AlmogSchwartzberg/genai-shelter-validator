@@ -448,6 +448,22 @@ def test_solid_vent_cover_is_repeatable_and_resumable(tmp_path):
     assert synth.run(cfg, tmp_path, jobs, None) == 0
 
 
+def test_fan_styles_share_one_box_per_housing(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], vent_styles=["twin", "single"])
+    rows = [r for r in ROWS if r["name"] == "vent_cover"]
+    jobs = synth.plan_jobs(cfg, rows, PROMPTS, items, split)
+    for job, style in zip(jobs, ["twin", "single"], strict=True):
+        assert job["attributes"]["vent_style"] == style
+        (x, y, u, v), = job["paint_boxes"]
+        assert (u - x > v - y) == (style == "twin")
+        source = synth.load_photo(real / job["source"], 512)
+        image, rec = synth.render(job, source, None, cfg)
+        assert image.size == source.size and rec["model"] == "vent-fan-v1"
+        assert rec["filter"]["passed"] and rec["filter"]["box_change"] == 0
+        assert [b["class"] for b in rec["boxes"] if b["origin"] == "synthetic"] == ["vent_cover"]
+
+
 def test_vent_shapes_do_not_get_a_conflicting_grille_prefix():
     for name in ("vent_cover", "vent_no_cover"):
         for variant in CFG["generation"]["object_variants"][name]:
