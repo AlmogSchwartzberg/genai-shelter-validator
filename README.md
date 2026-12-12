@@ -21,22 +21,9 @@ A shelter is valid only if every required object is detected and no forbidden ob
 
 ## 3. Visual abstract
 
-```mermaid
-flowchart LR
-    R["Real photos<br/>139 photos, 779 boxes"] --> A["Method A<br/>paint required objects and lookalikes into a box"]
-    R --> B["Method B<br/>AI scene edits: people, furniture, room size, room style"]
-    L["LLM attribute list<br/>(reviewed by a person)"] --> A
-    L --> B
-    A --> F["Filters: box check and Grounding-DINO"]
-    B --> F
-    F --> S["Synthetic images + YOLO labels"]
-    R --> T["Train / val / test split<br/>(test = real only)"]
-    S --> FT["Fine-tune detectors<br/>5-fold cross-validation"]
-    T --> FT
-    FT --> E["Evaluate on real test photos<br/>mAP@50, lookalike false approvals"]
-```
+![Visual abstract](Visuals/visual_abstract.png)
 
-Figures for the slides and the report are in [`Visuals/`](Visuals/).
+All figures for the slides and the report are in [`Visuals/`](Visuals/).
 
 ## 4. Datasets used or collected
 
@@ -109,7 +96,7 @@ The comparison with the synthetic setups S2 to S4 and the other detectors is not
 | Path | Purpose |
 |---|---|
 | `Slides/` | The proposal (week 5) and interim (week 9) decks, and the literature review |
-| `Visuals/` | Figures used in the slides: `eda/` (class balance and the other EDA figures), `examples/` (labeled photos with boxes), `results/` (baseline confusion matrix and predictions) |
+| `Visuals/` | The visual abstract and the figures used in the slides: `eda/` (class balance and the other EDA figures), `examples/` (labeled photos with boxes), `results/` (baseline confusion matrix and predictions) |
 | `PRD.md` | Full requirements (Hebrew) |
 | `config.yaml` | All parameters: domain, models, conditions, amounts, seed |
 | `Data/objects_table.csv` | Required objects and their lookalikes: appearance, cause, size, how to generate |
