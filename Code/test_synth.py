@@ -405,6 +405,73 @@ def test_placed_prompt_respects_surface_and_illuminated_diffuser():
     assert "crates" not in gas and "on the floor" in gas
 
 
+@pytest.mark.parametrize("with_surfaces", [False, True])
+def test_training_appearances_override_stale_variants(tmp_path, monkeypatch, with_surfaces):
+    _, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], render_vent_cover=False)
+    g = cfg["generation"]
+    old = json.loads(json.dumps(PROMPTS))
+    inputs = {}
+    if with_surfaces:
+        def sites(seg, depth, blocked, surfaces, sizes, aspect, name, edges):
+            return [([25, 25, 65, 65], surfaces[0], 2.0)]
+        monkeypatch.setattr(synth, "object_placements", sites)
+        inputs = dict(segment=lambda _: None, estimate_depth=lambda _: None)
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split, **inputs)
+    assert PROMPTS == old
+    assert set(g["object_variants"]) <= {job["cls"] for job in jobs}
+    for job in jobs:
+        name = job["cls"]
+        variant = job["attributes"]["variant"]
+        if name in g["object_variants"]:
+            assert variant in g["object_variants"][name] and variant in job["prompt"]
+            assert g["class_negative"][name] in job["negative"]
+        elif name == "drinking_water":
+            assert variant in PROMPTS["object_variants"][name]
+
+
+def test_solid_vent_cover_is_repeatable_and_resumable(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], images_per_class=1)
+    jobs = synth.plan_jobs(cfg, [r for r in ROWS if r["name"] == "vent_cover"], PROMPTS, items, split)
+    job, = jobs
+    source = synth.load_photo(real / job["source"], 512)
+    image, rec = synth.render(job, source, None, cfg)
+    assert rec["model"] == "bolted-cover-v1" and rec["placement"] == "procedural"
+    assert rec["filter"]["passed"] and rec["filter"]["box_change"] == 0
+    x, y, u, v = job["paint_boxes"][0]
+    outside = np.ones((512, 512), dtype=bool)
+    outside[y:v, x:u] = False
+    assert np.array_equal(np.asarray(image)[outside], np.asarray(source)[outside])
+    assert synth.run(cfg, tmp_path, jobs, None) == 1
+    assert Image.open(tmp_path / rec["image"]).tobytes() == image.tobytes()
+    assert synth.run(cfg, tmp_path, jobs, None) == 0
+
+
+def test_fan_styles_share_one_box_per_housing(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], vent_styles=["twin", "single"])
+    rows = [r for r in ROWS if r["name"] == "vent_cover"]
+    jobs = synth.plan_jobs(cfg, rows, PROMPTS, items, split)
+    for job, style in zip(jobs, ["twin", "single"], strict=True):
+        assert job["attributes"]["vent_style"] == style
+        (x, y, u, v), = job["paint_boxes"]
+        assert (u - x > v - y) == (style == "twin")
+        source = synth.load_photo(real / job["source"], 512)
+        image, rec = synth.render(job, source, None, cfg)
+        assert image.size == source.size and rec["model"] == "vent-fan-v1"
+        assert rec["filter"]["passed"] and rec["filter"]["box_change"] == 0
+        assert [b["class"] for b in rec["boxes"] if b["origin"] == "synthetic"] == ["vent_cover"]
+
+
+def test_vent_shapes_do_not_get_a_conflicting_grille_prefix():
+    for name in ("vent_cover", "vent_no_cover"):
+        for variant in CFG["generation"]["object_variants"][name]:
+            appearance, prompt = synth.placed_object_prompt(name, "wall", [variant], random.Random(0))
+            assert appearance == variant and prompt.startswith(variant)
+            assert "wall" in prompt
+
+
 def test_scene_prompts_express_the_edit_scope(tmp_path):
     real, items, split = setup(tmp_path)
     prompts = {**PROMPTS, "room_style": ["polished concrete floor"]}
