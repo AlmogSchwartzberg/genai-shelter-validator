@@ -435,7 +435,7 @@ def test_placed_prompt_respects_surface_and_illuminated_diffuser():
 @pytest.mark.parametrize("with_surfaces", [False, True])
 def test_training_appearances_override_stale_variants(tmp_path, monkeypatch, with_surfaces):
     _, items, split = setup(tmp_path)
-    cfg = small_cfg(scene_edits=[], render_vent_cover=False)
+    cfg = small_cfg(scene_edits=[], render_vent_cover=False, render_open_vent=False)
     g = cfg["generation"]
     old = json.loads(json.dumps(PROMPTS))
     inputs = {}
@@ -780,3 +780,17 @@ def test_a_setup_reads_the_synthetic_images_from_the_repo_folder(tmp_path):
     assert synth.synthetic_file(repo_folder, s2["synthetic"][0]["image"]) == repo_folder / "images/one.png"
     assert (drive / "splits/S2.json").exists()
     assert synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder) == s2
+
+def test_open_duct_class_only(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], images_per_class=5)
+    rows = [r for r in ROWS if r["name"] == "vent_no_cover"]
+    jobs = synth.plan_jobs(cfg, rows, PROMPTS, items, split)
+    assert {j["attributes"]["open_vent"] for j in jobs} == {"round", "side", "rect", "flange"}
+    for job in jobs:
+        source = synth.load_photo(real / job["source"], 512)
+        image, rec = synth.render(job, source, None, cfg)
+        assert rec["model"] == "open-duct-v1" and rec["filter"]["box_change"] == 0
+        x, y, u, v = job["paint_boxes"][0]
+        assert max(image.getpixel(((x + u) // 2, (y + v) // 2))) < 60
+        assert rec["boxes"][-1]["class"] == "vent_no_cover"

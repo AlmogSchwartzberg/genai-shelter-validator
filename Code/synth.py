@@ -794,6 +794,14 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                            "twin": f"two exhaust fans with visible blades in one {color} housing"}[style]
                 job["attributes"].update(variant=variant, vent_paint=color)
                 job.update(prompt=f"{variant} on the wall", negative="", model="bolted-cover-v1" if style == "plate" else "vent-fan-v1")
+            if job.get("cls") == "vent_no_cover" and g.get("render_open_vent"):
+                style = ("flange", "round", "side", "round", "rect")[k % 5]
+                variant = {"round": "open round duct with a recessed concrete lip",
+                           "flange": "dark open duct with a pale bolted rim",
+                           "side": "open circular duct viewed obliquely",
+                           "rect": "open rectangular duct with a recessed lip"}[style]
+                job["attributes"].update(variant=variant, open_vent=style)
+                job.update(prompt=f"{variant} on the wall", negative="", model="open-duct-v1")
             jobs.append(job)
         groups.append(jobs)
 
@@ -813,6 +821,8 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                     aspect = 1.65
                     lo = max(lo, scaled_px(56, size))
                     long_side = max(lo, long_side)
+            if name == "vent_no_cover" and g.get("render_open_vent"):
+                aspect = (1, 1, .77, 1, 1.85)[index % 5]
             w, h = (round(long_side * aspect), long_side) if aspect < 1 else (long_side, round(long_side / aspect))
             blocked = [b["xyxy"] for b in src["boxes"]] + src["pad"]
             surface = None
@@ -1009,6 +1019,46 @@ def continue_room_edges(canvas, mask):
     return Image.composite(guide, canvas, mask)
 
 
+def render_open_vent(canvas, box, style, seed):
+    """Recessed empty bore, with an optional metal flange. No texture across the opening."""
+    rng = random.Random(seed)
+    patch = canvas.crop(box)
+    wall = np.asarray(patch, dtype=float)
+    h, w = wall.shape[:2]
+    y, x = np.mgrid[:h, :w]
+    x, y = ((x + .5) / w - .5) * 2, ((y + .5) / h - .5) * 2
+    if style == "rect":
+        radius = np.maximum(abs(x), abs(y))
+    else:
+        radius = np.hypot(x, y)
+    light = np.clip(wall.mean() / 170, .35, 1.18)
+    noise = np.random.default_rng(seed).normal(0, 2.5, (h, w))
+    pixels = wall.copy()
+    flange = style == "flange"
+    if flange:
+        pixels[np.hypot(x - .04, y - .05) < .94] *= .48
+        metal = np.array([198, 200, 187]) * light
+        disk = radius < .93
+        pixels[disk] = metal * (1 - .10*y[disk, None] - .06*x[disk, None])
+        for angle in np.arange(8) * math.tau / 8:
+            bolt = np.hypot(x - .81*math.cos(angle), y - .81*math.sin(angle))
+            pixels[bolt < .058] = metal * 1.12
+            pixels[bolt < .044] = metal * .22
+    rim = .68 if flange else rng.uniform(.85, .95)
+    inside = radius < rim
+    # The near edge is in shadow. The opposite inside wall catches light.
+    tint = np.array(rng.choice([(22, 20, 19), (15, 18, 24), (34, 28, 23)]))
+    depth = np.clip((radius / rim - .72) / .28, 0, 1)
+    bevel = depth**2 * np.clip(.38 + .55*y + rng.choice([-.4, .4])*x, 0, 1)
+    bore = tint * light + (8*y + 4*x + 94*light*bevel)[..., None]
+    pixels[inside] = bore[inside]
+    pixels[radius < .95] += noise[radius < .95, None]
+    tile = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
+    result = canvas.copy()
+    result.paste(tile.filter(ImageFilter.GaussianBlur(max(.6, min(w, h)*.012))), box)
+    return result
+
+
 def render_vent_fan(canvas, box, attrs, seed):
     """One housing and one annotation, even for a paired exhaust unit."""
     rng = random.Random(seed)
@@ -1124,7 +1174,9 @@ def render(job, src_img, paint, cfg, segment_image=None):
     g = cfg["generation"]
     canvas, mask, keep, feather = paint_inputs(job, src_img, cfg)
     sign_text = job["attributes"].get("sign_text")
-    if job["attributes"].get("vent_style") in ("single", "twin"):
+    if "open_vent" in job["attributes"]:
+        raw = render_open_vent(canvas, job["paint_boxes"][0], job["attributes"]["open_vent"], job["seed"])
+    elif job["attributes"].get("vent_style") in ("single", "twin"):
         raw = render_vent_fan(canvas, job["paint_boxes"][0], job["attributes"], job["seed"])
     elif "vent_paint" in job["attributes"]:
         raw = render_vent_cover(canvas, job["paint_boxes"][0], job["attributes"]["vent_paint"], job["seed"])
@@ -1162,7 +1214,7 @@ def render(job, src_img, paint, cfg, segment_image=None):
            "source": f"synthetic/source_{g['image_size']}/{stem}.png", "source_real": f"real/{job['source']}", "boxes": boxes,
            "prompt": job["prompt"], "negative_prompt": job["negative"], "attributes": job["attributes"], "seed": job["seed"],
            "model": job.get("model", g["model"]),
-           "placement": "procedural" if "vent_paint" in job["attributes"] else (g["placement"] if job["method"] == "add_objects" else "inpaint"),
+           "placement": "procedural" if "vent_paint" in job["attributes"] or "open_vent" in job["attributes"] else (g["placement"] if job["method"] == "add_objects" else "inpaint"),
            "strength": job["strength"], "factor": job.get("factor"),
            "filter": {"passed": not reasons, "reasons": reasons, "box_change": round(changed, 4), "paint_change": round(paint_change, 4)}}
     # feathered edge against a visible seam; the boxes are then copied back exactly, the feather cannot reach them

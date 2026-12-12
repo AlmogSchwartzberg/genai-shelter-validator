@@ -49,6 +49,7 @@ generation:
   negative_prompt: "text, watermark, blurry, deformed, cartoon, drawing, painting"
   # Draw vent covers in a repeating sequence. Disable to use model inpainting.
   render_vent_cover: true
+  render_open_vent: true  # deterministic open ducts, false uses inpainting
   vent_styles: [plate, twin, plate, single, plate]
   # Appearance overrides based on the labeled training crops.
   object_variants:
@@ -63,15 +64,15 @@ generation:
       - "round rust red metal cover, flat sealed plate with bolts around the perimeter"
       - "solid circular steel vent cover with pale green paint and perimeter bolts"
     vent_no_cover:
-      - "deep round hole in concrete, dark black empty opening with a thin rim"
-      - "deep dark round hole in concrete, empty black circular opening"
-      - "round ventilation hole in concrete, dark empty interior, narrow gray rim"
-      - "deep rectangular hole in concrete, dark empty opening with straight edges"
+      - "open round wall duct, smooth recessed concrete lip surrounding a deep dark hollow interior"
+      - "exposed circular air passage, pale steel flange with bolt holes surrounding an empty shadowed bore"
+      - "elliptical open wall duct seen at an angle, narrow rim, deeply shaded empty interior"
+      - "wide rectangular open air passage, straight recessed concrete edges and a dark empty interior"
   class_negative:              # image models ignore "without", so the missing part goes in the negative prompt
     fire_extinguisher: "floating, cropped, upside down, duplicate tanks, long looping hose, faucet, gas cylinder, thermos"
     fake_extinguisher: "person, toy, fire extinguisher, hose, pressure gauge, nozzle, label, transparent, silver, empty floor, background only"
     vent_cover: "electrical outlet, wall switch, thermostat, clock, open duct"
-    vent_no_cover: "cover, grille, mesh, louvers, panel, fan, camera, speaker, glass, window"
+    vent_no_cover: "solid lid, grille, mesh, perforations, dots, patterned texture, gravel, louvers, fan blades, speaker, glass, window"
   aspect:                      # box width / height per class; the table only has the size range (assumed values)
     fire_extinguisher: 0.4
     fake_extinguisher: 0.4
