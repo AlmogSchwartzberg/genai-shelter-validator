@@ -1,7 +1,6 @@
 # GenAI Shelter Validator
 
 Course project for *Deep Generative Models for Visual Data* (HIT).
-We test whether synthetic images generated with Stable Diffusion improve light fine-tuning of existing Hugging Face object detection models, measured on real images only. Domain: shelters. The models detect the objects a valid shelter must contain and lookalikes that appear valid but are not. Full requirements: [PRD.md](PRD.md).
 
 ## 1. Project motivation
 
