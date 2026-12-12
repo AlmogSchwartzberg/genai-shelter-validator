@@ -756,6 +756,11 @@ def test_s4_takes_its_size_from_the_fixed_s2_even_after_more_images_were_generat
 
 
 def drop_box(coco):
+    coco["annotations"].clear()  # the image is still listed, its label is now empty
+
+
+def drop_image(coco):
+    coco["images"].clear()  # the label is gone
     coco["annotations"].clear()
 
 
@@ -763,7 +768,7 @@ def change_class(coco):
     coco["annotations"][0]["category_id"] = 1
 
 
-@pytest.mark.parametrize("break_label", [drop_box, change_class])
+@pytest.mark.parametrize("break_label", [drop_box, drop_image, change_class])
 def test_a_missing_or_changed_label_stops_a_fixed_setup(tmp_path, break_label):
     fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
     synth.load_setup(tmp_path, "S2", SPLIT)
@@ -773,6 +778,23 @@ def test_a_missing_or_changed_label_stops_a_fixed_setup(tmp_path, break_label):
     path.write_text(json.dumps(coco))
     with pytest.raises(ValueError, match="changed"):
         synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_a_missing_annotations_file_stops_a_fixed_setup(tmp_path):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    synth.load_setup(tmp_path, "S2", SPLIT)
+    (tmp_path / "synthetic/annotations.json").unlink()
+    with pytest.raises(ValueError, match="changed or are missing"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_labels_to_coco_names_the_label_without_exactly_one_image(tmp_path):
+    syn = tmp_path / "synthetic"
+    (syn / "labels").mkdir(parents=True)
+    (syn / "images/add_objects").mkdir(parents=True)
+    (syn / "labels/lonely_0001.txt").write_text("0 0.5 0.5 0.1 0.1\n")
+    with pytest.raises(ValueError, match=r"lonely_0001\.txt.*found 0"):
+        synth.labels_to_coco(syn, ["a"])
 
 
 def test_labels_to_coco_and_back_gives_the_same_yolo_text(tmp_path):

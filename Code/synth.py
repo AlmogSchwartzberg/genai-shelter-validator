@@ -363,7 +363,10 @@ def labels_to_coco(syn_dir, names):
     syn = Path(syn_dir)
     images, annotations = [], []
     for label in sorted((syn / "labels").glob("*.txt")):
-        (path,) = (syn / "images").glob(f"*/{label.stem}.png")
+        found = list((syn / "images").glob(f"*/{label.stem}.png"))
+        if len(found) != 1:
+            raise ValueError(f"{label.name}: expected one images/<folder>/{label.stem}.png, found {len(found)}")
+        path = found[0]
         with Image.open(path) as im:
             w, h = im.size
         images.append({"id": len(images), "file_name": path.relative_to(syn).as_posix(), "width": w, "height": h})
