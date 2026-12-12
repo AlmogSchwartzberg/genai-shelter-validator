@@ -129,9 +129,10 @@ The real photos live in the repo, in `Data/real/` (`real_dir` in `config.yaml`),
 
 Course project at HIT, *Deep Generative Models for Visual Data*. Team of 4 students:
 
-- Almog Schwartzberg
 - Shai Cohen
-- (two more members: add names)
+- Gavriel Agibaev
+- Eliad Bicher
+- Almog Schwartzberg
 
 ---
 
