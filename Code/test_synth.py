@@ -674,16 +674,20 @@ def fake_synthetic(root, records):
     """records: (id, method, source photo, autolabel status), laid out like 01_generate + autolabel write them."""
     syn = root / "synthetic"
     (syn / "images").mkdir(parents=True, exist_ok=True)
-    (syn / "labels").mkdir(exist_ok=True)
+    coco_path = syn / "annotations.json"
+    coco = json.loads(coco_path.read_text()) if coco_path.exists() else {"images": [], "annotations": [], "categories": []}
     for ident, method, source, status in records:
         image = f"synthetic/images/{ident}.png"
         (root / image).write_bytes(ident.encode())
-        if status == "ok":
-            (syn / "labels" / f"{ident}.txt").write_text("0 0.5 0.5 0.1 0.1\n")
+        if status == "ok":  # one box, "0 0.5 0.5 0.1 0.1" in YOLO
+            n = len(coco["images"])
+            coco["images"].append({"id": n, "file_name": f"images/{ident}.png", "width": 100, "height": 100})
+            coco["annotations"].append({"id": n, "image_id": n, "category_id": 0, "bbox": [45, 45, 10, 10], "area": 100, "iscrowd": 0})
         for name, row in (("metadata", {"image": image, "method": method, "source_real": f"real/{source}"}),
                           ("autolabel", {"image": image, "status": status})):
             with open(syn / f"{name}.jsonl", "a") as f:
                 f.write(json.dumps(row) + "\n")
+    coco_path.write_text(json.dumps(coco))
 
 
 SPLIT = {"train": ["a.jpg", "b.jpg"], "val": ["c.jpg"], "test": ["t.jpg"]}
@@ -751,13 +755,38 @@ def test_s4_takes_its_size_from_the_fixed_s2_even_after_more_images_were_generat
     assert images(synth.load_setup(tmp_path, "S4", SPLIT)) == ["add"] * 2 + ["edi"] * 3
 
 
-@pytest.mark.parametrize("break_label", [lambda p: p.unlink(), lambda p: p.write_text("1 0.5 0.5 0.1 0.1\n")])
+def drop_box(coco):
+    coco["annotations"].clear()
+
+
+def change_class(coco):
+    coco["annotations"][0]["category_id"] = 1
+
+
+@pytest.mark.parametrize("break_label", [drop_box, change_class])
 def test_a_missing_or_changed_label_stops_a_fixed_setup(tmp_path, break_label):
     fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
     synth.load_setup(tmp_path, "S2", SPLIT)
-    break_label(tmp_path / "synthetic/labels/one.txt")
+    path = tmp_path / "synthetic/annotations.json"
+    coco = json.loads(path.read_text())
+    break_label(coco)
+    path.write_text(json.dumps(coco))
     with pytest.raises(ValueError, match="changed"):
         synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_labels_to_coco_and_back_gives_the_same_yolo_text(tmp_path):
+    syn = tmp_path / "synthetic"
+    (syn / "images/add_objects").mkdir(parents=True)
+    (syn / "labels").mkdir()
+    text = "2 0.349531 0.167708 0.083021 0.135208\n7 0.593750 0.548958 0.029167 0.058333\n"
+    Image.new("RGB", (960, 960)).save(syn / "images/add_objects/x_0001.png")
+    (syn / "labels/x_0001.txt").write_text(text)
+    synth.labels_to_coco(syn, ["a", "b", "c"])
+    coco = json.loads((syn / "annotations.json").read_text())
+    assert coco["images"][0]["file_name"] == "images/add_objects/x_0001.png" and len(coco["annotations"]) == 2
+    assert synth.synthetic_labels(syn) == {"x_0001": text}
+    assert synth.synthetic_labels(tmp_path / "nothing") == {}
 
 
 def test_a_setup_is_not_fixed_before_it_is_confirmed(tmp_path):
