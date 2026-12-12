@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from autolabel import to_yolo
+from autolabel import read_yolo, to_yolo
 
 EDITS = ("add_people", "add_furniture", "room_size", "room_style")
 # Region sizes for people / furniture at 512 px: (width range, height range, how many). Assumed values.
@@ -357,6 +357,41 @@ def make_folds(real_dir, items, split, names, k, seed, near_bits=6, manual_group
 SETUPS = {"S1": [], "S2": ["add_objects"], "S3": ["scene_edits"], "S4": ["add_objects", "scene_edits"]}
 
 
+def labels_to_coco(syn_dir, names):
+    """syn_dir/labels/*.txt (YOLO, what autolabel.py writes) + syn_dir/images/ -> syn_dir/annotations.json (COCO, pixels), so the
+    repo keeps one file instead of one .txt per image. The class id stays the YOLO id. Run it once, then delete labels/."""
+    syn = Path(syn_dir)
+    images, annotations = [], []
+    for label in sorted((syn / "labels").glob("*.txt")):
+        found = list((syn / "images").glob(f"*/{label.stem}.png"))
+        if len(found) != 1:
+            raise ValueError(f"{label.name}: expected one images/<folder>/{label.stem}.png, found {len(found)}")
+        path = found[0]
+        with Image.open(path) as im:
+            w, h = im.size
+        images.append({"id": len(images), "file_name": path.relative_to(syn).as_posix(), "width": w, "height": h})
+        for cid, (xc, yc, bw, bh) in read_yolo(label):
+            box = [round(v, 6) for v in ((xc - bw / 2) * w, (yc - bh / 2) * h, bw * w, bh * h)]
+            annotations.append({"id": len(annotations), "image_id": images[-1]["id"], "category_id": cid,
+                                "bbox": box, "area": round(box[2] * box[3], 6), "iscrowd": 0})
+    coco = {"images": images, "annotations": annotations, "categories": [{"id": i, "name": n} for i, n in enumerate(names)]}
+    (syn / "annotations.json").write_text(json.dumps(coco), encoding="utf-8")
+
+
+def synthetic_labels(syn_dir):
+    """syn_dir/annotations.json -> {image stem: YOLO label text}, the text autolabel.py wrote. {} when there is no file (S1)."""
+    path = Path(syn_dir) / "annotations.json"
+    if not path.exists():
+        return {}
+    coco = json.loads(path.read_text(encoding="utf-8"))
+    lines = defaultdict(list)
+    size = {im["id"]: (im["width"], im["height"]) for im in coco["images"]}
+    for a in coco["annotations"]:
+        x, y, w, h = a["bbox"]
+        lines[a["image_id"]].append(to_yolo(a["category_id"], (x, y, x + w, y + h), *size[a["image_id"]]) + "\n")
+    return {Path(im["file_name"]).stem: "".join(lines[im["id"]]) for im in coco["images"]}
+
+
 def synthetic_file(synthetic_dir, image):
     """Where a metadata path ("synthetic/images/<id>.png") is inside the folder that holds the synthetic data."""
     return Path(synthetic_dir) / image.removeprefix("synthetic/")
@@ -379,13 +414,14 @@ def load_setup(root, name, split, confirm=None, synthetic_dir=None):
     syn = Path(synthetic_dir) if synthetic_dir else root / "synthetic"
     digest = lambda file: hashlib.md5(file.read_bytes()).hexdigest() if file.exists() else None
     picture = lambda image: synthetic_file(syn, image)
-    label = lambda image: syn / "labels" / f"{Path(image).stem}.txt"
+    texts = synthetic_labels(syn)  # the labels live in annotations.json, one entry per image
+    label = lambda image: hashlib.md5(texts[Path(image).stem].encode()).hexdigest() if Path(image).stem in texts else None
     if path.exists():
         setup = json.loads(path.read_text(encoding="utf-8"))
         if any(setup[p] != split[p] for p in parts):
             raise ValueError(f"{path} was made with another split of the real photos. Delete it to build it again")
         changed = [s["image"] for s in setup["synthetic"]
-                   if (digest(picture(s["image"])), digest(label(s["image"]))) != (s["md5"], s["label_md5"])]
+                   if (digest(picture(s["image"])), label(s["image"])) != (s["md5"], s["label_md5"])]
         if changed:
             raise ValueError(f"{len(changed)} synthetic images or labels of {path} changed or are missing, e.g. {changed[:3]}. Delete it to build it again")
         return setup
@@ -403,14 +439,14 @@ def load_setup(root, name, split, confirm=None, synthetic_dir=None):
             records = random.Random(0).sample(added, want[0]) + random.Random(0).sample(edited, want[1])
         if not records:
             raise ValueError(f"{name}: no verified synthetic images in {syn}. It needs metadata.jsonl, autolabel.jsonl, "
-                             "images/ and labels/ from a generation run")
+                             "images/ and annotations.json from a generation run")
         split_of = {f: "train" for f in split["train"]}
         leaked = [r["image"] for r in records if source_part(r["source_real"], split_of) != "train"]
         if leaked:
             raise ValueError(f"{len(leaked)} synthetic images were built from a photo that is not in train, e.g. {leaked[:3]}. "
                              f"Delete {syn} and generate again")
         synthetic = [{"image": r["image"], "source": r["source_real"], "md5": digest(picture(r["image"])),
-                      "label_md5": digest(label(r["image"]))} for r in records]
+                      "label_md5": label(r["image"])} for r in records]
         incomplete = [s["image"] for s in synthetic if not (s["md5"] and s["label_md5"])]
         if incomplete:
             raise ValueError(f"{len(incomplete)} synthetic images have no image or label file, e.g. {incomplete[:3]}")
