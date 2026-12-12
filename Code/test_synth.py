@@ -47,7 +47,7 @@ def stub(leak=False):
 
 def small_cfg(**gen):
     cfg = json.loads(json.dumps(CFG))
-    cfg["generation"].update({"images_per_class": 2, "images_per_edit_type": 2, "overshoot": 1.0, "exclude_classes": [], **gen})
+    cfg["generation"].update({"image_size": 512, "images_per_class": 2, "images_per_edit_type": 2, "overshoot": 1.0, "exclude_classes": [], **gen})
     return cfg
 
 
@@ -123,6 +123,32 @@ def test_run_resume_contract_and_protected_boxes(tmp_path):
     assert cov["per_class"]["gas_cylinder"] == 2 and cov["per_edit_type"] == {e: 2 for e in synth.EDITS}
 
 
+def test_native_960_generation_and_resolution_guard(tmp_path):
+    real, _, split = setup(tmp_path)
+    cfg = small_cfg(image_size=960, images_per_class=1, images_per_edit_type=1)
+    items = synth.load_real(real, NAMES, 960)
+    assert items[0]["boxes"][0]["xyxy"] == [480, 480, 576, 660]
+    assert items[0]["pad"] == [[0, 0, 960, 120], [0, 840, 960, 960]]
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
+    for job in jobs:
+        if job["method"] == "add_objects":
+            (x, y, u, v), = job["paint_boxes"]
+            lo, hi = synth.size_range(ROWS[NAMES.index(job["cls"])])
+            assert round(lo * 1.875) <= max(u - x, v - y) <= round(hi * 1.875)
+        source = synth.load_photo(real / job["source"], 960)
+        canvas, mask, _, feather = synth.paint_inputs(job, source, cfg)
+        assert canvas.size == mask.size == (960, 960)
+        assert feather == (22 if job["edit_type"] == "room_size" else 4)
+    synth.run(cfg, tmp_path, jobs[:1], stub())
+    rec = synth.read_jsonl(tmp_path / "synthetic/metadata.jsonl")[0]
+    assert rec["source"].startswith("synthetic/source_960/")
+    for key in ("image", "source"):
+        with Image.open(tmp_path / rec[key]) as im:
+            assert im.size == (960, 960)
+    with pytest.raises(RuntimeError, match="resolution"):
+        synth.run(small_cfg(), tmp_path, jobs[:1], stub())
+
+
 def test_room_size_remaps_boxes(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg(scene_edits=["room_size"], room_scale_factors=[2.0])
@@ -163,7 +189,7 @@ def test_guided_widening_keeps_top_and_bottom_letterbox_outside_the_mask():
     source = Image.new("RGB", (512, 512), (70, 100, 130))
     job = {"edit_type": "room_size", "factor": 1.3, "strength": 0.67, "source_boxes": [],
            "pad": [[0, 0, 512, 64], [0, 448, 512, 512]]}
-    canvas, mask, _, _ = synth.paint_inputs(job, source, CFG)
+    canvas, mask, _, _ = synth.paint_inputs(job, source, small_cfg())
     assert canvas.getpixel((256, 0)) == synth.PAD_GRAY
     assert mask.getpixel((256, 0)) == 0
     assert mask.getpixel((0, 256)) == 255
@@ -344,8 +370,9 @@ def test_inpaint_is_called_with_the_mask_crop(monkeypatch):
     monkeypatch.setitem(sys.modules, "torch", torch)
     monkeypatch.setitem(sys.modules, "diffusers", SimpleNamespace(AutoPipelineForInpainting=Pipe, **dict.fromkeys(names)))
     job = {"method": "add_objects", "prompt": "p", "negative": "n", "seed": 1, "strength": 1.0}
-    synth.make_painter(CFG)(Image.new("RGB", (512, 512)), Image.new("L", (512, 512), 255), job)
-    assert seen["padding_mask_crop"] == 32
+    synth.make_painter(CFG)(Image.new("RGB", (960, 960)), Image.new("L", (960, 960), 255), job)
+    assert seen["padding_mask_crop"] == 60
+    assert seen["height"] == seen["width"] == 960
 
 
 def test_photos_are_fitted_not_stretched(tmp_path):
@@ -408,7 +435,7 @@ def test_placed_prompt_respects_surface_and_illuminated_diffuser():
 @pytest.mark.parametrize("with_surfaces", [False, True])
 def test_training_appearances_override_stale_variants(tmp_path, monkeypatch, with_surfaces):
     _, items, split = setup(tmp_path)
-    cfg = small_cfg(scene_edits=[], render_vent_cover=False)
+    cfg = small_cfg(scene_edits=[], render_vent_cover=False, render_open_vent=False)
     g = cfg["generation"]
     old = json.loads(json.dumps(PROMPTS))
     inputs = {}
@@ -753,3 +780,17 @@ def test_a_setup_reads_the_synthetic_images_from_the_repo_folder(tmp_path):
     assert synth.synthetic_file(repo_folder, s2["synthetic"][0]["image"]) == repo_folder / "images/one.png"
     assert (drive / "splits/S2.json").exists()
     assert synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder) == s2
+
+def test_open_duct_class_only(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], images_per_class=5)
+    rows = [r for r in ROWS if r["name"] == "vent_no_cover"]
+    jobs = synth.plan_jobs(cfg, rows, PROMPTS, items, split)
+    assert {j["attributes"]["open_vent"] for j in jobs} == {"round", "side", "rect", "flange"}
+    for job in jobs:
+        source = synth.load_photo(real / job["source"], 512)
+        image, rec = synth.render(job, source, None, cfg)
+        assert rec["model"] == "open-duct-v1" and rec["filter"]["box_change"] == 0
+        x, y, u, v = job["paint_boxes"][0]
+        assert max(image.getpixel(((x + u) // 2, (y + v) // 2))) < 60
+        assert rec["boxes"][-1]["class"] == "vent_no_cover"

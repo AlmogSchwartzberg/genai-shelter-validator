@@ -173,15 +173,17 @@ Each team member works on their own branch and opens a PR to `dev`. Keep each no
 
 ## Synthetic data format
 
-Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/real/` in the repo (`*.jpg` and `annotations.json`, COCO, boxes drawn by the team in Roboflow, class names as in `Data/objects_table.csv`); notebook 01 creates `real/split.json` once (seed 42, `train` / `val` / `test` lists of file names). Generation starts only from `train`. Photos are fitted into 512x512 without stretching (gray 114 padding, like YOLO letterboxing); boxes are shifted and scaled with the photo, and nothing is painted in the padding. `annotations.json` must give each photo's true width and height.
+Use a fresh output root when switching resolution. The object table, mask margins and EDA comparisons use a 512 px reference scale. Generation scales those lengths to the configured canvas.
+
+Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/real/` in the repo (`*.jpg` and `annotations.json`, COCO, boxes drawn by the team in Roboflow, class names as in `Data/objects_table.csv`); notebook 01 creates `real/split.json` once (seed 42, `train` / `val` / `test` lists of file names). Generation starts only from `train`. Photos are fitted into 960x960 without stretching (gray 114 padding, like YOLO letterboxing); boxes are shifted and scaled with the photo, and nothing is painted in the padding. `annotations.json` must give each photo's true width and height.
 
 | Path | Content |
 |---|---|
-| `synthetic/images/add_objects/<id>.png` | Generated image with an added object, 512x512. Dropped images stay here too |
+| `synthetic/images/add_objects/<id>.png` | Generated image with an added object, 960x960. Dropped images stay here too |
 | `synthetic/images/room_changes/<id>.png` | Generated image with a scene edit |
 | `synthetic/metadata.jsonl` | One JSON per image that **passed** the generation filter |
 | `synthetic/rejected.jsonl` | Same record for images the filter dropped; the reason is in `filter.reasons` |
-| `synthetic/source_512/` | The real photo each image started from, fitted to 512x512 (file name `<stem>_<hash of the path>.png`) |
+| `synthetic/source_960/` | The real photo each image started from, fitted to 960x960 (file name `<stem>_<hash of the path>.png`) |
 | `synthetic/prompts.json` | Working copy of the attribute list |
 
 Class id = row order of `Data/objects_table.csv`, starting at 0. Ids look like `fire_extinguisher_0007` (method `add_objects`) or `add_people_0012` (method `scene_edits`).
@@ -189,7 +191,7 @@ Class id = row order of `Data/objects_table.csv`, starting at 0. Ids look like `
 ```json
 {"id": "fake_extinguisher_0003", "image": "synthetic/images/add_objects/fake_extinguisher_0003.png",
  "method": "add_objects", "edit_type": null,
- "source": "synthetic/source_512/p12.png", "source_real": "real/p12.jpg",
+ "source": "synthetic/source_960/p12.png", "source_real": "real/p12.jpg",
  "boxes": [{"class": "fire_extinguisher", "xyxy": [256.0, 256.0, 307.2, 384.0], "origin": "source"},
            {"class": "fake_extinguisher", "xyxy": [40, 300, 96, 440], "origin": "synthetic"}],
  "prompt": "...", "negative_prompt": "...", "attributes": {"variant": "...", "shelter_type": "...", "lighting": "..."},
