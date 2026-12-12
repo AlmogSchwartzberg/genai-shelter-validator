@@ -393,6 +393,28 @@ def test_scene_edits_get_the_class_negative_prompt_and_prompts_are_checked(tmp_p
     assert len(warn) == 1 and "unlabeled class" in warn[0]
 
 
+def test_curated_variants_give_every_placed_class_at_least_three_appearances():
+    variants = CFG["generation"]["object_variants"]
+    for name in ("fire_extinguisher", "fake_extinguisher", "light_fixture"):
+        assert len(set(variants[name])) >= 3, name
+    assert all("red" in v for v in variants["fake_extinguisher"])  # the colour check needs a red decoy
+    assert all("ceiling" in v for v in variants["light_fixture"])
+    for name, surfaces in (("fire_extinguisher", ("wall", "floor")), ("fake_extinguisher", ("floor",))):
+        for surface in surfaces:  # no variant is dropped as incompatible with the support, and each fits the CLIP limit
+            _, prompt = synth.placed_object_prompt(name, surface, variants[name], random.Random(1))
+            assert len(prompt.split()) < 50
+        kept = {synth.placed_object_prompt(name, surface, variants[name], random.Random(s))[0]
+                for surface in surfaces for s in range(60)}
+        assert len(kept) >= 3, name
+
+
+def test_light_fixture_picks_ceiling_variants_only():
+    variants = CFG["generation"]["object_variants"]["light_fixture"] + ["wall sconce", "hanging ceiling lamp"]
+    picked = {synth.placed_object_prompt("light_fixture", "ceiling", variants, random.Random(s))[0] for s in range(80)}
+    assert len(picked) == len(CFG["generation"]["object_variants"]["light_fixture"])
+    assert not any("sconce" in p or "hanging" in p for p in picked)
+
+
 def test_placed_prompt_respects_surface_and_illuminated_diffuser():
     rng = random.Random(42)
     _, light = synth.placed_object_prompt("light_fixture", "ceiling", ["wall sconce"], rng)
