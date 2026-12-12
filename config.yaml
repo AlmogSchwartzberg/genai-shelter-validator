@@ -56,8 +56,20 @@ generation:
     fire_extinguisher:
       - "bright red fire extinguisher, tall red steel tank with a small white label, squeeze lever and a short hose clipped to its side"
       - "red fire extinguisher with a printed instruction sticker on the front of the red cylinder, metal lever and short black hose along one side"
-    fake_extinguisher:
+      - "red CO2 fire extinguisher with a black flared horn nozzle, short black hose and a white label on the red tank"
+      - "compact red fire extinguisher with a round pressure gauge at the top, black squeeze handle and a short hose clipped to its side"
+      - "large red fire extinguisher with a yellow and white printed label, metal carry handle and a black hose coiled along the side"
+    fake_extinguisher:   # decoys must be clearly red: min_red_fraction in autolabel rejects black or gray ones
       - "bright red thermos flask with a black screw cap, plain matte red cylindrical body, black carrying loop"
+      - "plain glossy red metal canister with a smooth rounded dome top and a small black cap, unmarked bright red paint"
+      - "bright red painted steel decoy cylinder with a smooth dome top, black rubber base ring and uniform red paint"
+      - "tall bright red metal bottle with a flat base, black plastic screw cap and a smooth plain red surface"
+    light_fixture:       # only ceiling lights are used (placed_object_prompt); shapes fit the 1.2 box aspect below
+      - "rectangular flush-mounted ceiling light with a bright illuminated white diffuser and a thin visible metal frame"
+      - "square LED ceiling panel light with a bright glowing white diffuser and a slim aluminium frame"
+      - "round flush-mounted ceiling lamp with a bright illuminated white glass dome and a thin metal rim"
+      - "caged bulkhead ceiling light, glowing white bulb inside a rugged metal wire guard on a white base"
+      - "rectangular surface-mounted ceiling light with a glowing white acrylic cover and visible screws at the corners"
     vent_cover:
       - "round industrial steel access hatch, flat solid metal disc bolted shut, gray paint"
       - "round white metal vent cover, flat closed circular lid secured with screws around its edge"
@@ -71,6 +83,7 @@ generation:
   class_negative:              # image models ignore "without", so the missing part goes in the negative prompt
     fire_extinguisher: "floating, cropped, upside down, duplicate tanks, long looping hose, faucet, gas cylinder, thermos"
     fake_extinguisher: "person, toy, fire extinguisher, hose, pressure gauge, nozzle, label, transparent, silver, empty floor, background only"
+    light_fixture: "wall sconce, floor lamp, table lamp, chandelier, hanging pendant lamp"
     vent_cover: "electrical outlet, wall switch, thermostat, clock, open duct"
     vent_no_cover: "solid lid, grille, mesh, perforations, dots, patterned texture, gravel, louvers, fan blades, speaker, glass, window"
   aspect:                      # box width / height per class; the table only has the size range (assumed values)
@@ -114,8 +127,11 @@ autolabel:             # Code/autolabel.py: verify generated boxes with a zero-s
       - fire extinguisher. gas cylinder. mirror. picture frame. ventilation opening. sign. ceiling light. water bottle
     room_style: *scene_extra_prompts
   refine: false        # true = keep the detector's box instead of the generated one (clipped to the image). Decide on the pilot: the generated box is often looser than the object
+  min_red_fraction:    # reject an image if less than this share of the painted box is red. The detector does not check colour; the generator sometimes paints a black or gray decoy (calibrated on 107 decoy images: below 0.2 is black or gray with red trim)
+    fake_extinguisher: 0.25
   prompts:             # detector phrase per class. A lookalike without its own phrase reuses the phrase of the object it imitates
     fire_extinguisher: fire extinguisher
+    fake_extinguisher: red thermos   # the decoy is a red flask: with the extinguisher phrase the detector rejected 98 of 107
     vent_cover: ventilation opening
     shelter_sign: sign
     light_fixture: ceiling light

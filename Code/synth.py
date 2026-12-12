@@ -471,7 +471,11 @@ def style_surfaces(style):
 def placed_object_prompt(name, surface, variants, rng):
     """Use an appearance compatible with the selected support and anchor it explicitly."""
     if name == "light_fixture":
-        appearance = "rectangular flush-mounted ceiling light with a bright illuminated white diffuser and a thin visible metal frame"
+        # only curated ceiling-light phrases are used: the free attribute list may hold wall sconces or lamps
+        ceiling = [v for v in variants if re.search(r"\bceiling\b", v, re.I)
+                   and not re.search(r"\b(?:wall|sconce|floor|table|desk|pendant|hanging)\b", v, re.I)]
+        appearance = rng.choice(ceiling) if ceiling else \
+            "rectangular flush-mounted ceiling light with a bright illuminated white diffuser and a thin visible metal frame"
         return appearance, f"{appearance}, realistic photo"
     if name in ("shelter_sign", "wrong_sign"):
         lettering = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
