@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load(open(REPO / "config.yaml"))
 ROWS = synth.load_objects(REPO / "Data/objects_table.csv")
 NAMES = [r["name"] for r in ROWS]
-PROMPTS = {"reviewed": True, **{k: [f"{k} one", f"{k} two"] for k in synth.PROMPT_LISTS},
+PROMPTS = {**{k: [f"{k} one", f"{k} two"] for k in synth.PROMPT_LISTS},
          "object_variants": {n: [f"{n} variant a", f"{n} variant b"] for n in NAMES}}
 
 
@@ -89,15 +89,16 @@ def test_plan_is_deterministic_extendable_and_keeps_free_of_existing_boxes(tmp_p
     assert "hose" in fake["negative"]
 
 
-def test_unreviewed_prompts_stop_generation(tmp_path):
-    path = tmp_path / "prompts.json"
-    with pytest.raises(FileNotFoundError):
-        synth.load_prompts(path, NAMES)
-    json.dump({**PROMPTS, "reviewed": False}, open(path, "w"))
-    with pytest.raises(RuntimeError):
-        synth.load_prompts(path, NAMES)
-    json.dump(PROMPTS, open(path, "w"))
-    assert synth.load_prompts(path, NAMES)["reviewed"] is True
+def test_prompts_come_from_the_config_and_are_checked():
+    prompts = synth.load_prompts(CFG, NAMES)
+    assert prompts is CFG["prompts"] and synth.validate_prompts(prompts, NAMES) == []  # the committed prompts have no warnings
+    with pytest.raises(ValueError, match="no `prompts` section"):
+        synth.load_prompts({}, NAMES)
+    with pytest.raises(ValueError, match="lighting"):
+        synth.load_prompts({"prompts": {**prompts, "lighting": []}}, NAMES)
+    no_gas = {k: v for k, v in prompts["object_variants"].items() if k != "gas_cylinder"}
+    with pytest.raises(ValueError, match="gas_cylinder"):
+        synth.load_prompts({"prompts": {**prompts, "object_variants": no_gas}}, NAMES)
     assert synth.validate_prompts({**PROMPTS, "lighting": ["dim, no windows"]}, NAMES) == ["lighting: 'dim, no windows'"]
 
 
@@ -394,7 +395,7 @@ def test_scene_edits_get_the_class_negative_prompt_and_prompts_are_checked(tmp_p
 
 
 def test_curated_variants_give_every_placed_class_at_least_three_appearances():
-    variants = CFG["generation"]["object_variants"]
+    variants = CFG["prompts"]["object_variants"]
     for name in ("fire_extinguisher", "fake_extinguisher", "light_fixture"):
         assert len(set(variants[name])) >= 3, name
     assert all("red" in v for v in variants["fake_extinguisher"])  # the colour check needs a red decoy
@@ -409,9 +410,9 @@ def test_curated_variants_give_every_placed_class_at_least_three_appearances():
 
 
 def test_light_fixture_picks_ceiling_variants_only():
-    variants = CFG["generation"]["object_variants"]["light_fixture"] + ["wall sconce", "hanging ceiling lamp"]
+    variants = CFG["prompts"]["object_variants"]["light_fixture"] + ["wall sconce", "hanging ceiling lamp"]
     picked = {synth.placed_object_prompt("light_fixture", "ceiling", variants, random.Random(s))[0] for s in range(80)}
-    assert len(picked) == len(CFG["generation"]["object_variants"]["light_fixture"])
+    assert len(picked) == len(CFG["prompts"]["object_variants"]["light_fixture"])
     assert not any("sconce" in p or "hanging" in p for p in picked)
 
 
@@ -428,28 +429,25 @@ def test_placed_prompt_respects_surface_and_illuminated_diffuser():
 
 
 @pytest.mark.parametrize("with_surfaces", [False, True])
-def test_training_appearances_override_stale_variants(tmp_path, monkeypatch, with_surfaces):
+def test_jobs_use_the_config_variants(tmp_path, monkeypatch, with_surfaces):
     _, items, split = setup(tmp_path)
     cfg = small_cfg(scene_edits=[], render_vent_cover=False)
-    g = cfg["generation"]
-    old = json.loads(json.dumps(PROMPTS))
+    g, variants = cfg["generation"], CFG["prompts"]["object_variants"]
     inputs = {}
     if with_surfaces:
         def sites(seg, depth, blocked, surfaces, sizes, aspect, name, edges):
             return [([25, 25, 65, 65], surfaces[0], 2.0)]
         monkeypatch.setattr(synth, "object_placements", sites)
         inputs = dict(segment=lambda _: None, estimate_depth=lambda _: None)
-    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split, **inputs)
-    assert PROMPTS == old
-    assert set(g["object_variants"]) <= {job["cls"] for job in jobs}
+    jobs = synth.plan_jobs(cfg, ROWS, CFG["prompts"], items, split, **inputs)
+    assert {r["name"] for r in ROWS} - set(g.get("exclude_classes", [])) <= {job["cls"] for job in jobs}
     for job in jobs:
-        name = job["cls"]
-        variant = job["attributes"]["variant"]
-        if name in g["object_variants"]:
-            assert variant in g["object_variants"][name] and variant in job["prompt"]
+        name, variant = job["cls"], job["attributes"]["variant"]
+        if name in ("shelter_sign", "wrong_sign") and with_surfaces:
+            continue  # signs are drawn from a fixed phrase with their lettering, not from the variants
+        assert any(v.startswith(variant) for v in variants[name])  # a placed object keeps the part before "resting on..."
+        if name in ("fire_extinguisher", "fake_extinguisher", "vent_cover", "vent_no_cover"):
             assert g["class_negative"][name] in job["negative"]
-        elif name == "drinking_water":
-            assert variant in PROMPTS["object_variants"][name]
 
 
 def test_solid_vent_cover_is_repeatable_and_resumable(tmp_path):
@@ -488,7 +486,7 @@ def test_fan_styles_share_one_box_per_housing(tmp_path):
 
 def test_vent_shapes_do_not_get_a_conflicting_grille_prefix():
     for name in ("vent_cover", "vent_no_cover"):
-        for variant in CFG["generation"]["object_variants"][name]:
+        for variant in CFG["prompts"]["object_variants"][name]:
             appearance, prompt = synth.placed_object_prompt(name, "wall", [variant], random.Random(0))
             assert appearance == variant and prompt.startswith(variant)
             assert "wall" in prompt
@@ -520,16 +518,6 @@ def test_split_is_validated(tmp_path):
     json.dump({**split, "test": ["nope.jpg"]}, open(real / "split.json", "w"))
     with pytest.raises(ValueError, match="nope.jpg"):
         synth.load_split(real, items, 42)
-
-
-def test_llm_cannot_approve_its_own_list(tmp_path, monkeypatch):
-    import sys, types
-    reply = json.dumps({**{k: ["x"] for k in synth.PROMPT_LISTS}, "object_variants": {n: ["v"] for n in NAMES}, "reviewed": True})
-    fake = types.SimpleNamespace(OpenAI=lambda **kw: types.SimpleNamespace(chat=types.SimpleNamespace(completions=types.SimpleNamespace(
-        create=lambda **kw: types.SimpleNamespace(choices=[types.SimpleNamespace(message=types.SimpleNamespace(content=reply))])))))
-    monkeypatch.setitem(sys.modules, "openai", fake)
-    prompts, _ = synth.generate_prompts(CFG, ROWS, "key")
-    assert prompts["reviewed"] is False
 
 
 def test_resume_survives_a_cut_line_and_refuses_changed_runs(tmp_path):
@@ -573,18 +561,6 @@ def test_source_copies_of_a_b_and_a_underscore_b_do_not_collide(tmp_path):
                        "paint_boxes": [[300, 300, 340, 400]], "prompt": "p", "negative": "n", "attributes": {}, "seed": 1, "strength": 1.0}
     rec = lambda src: synth.render(job(src), Image.new("RGB", (512, 512), "gray"), stub(), cfg)[1]["source"]
     assert rec("a/b.jpg") != rec("a_b.jpg")
-
-
-def test_load_env(tmp_path, monkeypatch):
-    f = tmp_path / ".env"
-    f.write_text("# comment\nOPENAI_API_KEY=\"sk-test\"\nexport OTHER = x y\nKEPT=new\n")
-    monkeypatch.setenv("KEPT", "old")
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OTHER", raising=False)
-    synth.load_env(f)
-    synth.load_env(tmp_path / "missing.env")
-    import os
-    assert (os.environ["OPENAI_API_KEY"], os.environ["OTHER"], os.environ["KEPT"]) == ("sk-test", "x y", "old")
 
 
 def test_real_boxes_that_are_empty_or_outside_the_photo_stop_the_run(tmp_path):

@@ -3,7 +3,6 @@ diffusers
 ipykernel
 matplotlib
 nbclient
-openai
 pandas
 pytest
 PyYAML

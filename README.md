@@ -36,7 +36,7 @@ The classes are unbalanced (the fire extinguisher and its lookalike have the few
 
 ## 5. Data augmentation and generation methods
 
-- **LLM attribute list:** an LLM (Gemini) writes variants, shelter types and lighting phrases for the prompts. A person reviews the list and sets `"reviewed": true` before anything is generated.
+- **Prompts:** written by hand in the `prompts` section of `config.yaml`: shelter types, lighting, scene-edit lists and several looks for each object (`object_variants`). No LLM is used.
 - **Method A, add objects:** Stable Diffusion inpainting paints a required object or a lookalike into a box on a real photo. Placement can use plain inpainting, ControlNet or GLIGEN (`generation.placement`).
 - **Method B, scene edits:** AI edits that keep the real boxes protected: add people, add furniture, change room size (outpainting), change room style.
 - **Filters:** a generation-time check (protected pixels unchanged, image not blank, painted area changed) and `Code/autolabel.py`, which verifies each generated box with Grounding-DINO.
@@ -62,7 +62,6 @@ Baseline predictions on a test photo (green: ground truth, red: prediction with 
 |---|---|
 | Generation (A and B) | `stable-diffusion-v1-5/stable-diffusion-inpainting`, with ControlNet (`lllyasviel/control_v11p_sd15_inpaint`) or GLIGEN (`masterful/gligen-1-4-inpainting-text-box`) as options |
 | Scene understanding | SegFormer (`nvidia/segformer-b2-finetuned-ade-512-512`) for surfaces, Depth Anything V2 for depth |
-| Attribute list | Gemini (`gemini-3.8-flash`) through an OpenAI-compatible API |
 | Box verification | Grounding-DINO (`IDEA-Research/grounding-dino-tiny`) |
 | Detectors | YOLOv8s (Ultralytics, implemented), RT-DETR (`PekingU/rtdetr_r50vd`, Transformer, planned), Faster R-CNN (planned) |
 
@@ -100,9 +99,8 @@ The comparison with the synthetic setups S2 to S4 and the other detectors is not
 | `config.yaml` | All parameters: domain, models, conditions, amounts, seed |
 | `Data/objects_table.csv` | Required objects and their lookalikes: appearance, cause, size, how to generate |
 | `Code/00_environment_check.ipynb` | Checks GPU, packages, Drive, generation and detection |
-| `Code/01_generate.ipynb` | Generate synthetic images (attribute list from an LLM, method A, method B) |
+| `Code/01_generate.ipynb` | Generate synthetic images (prompts from `config.yaml`, method A, method B) |
 | `Code/synth.py` | Generation logic used by notebook 01 (test: `pytest Code/test_synth.py`, no GPU needed) |
-| `Data/prompts.json` | The approved LLM attribute list, committed after the team reviewed it (not committed yet: the reviewed copy is still only in Drive). Notebook 01 works on `synthetic/prompts.json` in Drive and refuses to generate until a person sets `"reviewed": true` |
 | `Code/autolabel.py` | Verifies generated boxes with Grounding-DINO and writes YOLO labels (called from notebook 02; input format in its docstring; test: `pytest Code/test_autolabel.py`) |
 | `Code/02_validate.ipynb` | Realism checks |
 | `Code/03_finetune.ipynb` | Fine-tune detection models with 5-fold cross-validation (so far: the YOLO baseline on real photos, with evaluation and error analysis) |
@@ -143,12 +141,9 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe Code/run_windows.py check
 ```
 
-Set `GEMINI_API_KEY` in the repo's `.env` and run the attributes stage. Review
-`local-run/synthetic/prompts.json`, edit any unsuitable phrases, and set
-`"reviewed": true` before proceeding.
+The prompts are read from the `prompts` section of `config.yaml`. Run the pilot first and look at it before the full run.
 
 ```powershell
-.\.venv\Scripts\python.exe Code/run_windows.py attributes
 .\.venv\Scripts\python.exe Code/run_windows.py pilot
 .\.venv\Scripts\python.exe Code/run_windows.py full
 ```
@@ -162,10 +157,6 @@ notebook are still planned.
 ## YOLO baseline in Colab
 
 Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. The first cell asks which setup to run: `S1` is real photos only, `S2` adds the synthetic images with added objects to the training part, `S3` adds the synthetic scene edits, `S4` adds both (as many as S2, half each). Synthetic images are read from `Data/synthetic_images/` in the repo: copy the `synthetic/` folder of a generation run there (`images/`, `labels/`, `metadata.jsonl`, `autolabel.jsonl`) and commit it; each setup records its photos in `drive_root/splits/<setup>.json`. When that file is first created with synthetic images, the notebook shows how many there are and asks before locking them in. Validation and test always use real photos only. The `test` photos stay aside; the `train` and `val` photos are split into 5 folds and the model is trained 5 times, each time stopping early on a different fold (about 5 times the run time of one training). Metrics are mean ± std over the 5 models on the test photos. They are written to `results/` in Drive with the confusion matrix and the worst test photos. The number of folds and the image size are `detection.folds` and `detection.image_size` in `config.yaml`. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
-
-## API keys
-
-Keys live in a `.env` file, never in Git (`.env` is in `.gitignore`). Copy `.env.example` to `.env` and fill it in. In Colab put the file in the Drive folder (`drive_root`), because the repo is cloned fresh on every run; locally put it in the repo root. Notebook 01 reads the Gemini key `GEMINI_API_KEY` from it (the name is `llm.key_env` in `config.yaml`); a real environment variable or a Colab secret of the same name also works.
 
 ## Workflow
 
@@ -182,7 +173,6 @@ Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/
 | `synthetic/metadata.jsonl` | One JSON per image that **passed** the generation filter |
 | `synthetic/rejected.jsonl` | Same record for images the filter dropped; the reason is in `filter.reasons` |
 | `synthetic/source_512/` | The real photo each image started from, fitted to 512x512 (file name `<stem>_<hash of the path>.png`) |
-| `synthetic/prompts.json` | Working copy of the attribute list |
 
 Class id = row order of `Data/objects_table.csv`, starting at 0. Ids look like `fire_extinguisher_0007` (method `add_objects`) or `add_people_0012` (method `scene_edits`).
 

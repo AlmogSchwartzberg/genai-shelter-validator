@@ -8,10 +8,9 @@ Drive layout (drive_root):
   synthetic/images/add_objects/<id>.png    generated image (method A), image_size x image_size
   synthetic/images/room_changes/<id>.png   generated image (method B, scene edits)
   synthetic/source_512/       fitted copy of the real photo each image started from (<stem>_<crc32 of the path>.png)
-  synthetic/prompts.json   working copy of the attribute list (reviewed by hand, then committed as Data/prompts.json)
   synthetic/metadata.jsonl    images that passed the generation filter, one JSON per line (input of Code/autolabel.py)
   synthetic/rejected.jsonl    images the filter dropped, same fields; the png stays on disk (PRD 8)
-Generation refuses to start until prompts.json says "reviewed": true (PRD 3.11). Only a person sets that flag.
+The prompts are written by hand in the `prompts` section of config.yaml (PRD 3.11); load_prompts checks their structure.
 
 metadata.jsonl line:
   {"id", "image": "synthetic/images/<add_objects|room_changes>/<id>.png", "method": "add_objects"|"scene_edits",
@@ -26,7 +25,6 @@ import csv
 import hashlib
 import json
 import math
-import os
 import random
 import re
 import shutil
@@ -157,59 +155,22 @@ def validate_prompts(prompts, names):
 scene-edit lists that name a class object (light, picture, mirror, bottle...), which would be painted without a box."""
     for key in PROMPT_LISTS:
         if not prompts.get(key) or not all(isinstance(s, str) and s.strip() for s in prompts[key]):
-            raise ValueError(f"attributes: {key!r} must be a non-empty list of strings")
+            raise ValueError(f"prompts: {key!r} must be a non-empty list of strings")
     missing = [n for n in names if not prompts.get("object_variants", {}).get(n)]
     if missing:
-        raise ValueError(f"attributes: object_variants has no entries for {missing}")
+        raise ValueError(f"prompts: object_variants has no entries for {missing}")
     phrases = [(k, s) for k in PROMPT_LISTS for s in prompts[k]] + [(n, s) for n, v in prompts["object_variants"].items() for s in v]
     warnings = [f"{k}: {s!r}" for k, s in phrases if re.search(r"\b(no|not|without|lacking|missing)\b", s, re.I)]
     return warnings + [f"{k}: {s!r} (a scene edit may paint an unlabeled class)" for k in SCENE_LISTS for s in prompts[k] if re.search(UNLABELED, s, re.I)]
 
 
-def load_env(path):
-    """KEY=VALUE lines of a .env file into os.environ. A variable that is already set wins; a missing file is fine."""
-    if not os.path.exists(path):
-        return
-    for line in open(path, encoding="utf-8-sig"):
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip().removeprefix("export ").strip(), v.strip().strip("\"'"))
-
-
-def generate_prompts(cfg, rows, api_key):
-    """Ask the LLM (any OpenAI-compatible API, cfg['llm']) for the attribute lists. reviewed stays false."""
-    from openai import OpenAI
-    llm, n = cfg["llm"], cfg["llm"]["n_per_list"]
-    table = "\n".join(f"- {r['name']} ({r['role']}): {r['appearance']}; {r['cause_or_context']}" for r in rows)
-    prompt = f"""We build a synthetic image dataset of public shelters (indoor photos) to train object detectors.
-Return ONE JSON object with these keys, each a list of {n} short, different English phrases (max 15 words each):
-shelter_types (kinds of shelter rooms), lighting (quality of the light only, e.g. dim and warm; never name lamps or fixtures),
-clutter (how cluttered the room is; never name specific objects), people (people who could stand in the room),
-furniture (benches, tables, crates, beds; no shelves with bottles, no mirrors), room_style (wall and floor materials and colours only;
-no lights, pictures, mirrors or decorations),
-and object_variants: an object whose keys are exactly the class names below, each a list of {n} phrases that describe
-how that object can look in a photo. A lookalike must look right at first glance but show the defect given in its description.
-Describe only what is visible. Never use negations ("no", "without", "missing"): image models ignore them.
-Classes:
-{table}"""
-    client = OpenAI(api_key=api_key, base_url=llm.get("base_url"))
-    reply = client.chat.completions.create(
-        model=llm["model"], messages=[{"role": "user", "content": prompt}],
-        response_format={"type": "json_object"}, temperature=llm.get("temperature", 0.8))
-    prompts = {**json.loads(reply.choices[0].message.content), "reviewed": False, "llm_model": llm["model"]}  # only a person sets reviewed
-    return prompts, validate_prompts(prompts, [r["name"] for r in rows])
-
-
-def load_prompts(path, names):
-    """The gate before generation (PRD 10): missing, invalid or not reviewed -> stop."""
-    if not Path(path).exists():
-        raise FileNotFoundError(f"{path} is missing: run the attributes cell first")
-    prompts = json.load(open(path))
-    validate_prompts(prompts, names)
-    if prompts.get("reviewed") is not True:
-        raise RuntimeError(f'{path} is not reviewed: read it, fix it, then set "reviewed": true')
-    return prompts
+def load_prompts(cfg, names):
+    """The prompts written by hand in the `prompts` section of config.yaml. Raises on a wrong structure.
+    Warnings (negations, class objects in scene-edit lists) come from validate_prompts."""
+    if not cfg.get("prompts"):
+        raise ValueError("config.yaml has no `prompts` section")
+    validate_prompts(cfg["prompts"], names)
+    return cfg["prompts"]
 
 
 # ---------- geometry ----------
@@ -745,8 +706,6 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
     interleaved so every class and edit type grows together. Counts are multiplied by `overshoot` because the filter
     drops some images. Backgrounds come from the train part of the real split only (PRD 3.5, 10)."""
     g, seed, size = cfg["generation"], cfg["seed"], cfg["generation"]["image_size"]
-    # Apply the same training-derived appearances with and without surface analysis.
-    prompts = {**prompts, "object_variants": {**prompts["object_variants"], **g.get("object_variants", {})}}
     train_files = set(split["train"])
     train = [i for i in items if i["file"] in train_files]
     if not train:

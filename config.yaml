@@ -49,35 +49,6 @@ generation:
   # Draw vent covers in a repeating sequence. Disable to use model inpainting.
   render_vent_cover: true
   vent_styles: [plate, twin, plate, single, plate]
-  # Appearance overrides based on the labeled training crops.
-  object_variants:
-    fire_extinguisher:
-      - "bright red fire extinguisher, tall red steel tank with a small white label, squeeze lever and a short hose clipped to its side"
-      - "red fire extinguisher with a printed instruction sticker on the front of the red cylinder, metal lever and short black hose along one side"
-      - "red CO2 fire extinguisher with a black flared horn nozzle, short black hose and a white label on the red tank"
-      - "compact red fire extinguisher with a round pressure gauge at the top, black squeeze handle and a short hose clipped to its side"
-      - "large red fire extinguisher with a yellow and white printed label, metal carry handle and a black hose coiled along the side"
-    fake_extinguisher:   # decoys must be clearly red: min_red_fraction in autolabel rejects black or gray ones
-      - "bright red thermos flask with a black screw cap, plain matte red cylindrical body, black carrying loop"
-      - "plain glossy red metal canister with a smooth rounded dome top and a small black cap, unmarked bright red paint"
-      - "bright red painted steel decoy cylinder with a smooth dome top, black rubber base ring and uniform red paint"
-      - "tall bright red metal bottle with a flat base, black plastic screw cap and a smooth plain red surface"
-    light_fixture:       # only ceiling lights are used (placed_object_prompt); shapes fit the 1.2 box aspect below
-      - "rectangular flush-mounted ceiling light with a bright illuminated white diffuser and a thin visible metal frame"
-      - "square LED ceiling panel light with a bright glowing white diffuser and a slim aluminium frame"
-      - "round flush-mounted ceiling lamp with a bright illuminated white glass dome and a thin metal rim"
-      - "caged bulkhead ceiling light, glowing white bulb inside a rugged metal wire guard on a white base"
-      - "rectangular surface-mounted ceiling light with a glowing white acrylic cover and visible screws at the corners"
-    vent_cover:
-      - "round industrial steel access hatch, flat solid metal disc bolted shut, gray paint"
-      - "round white metal vent cover, flat closed circular lid secured with screws around its edge"
-      - "round rust red metal cover, flat sealed plate with bolts around the perimeter"
-      - "solid circular steel vent cover with pale green paint and perimeter bolts"
-    vent_no_cover:
-      - "deep round hole in concrete, dark black empty opening with a thin rim"
-      - "deep dark round hole in concrete, empty black circular opening"
-      - "round ventilation hole in concrete, dark empty interior, narrow gray rim"
-      - "deep rectangular hole in concrete, dark empty opening with straight edges"
   class_negative:              # image models ignore "without", so the missing part goes in the negative prompt
     fire_extinguisher: "floating, cropped, upside down, duplicate tanks, long looping hose, faucet, gas cylinder, thermos"
     fake_extinguisher: "person, toy, fire extinguisher, hose, pressure gauge, nozzle, label, transparent, silver, empty floor, background only"
@@ -106,12 +77,134 @@ generation:
   feather: 2                   # px of blur on the mask edge when pasting the painted area back (0 = hard edge)
   min_paint_change: 0.04       # drop an image if the painted area changed less than this (generation did nothing; assumed value)
 
-llm:                           # attribute list (PRD 3.11): any OpenAI-compatible API, Gemini by default
-  model: gemini-3.8-flash      # open question (PRD 14). Model names change: check the list at https://ai.google.dev/gemini-api/docs/models
-  base_url: https://generativelanguage.googleapis.com/v1beta/openai/   # Gemini's OpenAI-compatible endpoint
-  key_env: GEMINI_API_KEY      # name of the key in .env, an env var or a Colab secret
-  n_per_list: 8
-  temperature: 0.8
+prompts:               # image-generation prompts (PRD 3.11), edited by hand. Each list feeds one part of the prompt
+  shelter_types:   # kinds of shelter room, used in every object prompt
+    - "Underground concrete fallout bunker chamber"
+    - "Reinforced basement civil defense refuge"
+    - "Subway station platform converted for emergency shelter"
+    - "Municipal underground parking converted to storm shelter"
+    - "School basement multi-purpose shelter hall"
+    - "Fortified storm shelter room with blast doors"
+    - "Windowless community center basement emergency quarters"
+    - "Industrial warehouse subterranean bunker space"
+  lighting:   # quality of the light only, used in every object prompt
+    - "Dim and cool ambient glow casting long harsh shadows"
+    - "Faint sickly green illumination with heavy shadows in corners"
+    - "Harsh high-contrast white illumination with dark recesses"
+    - "Low amber glow filling the subterranean space unevenly"
+    - "Murky yellow-tinted ambient visibility with gloomy perimeters"
+    - "Bright sterile daylight-balanced exposure washing over the surfaces"
+    - "Soft diffused pale glow creating flat low-contrast visibility"
+    - "Extremely low level twilight casting muted gray undertones"
+  clutter:   # how cluttered the room is (only keeps the random sequence of room_size)
+    - "Completely sparse space with immaculate swept surfaces"
+    - "Minimally occupied layout with vast expanses of open floor"
+    - "Moderately organized distribution with neat clusters along walls"
+    - "Densely packed environment leaving narrow winding walking paths"
+    - "Moderately crowded layout with scattered groupings across the floor"
+    - "Extremely dense disarray covering nearly every square foot"
+    - "Lightly dispersed groupings leaving central pathways wide and clear"
+    - "Overcrowded floor area with stacked heaps reaching waist height"
+  people:   # people phrases (add_people uses generation.standing_person_prompts)
+    - "Two emergency management volunteers wearing high-visibility safety vests"
+    - "A worried family huddled together in warm winter coats"
+    - "A solitary civil defense warden holding an inspection clipboard"
+    - "Several adult evacuees wearing casual jackets and heavy boots"
+    - "An elderly couple resting quietly in layered woolen garments"
+    - "A paramedic in tactical medical uniform standing alert"
+    - "A parent holding a toddler bundled in an insulated blanket"
+    - "Three young adults dressed in heavy hoodies and backpacks"
+  furniture:   # furniture phrases (add_furniture paints a bench or a table)
+    - "Rows of tiered metal bunk beds with thin foam mattresses"
+    - "Long wooden folding tables paired with simple metal benches"
+    - "Stacks of heavy wooden storage crates arranged in orderly rows"
+    - "Folded steel cots leaning against reinforced concrete pillars"
+    - "Long backless institutional benches fastened directly to the floor"
+    - "Sturdy modular plastic utility tables surrounded by metal folding chairs"
+    - "High-density wooden supply crates serving as makeshift benches"
+    - "Portable canvas camp beds aligned in neat parallel rows"
+  room_style:   # wall and floor materials of the room_style scene edit
+    - "Raw grey poured concrete walls paired with polished concrete flooring"
+    - "Off-white painted cinder block walls over dull green linoleum flooring"
+    - "Weathered whitewashed masonry walls with dark gray epoxy coated floor"
+    - "Beige painted reinforced concrete walls above speckled gray terrazzo tile"
+    - "Bare damp concrete block walls with coarse grey screed floor"
+    - "Pale blue painted brick walls above scuffed gray asphalt tile"
+    - "Industrial yellow painted concrete partition walls with smooth grey sealed flooring"
+    - "Exposed textured stone foundation walls meeting utilitarian aggregate concrete ground"
+  object_variants:     # how each class can look. Phrases that do not fit the support (wall, floor, ceiling) are skipped
+    fire_extinguisher:
+      - "bright red fire extinguisher, tall red steel tank with a small white label, squeeze lever and a short hose clipped to its side"
+      - "red fire extinguisher with a printed instruction sticker on the front of the red cylinder, metal lever and short black hose along one side"
+      - "red CO2 fire extinguisher with a black flared horn nozzle, short black hose and a white label on the red tank"
+      - "compact red fire extinguisher with a round pressure gauge at the top, black squeeze handle and a short hose clipped to its side"
+      - "large red fire extinguisher with a yellow and white printed label, metal carry handle and a black hose coiled along the side"
+    fake_extinguisher:
+      - "bright red thermos flask with a black screw cap, plain matte red cylindrical body, black carrying loop"
+      - "plain glossy red metal canister with a smooth rounded dome top and a small black cap, unmarked bright red paint"
+      - "bright red painted steel decoy cylinder with a smooth dome top, black rubber base ring and uniform red paint"
+      - "tall bright red metal bottle with a flat base, black plastic screw cap and a smooth plain red surface"
+    vent_cover:
+      - "round industrial steel access hatch, flat solid metal disc bolted shut, gray paint"
+      - "round white metal vent cover, flat closed circular lid secured with screws around its edge"
+      - "round rust red metal cover, flat sealed plate with bolts around the perimeter"
+      - "solid circular steel vent cover with pale green paint and perimeter bolts"
+    vent_no_cover:
+      - "deep round hole in concrete, dark black empty opening with a thin rim"
+      - "deep dark round hole in concrete, empty black circular opening"
+      - "round ventilation hole in concrete, dark empty interior, narrow gray rim"
+      - "deep rectangular hole in concrete, dark empty opening with straight edges"
+    shelter_sign:
+      - "Bold white sign with green lettering reading SHELTER mounted on the heavy door"
+      - "Metal plaque clearly displaying the word SHELTER affixed to the door surface"
+      - "Highly visible yellow sign displaying bold black letters reading SHELTER on the entrance"
+      - "Door-mounted rectangular acrylic placard bearing the distinct text SHELTER in capitalized font"
+      - "Enamel door plate reading SHELTER bolted securely to the steel access hatch"
+      - "Reflectorized blue sign with white block text reading SHELTER fixed to the door"
+      - "Printed aluminum sign reading SHELTER fastened dead-center on the reinforced door panel"
+      - "High-contrast vinyl plaque reading SHELTER positioned directly on the exterior metal door"
+    wrong_sign:
+      - "Yellow rectangular caution placard reading HIGH VOLTAGE fastened to the door panel"
+      - "Red and white metal sign reading RESTRICTED AREA affixed to the door exterior"
+      - "Industrial blue sign displaying the words AUTHORIZED PERSONNEL ONLY on the door"
+      - "White informational plaque stating BOILER ROOM mounted directly on the doorway"
+      - "Bold black and yellow warning sign stating DANGER KEEP OUT on the portal"
+      - "Metal utility placard reading STORAGE CLOSET attached to the center of the door"
+      - "Sturdy enameled sign stating EMERGENCY EXIT ONLY affixed over the door center"
+      - "White warning plaque reading SECURE FACILITY STAFF ONLY bolted to the door face"
+    light_fixture:
+      - "rectangular flush-mounted ceiling light with a bright illuminated white diffuser and a thin visible metal frame"
+      - "square LED ceiling panel light with a bright glowing white diffuser and a slim aluminium frame"
+      - "round flush-mounted ceiling lamp with a bright illuminated white glass dome and a thin metal rim"
+      - "caged bulkhead ceiling light, glowing white bulb inside a rugged metal wire guard on a white base"
+      - "rectangular surface-mounted ceiling light with a glowing white acrylic cover and visible screws at the corners"
+    drinking_water:
+      - "Large five-gallon translucent blue plastic water dispenser jug resting on the floor"
+      - "Clear plastic one-liter water bottle sitting neatly on a wide storage shelf"
+      - "Stack of sealed blue plastic water jugs placed securely in the corner"
+      - "Heavy-duty blue polyethylene emergency water container positioned upright on the ground"
+      - "Array of sealed clear plastic water bottles resting atop a wooden shelf"
+      - "Reusable stainless steel drinking canteen resting upright on the bottom shelf edge"
+      - "Translucent plastic collapsible water storage container set directly upon the level floor"
+      - "Pair of sealed commercial drinking water gallons resting on the concrete floor"
+    gas_cylinder:
+      - "Tall blue compressed industrial oxygen cylinder standing chained against the bunker wall"
+      - "Squat gray propane tank sitting directly on the concrete floor near the entryway"
+      - "Heavy pressurized steel gas bottle with protective valve cap standing in the corner"
+      - "Bright green medical oxygen canister clamped in an upright metal floor stand"
+      - "Large silver liquefied petroleum gas container resting against the masonry pillar"
+      - "Industrial yellow gas cylinder with heavy brass regulator stored beside storage crates"
+      - "Pair of linked gray propane cylinders positioned upright near the shelter threshold"
+      - "Tall dark green pressurized argon gas canister resting on the rough floor"
+    glass_item:
+      - "Framed wall photograph covered with reflective glass hung on the concrete surface"
+      - "Tall glass flower vase standing in the middle of a wooden table"
+      - "Clear glass pickle jar resting on the edge of a sturdy shelf"
+      - "Wall-mounted rectangular bathroom mirror reflecting the bunker interior space"
+      - "Dark amber glass beverage bottle standing upright on the concrete floor"
+      - "Framed decorative glass picture frame mounted squarely upon the painted block wall"
+      - "Clear cylindrical glass drinking tumbler standing on the smooth tabletop"
+      - "Glass apothecary jar with heavy glass stopper resting upon the corner shelf"
 
 autolabel:             # Code/autolabel.py: verify generated boxes with a zero-shot detector, write YOLO labels
   detector: IDEA-Research/grounding-dino-tiny   # fits a T4 easily

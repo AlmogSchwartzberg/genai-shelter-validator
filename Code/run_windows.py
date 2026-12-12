@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import shutil
 from html import escape
 from pathlib import Path
 
@@ -14,29 +13,6 @@ import synth
 
 
 REPO = Path(__file__).resolve().parents[1]
-
-
-def prepare_prompts(cfg, rows, path):
-    if path.exists():
-        return
-    approved = REPO / "Data" / "prompts.json"
-    if approved.is_file():
-        synth.load_prompts(approved, [row["name"] for row in rows])
-        shutil.copyfile(approved, path)
-        return
-
-    synth.load_env(REPO / ".env")
-    key_name = cfg["llm"]["key_env"]
-    key = os.environ.get(key_name)
-    if not key:
-        raise SystemExit(f"Add {key_name} to {REPO / '.env'} to generate attributes.")
-    prompts, warnings = synth.generate_prompts(cfg, rows, key)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(prompts, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
-    print(f"Draft ready for review: {path}", flush=True)
-    for warning in warnings:
-        print(warning)
 
 
 def check_cuda():
@@ -160,7 +136,7 @@ def execute_notebooks(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("check", "attributes", "preview", "pilot", "full"))
+    parser.add_argument("stage", choices=("check", "preview", "pilot", "full"))
     parser.add_argument("--output", type=Path, default=REPO / "local-run")
     args = parser.parse_args()
     if args.stage == "check":
@@ -170,17 +146,13 @@ def main():
     root = args.output.resolve()
     cfg = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
     rows = synth.load_objects(REPO / "Data" / "objects_table.csv")
-    path = root / "synthetic" / "prompts.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    prepare_prompts(cfg, rows, path)
-    if args.stage == "attributes":
-        print(f"Attributes: {path}", flush=True)
-        return
-
+    root.mkdir(parents=True, exist_ok=True)
     try:
-        prompts = synth.load_prompts(path, [row["name"] for row in rows])
-    except RuntimeError as error:
+        prompts = synth.load_prompts(cfg, [row["name"] for row in rows])
+    except ValueError as error:
         raise SystemExit(str(error)) from error
+    for warning in synth.validate_prompts(prompts, [row["name"] for row in rows]):
+        print("Prompt to rewrite:", warning)
     check_cuda()
     preview = args.stage == "preview"
     pilot = args.stage in ("preview", "pilot")
