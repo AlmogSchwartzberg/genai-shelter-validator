@@ -103,7 +103,7 @@ The comparison with the synthetic setups S2 to S4 and the other detectors is not
 | `Code/00_environment_check.ipynb` | Checks GPU, packages, Drive, generation and detection |
 | `Code/01_generate.ipynb` | Generate synthetic images (attribute list from an LLM, method A, method B) |
 | `Code/synth.py` | Generation logic used by notebook 01 (test: `pytest Code/test_synth.py`, no GPU needed) |
-| `Data/prompts.json` | The approved LLM attribute list, committed after the team reviewed it. Notebook 01 works on `synthetic/prompts.json` in Drive and refuses to generate until a person sets `"reviewed": true` |
+| `Data/prompts.json` | The approved LLM attribute list, committed after the team reviewed it (not committed yet: the reviewed copy is still only in Drive). Notebook 01 works on `synthetic/prompts.json` in Drive and refuses to generate until a person sets `"reviewed": true` |
 | `Code/autolabel.py` | Verifies generated boxes with Grounding-DINO and writes YOLO labels (called from notebook 02; input format in its docstring; test: `pytest Code/test_autolabel.py`) |
 | `Code/02_validate.ipynb` | Realism checks |
 | `Code/03_finetune.ipynb` | Fine-tune detection models with 5-fold cross-validation (so far: the YOLO baseline on real photos, with evaluation and error analysis) |
