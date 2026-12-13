@@ -47,7 +47,7 @@ def stub(leak=False):
 
 def small_cfg(**gen):
     cfg = json.loads(json.dumps(CFG))
-    cfg["generation"].update({"images_per_class": 2, "images_per_edit_type": 2, "overshoot": 1.0, "exclude_classes": [], **gen})
+    cfg["generation"].update({"image_size": 512, "images_per_class": 2, "images_per_edit_type": 2, "overshoot": 1.0, "exclude_classes": [], **gen})
     return cfg
 
 
@@ -123,6 +123,32 @@ def test_run_resume_contract_and_protected_boxes(tmp_path):
     assert cov["per_class"]["gas_cylinder"] == 2 and cov["per_edit_type"] == {e: 2 for e in synth.EDITS}
 
 
+def test_native_960_generation_and_resolution_guard(tmp_path):
+    real, _, split = setup(tmp_path)
+    cfg = small_cfg(image_size=960, images_per_class=1, images_per_edit_type=1)
+    items = synth.load_real(real, NAMES, 960)
+    assert items[0]["boxes"][0]["xyxy"] == [480, 480, 576, 660]
+    assert items[0]["pad"] == [[0, 0, 960, 120], [0, 840, 960, 960]]
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
+    for job in jobs:
+        if job["method"] == "add_objects":
+            (x, y, u, v), = job["paint_boxes"]
+            lo, hi = synth.size_range(ROWS[NAMES.index(job["cls"])])
+            assert round(lo * 1.875) <= max(u - x, v - y) <= round(hi * 1.875)
+        source = synth.load_photo(real / job["source"], 960)
+        canvas, mask, _, feather = synth.paint_inputs(job, source, cfg)
+        assert canvas.size == mask.size == (960, 960)
+        assert feather == (22 if job["edit_type"] == "room_size" else 4)
+    synth.run(cfg, tmp_path, jobs[:1], stub())
+    rec = synth.read_jsonl(tmp_path / "synthetic/metadata.jsonl")[0]
+    assert rec["source"].startswith("synthetic/source_960/")
+    for key in ("image", "source"):
+        with Image.open(tmp_path / rec[key]) as im:
+            assert im.size == (960, 960)
+    with pytest.raises(RuntimeError, match="resolution"):
+        synth.run(small_cfg(), tmp_path, jobs[:1], stub())
+
+
 def test_room_size_remaps_boxes(tmp_path):
     real, items, split = setup(tmp_path)
     cfg = small_cfg(scene_edits=["room_size"], room_scale_factors=[2.0])
@@ -163,7 +189,7 @@ def test_guided_widening_keeps_top_and_bottom_letterbox_outside_the_mask():
     source = Image.new("RGB", (512, 512), (70, 100, 130))
     job = {"edit_type": "room_size", "factor": 1.3, "strength": 0.67, "source_boxes": [],
            "pad": [[0, 0, 512, 64], [0, 448, 512, 512]]}
-    canvas, mask, _, _ = synth.paint_inputs(job, source, CFG)
+    canvas, mask, _, _ = synth.paint_inputs(job, source, small_cfg())
     assert canvas.getpixel((256, 0)) == synth.PAD_GRAY
     assert mask.getpixel((256, 0)) == 0
     assert mask.getpixel((0, 256)) == 255
@@ -344,8 +370,9 @@ def test_inpaint_is_called_with_the_mask_crop(monkeypatch):
     monkeypatch.setitem(sys.modules, "torch", torch)
     monkeypatch.setitem(sys.modules, "diffusers", SimpleNamespace(AutoPipelineForInpainting=Pipe, **dict.fromkeys(names)))
     job = {"method": "add_objects", "prompt": "p", "negative": "n", "seed": 1, "strength": 1.0}
-    synth.make_painter(CFG)(Image.new("RGB", (512, 512)), Image.new("L", (512, 512), 255), job)
-    assert seen["padding_mask_crop"] == 32
+    synth.make_painter(CFG)(Image.new("RGB", (960, 960)), Image.new("L", (960, 960), 255), job)
+    assert seen["padding_mask_crop"] == 60
+    assert seen["height"] == seen["width"] == 960
 
 
 def test_photos_are_fitted_not_stretched(tmp_path):
@@ -403,6 +430,73 @@ def test_placed_prompt_respects_surface_and_illuminated_diffuser():
     assert "opening" in vent and "without" not in vent and "cut into the wall" in vent
     _, gas = synth.placed_object_prompt("gas_cylinder", "floor", ["green gas cylinder placed beside storage crates"], rng)
     assert "crates" not in gas and "on the floor" in gas
+
+
+@pytest.mark.parametrize("with_surfaces", [False, True])
+def test_training_appearances_override_stale_variants(tmp_path, monkeypatch, with_surfaces):
+    _, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], render_vent_cover=False, render_open_vent=False)
+    g = cfg["generation"]
+    old = json.loads(json.dumps(PROMPTS))
+    inputs = {}
+    if with_surfaces:
+        def sites(seg, depth, blocked, surfaces, sizes, aspect, name, edges):
+            return [([25, 25, 65, 65], surfaces[0], 2.0)]
+        monkeypatch.setattr(synth, "object_placements", sites)
+        inputs = dict(segment=lambda _: None, estimate_depth=lambda _: None)
+    jobs = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split, **inputs)
+    assert PROMPTS == old
+    assert set(g["object_variants"]) <= {job["cls"] for job in jobs}
+    for job in jobs:
+        name = job["cls"]
+        variant = job["attributes"]["variant"]
+        if name in g["object_variants"]:
+            assert variant in g["object_variants"][name] and variant in job["prompt"]
+            assert g["class_negative"][name] in job["negative"]
+        elif name == "drinking_water":
+            assert variant in PROMPTS["object_variants"][name]
+
+
+def test_solid_vent_cover_is_repeatable_and_resumable(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], images_per_class=1)
+    jobs = synth.plan_jobs(cfg, [r for r in ROWS if r["name"] == "vent_cover"], PROMPTS, items, split)
+    job, = jobs
+    source = synth.load_photo(real / job["source"], 512)
+    image, rec = synth.render(job, source, None, cfg)
+    assert rec["model"] == "bolted-cover-v1" and rec["placement"] == "procedural"
+    assert rec["filter"]["passed"] and rec["filter"]["box_change"] == 0
+    x, y, u, v = job["paint_boxes"][0]
+    outside = np.ones((512, 512), dtype=bool)
+    outside[y:v, x:u] = False
+    assert np.array_equal(np.asarray(image)[outside], np.asarray(source)[outside])
+    assert synth.run(cfg, tmp_path, jobs, None) == 1
+    assert Image.open(tmp_path / rec["image"]).tobytes() == image.tobytes()
+    assert synth.run(cfg, tmp_path, jobs, None) == 0
+
+
+def test_fan_styles_share_one_box_per_housing(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], vent_styles=["twin", "single"])
+    rows = [r for r in ROWS if r["name"] == "vent_cover"]
+    jobs = synth.plan_jobs(cfg, rows, PROMPTS, items, split)
+    for job, style in zip(jobs, ["twin", "single"], strict=True):
+        assert job["attributes"]["vent_style"] == style
+        (x, y, u, v), = job["paint_boxes"]
+        assert (u - x > v - y) == (style == "twin")
+        source = synth.load_photo(real / job["source"], 512)
+        image, rec = synth.render(job, source, None, cfg)
+        assert image.size == source.size and rec["model"] == "vent-fan-v1"
+        assert rec["filter"]["passed"] and rec["filter"]["box_change"] == 0
+        assert [b["class"] for b in rec["boxes"] if b["origin"] == "synthetic"] == ["vent_cover"]
+
+
+def test_vent_shapes_do_not_get_a_conflicting_grille_prefix():
+    for name in ("vent_cover", "vent_no_cover"):
+        for variant in CFG["generation"]["object_variants"][name]:
+            appearance, prompt = synth.placed_object_prompt(name, "wall", [variant], random.Random(0))
+            assert appearance == variant and prompt.startswith(variant)
+            assert "wall" in prompt
 
 
 def test_scene_prompts_express_the_edit_scope(tmp_path):
@@ -580,16 +674,20 @@ def fake_synthetic(root, records):
     """records: (id, method, source photo, autolabel status), laid out like 01_generate + autolabel write them."""
     syn = root / "synthetic"
     (syn / "images").mkdir(parents=True, exist_ok=True)
-    (syn / "labels").mkdir(exist_ok=True)
+    coco_path = syn / "annotations.json"
+    coco = json.loads(coco_path.read_text()) if coco_path.exists() else {"images": [], "annotations": [], "categories": []}
     for ident, method, source, status in records:
         image = f"synthetic/images/{ident}.png"
         (root / image).write_bytes(ident.encode())
-        if status == "ok":
-            (syn / "labels" / f"{ident}.txt").write_text("0 0.5 0.5 0.1 0.1\n")
+        if status == "ok":  # one box, "0 0.5 0.5 0.1 0.1" in YOLO
+            n = len(coco["images"])
+            coco["images"].append({"id": n, "file_name": f"images/{ident}.png", "width": 100, "height": 100})
+            coco["annotations"].append({"id": n, "image_id": n, "category_id": 0, "bbox": [45, 45, 10, 10], "area": 100, "iscrowd": 0})
         for name, row in (("metadata", {"image": image, "method": method, "source_real": f"real/{source}"}),
                           ("autolabel", {"image": image, "status": status})):
             with open(syn / f"{name}.jsonl", "a") as f:
                 f.write(json.dumps(row) + "\n")
+    coco_path.write_text(json.dumps(coco))
 
 
 SPLIT = {"train": ["a.jpg", "b.jpg"], "val": ["c.jpg"], "test": ["t.jpg"]}
@@ -657,13 +755,60 @@ def test_s4_takes_its_size_from_the_fixed_s2_even_after_more_images_were_generat
     assert images(synth.load_setup(tmp_path, "S4", SPLIT)) == ["add"] * 2 + ["edi"] * 3
 
 
-@pytest.mark.parametrize("break_label", [lambda p: p.unlink(), lambda p: p.write_text("1 0.5 0.5 0.1 0.1\n")])
+def drop_box(coco):
+    coco["annotations"].clear()  # the image is still listed, its label is now empty
+
+
+def drop_image(coco):
+    coco["images"].clear()  # the label is gone
+    coco["annotations"].clear()
+
+
+def change_class(coco):
+    coco["annotations"][0]["category_id"] = 1
+
+
+@pytest.mark.parametrize("break_label", [drop_box, drop_image, change_class])
 def test_a_missing_or_changed_label_stops_a_fixed_setup(tmp_path, break_label):
     fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
     synth.load_setup(tmp_path, "S2", SPLIT)
-    break_label(tmp_path / "synthetic/labels/one.txt")
+    path = tmp_path / "synthetic/annotations.json"
+    coco = json.loads(path.read_text())
+    break_label(coco)
+    path.write_text(json.dumps(coco))
     with pytest.raises(ValueError, match="changed"):
         synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_a_missing_annotations_file_stops_a_fixed_setup(tmp_path):
+    fake_synthetic(tmp_path, [("one", "add_objects", "a.jpg", "ok")])
+    synth.load_setup(tmp_path, "S2", SPLIT)
+    (tmp_path / "synthetic/annotations.json").unlink()
+    with pytest.raises(ValueError, match="changed or are missing"):
+        synth.load_setup(tmp_path, "S2", SPLIT)
+
+
+def test_labels_to_coco_names_the_label_without_exactly_one_image(tmp_path):
+    syn = tmp_path / "synthetic"
+    (syn / "labels").mkdir(parents=True)
+    (syn / "images/add_objects").mkdir(parents=True)
+    (syn / "labels/lonely_0001.txt").write_text("0 0.5 0.5 0.1 0.1\n")
+    with pytest.raises(ValueError, match=r"lonely_0001\.txt.*found 0"):
+        synth.labels_to_coco(syn, ["a"])
+
+
+def test_labels_to_coco_and_back_gives_the_same_yolo_text(tmp_path):
+    syn = tmp_path / "synthetic"
+    (syn / "images/add_objects").mkdir(parents=True)
+    (syn / "labels").mkdir()
+    text = "2 0.349531 0.167708 0.083021 0.135208\n7 0.593750 0.548958 0.029167 0.058333\n"
+    Image.new("RGB", (960, 960)).save(syn / "images/add_objects/x_0001.png")
+    (syn / "labels/x_0001.txt").write_text(text)
+    synth.labels_to_coco(syn, ["a", "b", "c"])
+    coco = json.loads((syn / "annotations.json").read_text())
+    assert coco["images"][0]["file_name"] == "images/add_objects/x_0001.png" and len(coco["annotations"]) == 2
+    assert synth.synthetic_labels(syn) == {"x_0001": text}
+    assert synth.synthetic_labels(tmp_path / "nothing") == {}
 
 
 def test_a_setup_is_not_fixed_before_it_is_confirmed(tmp_path):
@@ -686,3 +831,17 @@ def test_a_setup_reads_the_synthetic_images_from_the_repo_folder(tmp_path):
     assert synth.synthetic_file(repo_folder, s2["synthetic"][0]["image"]) == repo_folder / "images/one.png"
     assert (drive / "splits/S2.json").exists()
     assert synth.load_setup(drive, "S2", SPLIT, synthetic_dir=repo_folder) == s2
+
+def test_open_duct_class_only(tmp_path):
+    real, items, split = setup(tmp_path)
+    cfg = small_cfg(scene_edits=[], images_per_class=5)
+    rows = [r for r in ROWS if r["name"] == "vent_no_cover"]
+    jobs = synth.plan_jobs(cfg, rows, PROMPTS, items, split)
+    assert {j["attributes"]["open_vent"] for j in jobs} == {"round", "side", "rect", "flange"}
+    for job in jobs:
+        source = synth.load_photo(real / job["source"], 512)
+        image, rec = synth.render(job, source, None, cfg)
+        assert rec["model"] == "open-duct-v1" and rec["filter"]["box_change"] == 0
+        x, y, u, v = job["paint_boxes"][0]
+        assert max(image.getpixel(((x + u) // 2, (y + v) // 2))) < 60
+        assert rec["boxes"][-1]["class"] == "vent_no_cover"

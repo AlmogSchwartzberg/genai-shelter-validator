@@ -7,7 +7,7 @@ Drive layout (drive_root):
                               (photos are fitted into image_size x image_size without stretching: gray padding, boxes shifted)
   synthetic/images/add_objects/<id>.png    generated image (method A), image_size x image_size
   synthetic/images/room_changes/<id>.png   generated image (method B, scene edits)
-  synthetic/source_512/       fitted copy of the real photo each image started from (<stem>_<crc32 of the path>.png)
+  synthetic/source_<size>/       fitted copy of the real photo each image started from (<stem>_<crc32 of the path>.png)
   synthetic/prompts.json   working copy of the attribute list (reviewed by hand, then committed as Data/prompts.json)
   synthetic/metadata.jsonl    images that passed the generation filter, one JSON per line (input of Code/autolabel.py)
   synthetic/rejected.jsonl    images the filter dropped, same fields; the png stays on disk (PRD 8)
@@ -16,7 +16,7 @@ Generation refuses to start until prompts.json says "reviewed": true (PRD 3.11).
 metadata.jsonl line:
   {"id", "image": "synthetic/images/<add_objects|room_changes>/<id>.png", "method": "add_objects"|"scene_edits",
    "edit_type": null|"add_people"|"add_furniture"|"room_size"|"room_style",
-   "source": "synthetic/source_512/<stem>.png", "source_real": "real/<file>",
+   "source": "synthetic/source_<size>/<stem>.png", "source_real": "real/<file>",
    "boxes": [{"class", "xyxy": [x0,y0,x1,y1] px of the saved image, "origin": "synthetic"|"source"}],
    "prompt", "negative_prompt", "attributes", "seed", "model", "placement", "strength",
    "filter": {"passed", "reasons", "box_change", "paint_change"}}
@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from autolabel import to_yolo
+from autolabel import read_yolo, to_yolo
 
 EDITS = ("add_people", "add_furniture", "room_size", "room_style")
 # Region sizes for people / furniture at 512 px: (width range, height range, how many). Assumed values.
@@ -48,6 +48,8 @@ PROMPT_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "
 SCENE_LISTS = ("lighting", "clutter", "people", "furniture", "room_style")
 UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|vases?|jars?|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
 PAD_GRAY = (114, 114, 114)  # the same gray YOLO letterboxing uses
+VENT_PAINT = {"gray": (132, 147, 149), "off-white": (216, 215, 201),
+              "rust red": (155, 77, 60), "sage green": (134, 154, 131)}
 
 
 # ---------- objects table, real photos, attributes ----------
@@ -215,8 +217,15 @@ def overlap(a, b, margin=0):
     return a[0] - margin < b[2] and b[0] - margin < a[2] and a[1] - margin < b[3] and b[1] - margin < a[3]
 
 
-def place(rng, size, w, h, avoid, y_min=0, margin=8, tries=60):
+def scaled_px(value, size):
+    """Convert 512-based design lengths to pixels on the generated canvas."""
+    return round(value * size / 512)
+
+
+def place(rng, size, w, h, avoid, y_min=0, margin=None, tries=60):
     """Random w x h box fully inside the image and at least `margin` px away from every box in `avoid`."""
+    if margin is None:
+        margin = scaled_px(8, size)
     if w > size or h > size:
         return None
     for _ in range(tries):
@@ -234,9 +243,11 @@ def rects_mask(size, boxes):
     return Image.fromarray(mask)
 
 
-def grid_round(box, size, margin=8):
+def grid_round(box, size, margin=None):
     """Box grown by `margin` px and rounded out to the 8 px grid of the Stable Diffusion latent, so a mask edge
     never cuts through the box (the mask is downsampled 8x, an edge inside a block repaints the whole block)."""
+    if margin is None:
+        margin = scaled_px(8, size)
     x0, y0, x1, y1 = box
     return [max(0, int((x0 - margin) // 8 * 8)), max(0, int((y0 - margin) // 8 * 8)),
             min(size, math.ceil((x1 + margin) / 8) * 8), min(size, math.ceil((y1 + margin) / 8) * 8)]
@@ -346,6 +357,41 @@ def make_folds(real_dir, items, split, names, k, seed, near_bits=6, manual_group
 SETUPS = {"S1": [], "S2": ["add_objects"], "S3": ["scene_edits"], "S4": ["add_objects", "scene_edits"]}
 
 
+def labels_to_coco(syn_dir, names):
+    """syn_dir/labels/*.txt (YOLO, what autolabel.py writes) + syn_dir/images/ -> syn_dir/annotations.json (COCO, pixels), so the
+    repo keeps one file instead of one .txt per image. The class id stays the YOLO id. Run it once, then delete labels/."""
+    syn = Path(syn_dir)
+    images, annotations = [], []
+    for label in sorted((syn / "labels").glob("*.txt")):
+        found = list((syn / "images").glob(f"*/{label.stem}.png"))
+        if len(found) != 1:
+            raise ValueError(f"{label.name}: expected one images/<folder>/{label.stem}.png, found {len(found)}")
+        path = found[0]
+        with Image.open(path) as im:
+            w, h = im.size
+        images.append({"id": len(images), "file_name": path.relative_to(syn).as_posix(), "width": w, "height": h})
+        for cid, (xc, yc, bw, bh) in read_yolo(label):
+            box = [round(v, 6) for v in ((xc - bw / 2) * w, (yc - bh / 2) * h, bw * w, bh * h)]
+            annotations.append({"id": len(annotations), "image_id": images[-1]["id"], "category_id": cid,
+                                "bbox": box, "area": round(box[2] * box[3], 6), "iscrowd": 0})
+    coco = {"images": images, "annotations": annotations, "categories": [{"id": i, "name": n} for i, n in enumerate(names)]}
+    (syn / "annotations.json").write_text(json.dumps(coco), encoding="utf-8")
+
+
+def synthetic_labels(syn_dir):
+    """syn_dir/annotations.json -> {image stem: YOLO label text}, the text autolabel.py wrote. {} when there is no file (S1)."""
+    path = Path(syn_dir) / "annotations.json"
+    if not path.exists():
+        return {}
+    coco = json.loads(path.read_text(encoding="utf-8"))
+    lines = defaultdict(list)
+    size = {im["id"]: (im["width"], im["height"]) for im in coco["images"]}
+    for a in coco["annotations"]:
+        x, y, w, h = a["bbox"]
+        lines[a["image_id"]].append(to_yolo(a["category_id"], (x, y, x + w, y + h), *size[a["image_id"]]) + "\n")
+    return {Path(im["file_name"]).stem: "".join(lines[im["id"]]) for im in coco["images"]}
+
+
 def synthetic_file(synthetic_dir, image):
     """Where a metadata path ("synthetic/images/<id>.png") is inside the folder that holds the synthetic data."""
     return Path(synthetic_dir) / image.removeprefix("synthetic/")
@@ -368,13 +414,14 @@ def load_setup(root, name, split, confirm=None, synthetic_dir=None):
     syn = Path(synthetic_dir) if synthetic_dir else root / "synthetic"
     digest = lambda file: hashlib.md5(file.read_bytes()).hexdigest() if file.exists() else None
     picture = lambda image: synthetic_file(syn, image)
-    label = lambda image: syn / "labels" / f"{Path(image).stem}.txt"
+    texts = synthetic_labels(syn)  # the labels live in annotations.json, one entry per image
+    label = lambda image: hashlib.md5(texts[Path(image).stem].encode()).hexdigest() if Path(image).stem in texts else None
     if path.exists():
         setup = json.loads(path.read_text(encoding="utf-8"))
         if any(setup[p] != split[p] for p in parts):
             raise ValueError(f"{path} was made with another split of the real photos. Delete it to build it again")
         changed = [s["image"] for s in setup["synthetic"]
-                   if (digest(picture(s["image"])), digest(label(s["image"]))) != (s["md5"], s["label_md5"])]
+                   if (digest(picture(s["image"])), label(s["image"])) != (s["md5"], s["label_md5"])]
         if changed:
             raise ValueError(f"{len(changed)} synthetic images or labels of {path} changed or are missing, e.g. {changed[:3]}. Delete it to build it again")
         return setup
@@ -392,14 +439,14 @@ def load_setup(root, name, split, confirm=None, synthetic_dir=None):
             records = random.Random(0).sample(added, want[0]) + random.Random(0).sample(edited, want[1])
         if not records:
             raise ValueError(f"{name}: no verified synthetic images in {syn}. It needs metadata.jsonl, autolabel.jsonl, "
-                             "images/ and labels/ from a generation run")
+                             "images/ and annotations.json from a generation run")
         split_of = {f: "train" for f in split["train"]}
         leaked = [r["image"] for r in records if source_part(r["source_real"], split_of) != "train"]
         if leaked:
             raise ValueError(f"{len(leaked)} synthetic images were built from a photo that is not in train, e.g. {leaked[:3]}. "
                              f"Delete {syn} and generate again")
         synthetic = [{"image": r["image"], "source": r["source_real"], "md5": digest(picture(r["image"])),
-                      "label_md5": digest(label(r["image"]))} for r in records]
+                      "label_md5": label(r["image"])} for r in records]
         incomplete = [s["image"] for s in synthetic if not (s["md5"] and s["label_md5"])]
         if incomplete:
             raise ValueError(f"{len(incomplete)} synthetic images have no image or label file, e.g. {incomplete[:3]}")
@@ -466,15 +513,11 @@ def placed_object_prompt(name, surface, variants, rng):
         lettering = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
         appearance = f"rectangular sign reading {lettering}"
         return appearance, f"{appearance}, mounted on the wall directly above the door frame, realistic photo"
-    if name == "fire_extinguisher":
-        appearance = "bright red fire extinguisher cylinder with a black curved hose, squeeze handle and round pressure gauge"
-        mount = "upright on the floor" if surface == "floor" else "secured to a wall bracket"
-        return appearance, f"one {appearance}, full object visible, {mount}, realistic photo"
     fallback = {
-        "fire_extinguisher": "red fire extinguisher with a black hose and pressure gauge",
-        "fake_extinguisher": "red decorative metal decoy cylinder with a smooth top",
-        "vent_cover": "square metal ventilation grille with visible louvers",
-        "vent_no_cover": "open rectangular air duct with dark interior",
+        "fire_extinguisher": "red fire extinguisher with a white label and black hose along the side",
+        "fake_extinguisher": "plain red metal flask with a black screw cap",
+        "vent_cover": "solid round steel plate with bolts around the rim",
+        "vent_no_cover": "open circular air duct with dark interior",
         "shelter_sign": "rectangular sign reading SHELTER",
         "wrong_sign": "rectangular sign reading STORAGE ONLY",
         "drinking_water": "sealed transparent drinking water bottle",
@@ -497,8 +540,9 @@ def placed_object_prompt(name, surface, variants, rng):
             if appearance:
                 choices.append(appearance)
     appearance = rng.choice(choices) if choices else fallback[name]
-    if name == "vent_cover":
-        appearance = f"square wall air vent grille with visible metal louvers, {appearance}"
+    if name in ("fire_extinguisher", "fake_extinguisher"):
+        mount = "standing upright on the floor" if surface == "floor" else "secured upright to a wall bracket"
+        return appearance, f"one {appearance}, {mount}, full object visible, realistic photo"
     if name == "vent_no_cover":
         return appearance, f"{appearance}, cut into the wall, realistic photo"
     mount = f"standing on the {surface}" if surface == "floor" else f"flush mounted on the {surface}"
@@ -591,8 +635,9 @@ def person_placements(surfaces, blocked, scaled=False, depth=None):
         ref_depth = depth[ref_feet - step, ref_x] if depth is not None and ref_feet is not None else None
         start = size // 2 if ref_feet is None else max(size // 2, ref_feet - 10 * step)
         stop = size - 2 * step if ref_feet is None else min(size - 2 * step, ref_feet + 10 * step)
-        for feet in range(start, stop, 2 * step):
-            for x in range(step, size - step, 2 * step):
+        stride = min(16, 2 * step)  # Keep narrow valid positions at higher resolutions.
+        for feet in range(start, stop, stride):
+            for x in range(step, size - step, stride):
                 if not floor[feet, x] or (ref_x is not None and abs(x - ref_x) > size * 0.30):
                     continue
                 target_depth = depth[feet, x] if ref_depth is not None else None
@@ -742,6 +787,8 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
     interleaved so every class and edit type grows together. Counts are multiplied by `overshoot` because the filter
     drops some images. Backgrounds come from the train part of the real split only (PRD 3.5, 10)."""
     g, seed, size = cfg["generation"], cfg["seed"], cfg["generation"]["image_size"]
+    # Apply the same training-derived appearances with and without surface analysis.
+    prompts = {**prompts, "object_variants": {**prompts["object_variants"], **g.get("object_variants", {})}}
     train_files = set(split["train"])
     train = [i for i in items if i["file"] in train_files]
     if not train:
@@ -760,14 +807,14 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                 room = person_sources.pop()
             for _ in range(20):  # a photo with no free spot for the region is skipped
                 src = room if segment is not None and edit == "add_people" else rng.choice(sources)
-                job = build(rng, src)
+                job = build(rng, src, k)
                 if job:
                     break
             else:
                 # Mounting sites can be rare. Search the rest of the training split before failing.
                 if (method == "add_objects" or edit == "add_furniture") and segment is not None and estimate_depth is not None:
                     for src in rng.sample(sources, len(sources)):
-                        job = build(rng, src)
+                        job = build(rng, src, k)
                         if job:
                             break
                 if not job:
@@ -775,6 +822,22 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
             job.update(id=f"{gid}_{k:04d}", method=method, edit_type=edit, source=src["file"], source_boxes=src["boxes"], pad=src["pad"],
                        strength=g.get("edit_strength", {}).get(edit, 1.0))
             job["seed"] = seed + zlib.crc32(job["id"].encode())
+            if job.get("cls") == "vent_cover" and g.get("render_vent_cover"):
+                color = random.Random(job["seed"]).choice(list(VENT_PAINT))
+                style = job["attributes"]["vent_style"]
+                variant = {"plate": f"solid round {color} steel cover with perimeter bolts",
+                           "single": f"single exhaust fan with visible blades in a {color} casing",
+                           "twin": f"two exhaust fans with visible blades in one {color} housing"}[style]
+                job["attributes"].update(variant=variant, vent_paint=color)
+                job.update(prompt=f"{variant} on the wall", negative="", model="bolted-cover-v1" if style == "plate" else "vent-fan-v1")
+            if job.get("cls") == "vent_no_cover" and g.get("render_open_vent"):
+                style = ("flange", "round", "side", "round", "rect")[k % 5]
+                variant = {"round": "open round duct with a recessed concrete lip",
+                           "flange": "dark open duct with a pale bolted rim",
+                           "side": "open circular duct viewed obliquely",
+                           "rect": "open rectangular duct with a recessed lip"}[style]
+                job["attributes"].update(variant=variant, open_vent=style)
+                job.update(prompt=f"{variant} on the wall", negative="", model="open-duct-v1")
             jobs.append(job)
         groups.append(jobs)
 
@@ -783,14 +846,24 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
         if name in g.get("exclude_classes", []):
             continue
 
-        def build_a(rng, src, row=row, name=name):
-            lo, hi = size_range(row)
+        def build_a(rng, src, index, row=row, name=name):
+            lo, hi = (scaled_px(v, size) for v in size_range(row))
             long_side, aspect = rng.randint(lo, hi), g["aspect"].get(name, 1.0)
+            style = None
+            if name == "vent_cover" and g.get("render_vent_cover"):
+                styles = g.get("vent_styles", ["plate"])
+                style = styles[index % len(styles)]
+                if style == "twin":
+                    aspect = 1.65
+                    lo = max(lo, scaled_px(56, size))
+                    long_side = max(lo, long_side)
+            if name == "vent_no_cover" and g.get("render_open_vent"):
+                aspect = (1, 1, .77, 1, 1.85)[index % 5]
             w, h = (round(long_side * aspect), long_side) if aspect < 1 else (long_side, round(long_side / aspect))
             blocked = [b["xyxy"] for b in src["boxes"]] + src["pad"]
             surface = None
             if segment is not None and estimate_depth is not None:
-                key = (name, src["file"])
+                key = (name, src["file"], aspect, lo)
                 if key not in object_sites:
                     object_sites[key] = object_placements(
                         segment(src["file"]), estimate_depth(src["file"]), blocked,
@@ -809,6 +882,8 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                 used["variant"], prompt = placed_object_prompt(name, surface, prompts["object_variants"][name], rng)
                 if name in ("shelter_sign", "wrong_sign"):
                     used["sign_text"] = "SHELTER" if name == "shelter_sign" else "STORAGE ONLY"
+            if style:
+                used["vent_style"] = style
             base_negative = g["negative_prompt"]
             if name in ("shelter_sign", "wrong_sign"):
                 base_negative = ", ".join(term.strip() for term in base_negative.split(",") if term.strip().lower() != "text")
@@ -828,7 +903,7 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
             if not sources:
                 raise ValueError("add_people: no training photo has floor space with a usable size reference")
 
-        def build_b(rng, src, edit=edit):
+        def build_b(rng, src, index, edit=edit):
             job = {"paint_boxes": []}
             if segment is not None and edit == "add_people":
                 placement, expected_height = rng.choice(placements[src["file"]])
@@ -847,6 +922,7 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                 job["attributes"] = {"depth_m": distance, "placement": placement}
             elif edit in REGIONS:
                 (w0, w1), (h0, h1), (n0, n1) = REGIONS[edit]
+                w0, w1, h0, h1 = (scaled_px(v, size) for v in (w0, w1, h0, h1))
                 avoid = [b["xyxy"] for b in src["boxes"]] + src["pad"]
                 for _ in range(rng.randint(n0, n1)):
                     box = place(rng, size, rng.randint(w0, w1), rng.randint(h0, h1), avoid, y_min=size // 2)
@@ -875,7 +951,7 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
             if segment is not None and edit == "room_style":
                 surface_ids = {"wall": 1, "floor": 2, "ceiling": 3}
                 allowed = np.isin(segment(src["file"]), [surface_ids[name] for name in job["attributes"]["surfaces"]])
-                job["surface_mask"] = Image.fromarray(allowed).convert("L").filter(ImageFilter.MinFilter(9))
+                job["surface_mask"] = Image.fromarray(allowed).convert("L").filter(ImageFilter.MinFilter(2 * scaled_px(4, size) + 1))
                 if not job["surface_mask"].getbbox():
                     return None
             edit_negative = g.get("scene_edit_negative", {}).get(edit)
@@ -918,7 +994,7 @@ def composite_person(canvas, raw, region, floor, segment_image):
     shadow = np.asarray(shadow.filter(ImageFilter.GaussianBlur(max(1, depth / 2))))
     shadow = Image.fromarray(np.where(floor & region, shadow, 0).astype(np.uint8))
     shaded = Image.composite(Image.new("RGB", canvas.size), canvas, shadow)
-    alpha = Image.fromarray(silhouette).convert("L").filter(ImageFilter.GaussianBlur(1))
+    alpha = Image.fromarray(silhouette).convert("L").filter(ImageFilter.GaussianBlur(scaled_px(1, canvas.width)))
     alpha = Image.fromarray(np.where(region, np.asarray(alpha), 0).astype(np.uint8))
     return Image.composite(raw, shaded, alpha), True
 
@@ -929,7 +1005,7 @@ def paint_inputs(job, src_img, cfg):
     canvas, so a box can only 'change' inside the raw model output; that is what the filter measures."""
     g, size = cfg["generation"], cfg["generation"]["image_size"]
     src_boxes = job["source_boxes"]
-    feather = g["feather"]
+    feather = scaled_px(g["feather"], size)
     if job["edit_type"] == "room_size":
         canvas, mask, scale, off = shrink_canvas(src_img, job["factor"], size, job["pad"])
         bounds = mask.point(lambda value: 255 - value).getbbox()
@@ -938,8 +1014,8 @@ def paint_inputs(job, src_img, cfg):
         keep = [{"class": b["class"], "xyxy": [round(v * scale + off, 1) for v in b["xyxy"]]} for b in src_boxes]
         # Give the model room to match colors and textures across the original image edge.
         if feather:
-            feather = max(feather, 12)
-            overlap = np.asarray(mask.filter(ImageFilter.MaxFilter(33))).copy()
+            feather = max(feather, scaled_px(12, size))
+            overlap = np.asarray(mask.filter(ImageFilter.MaxFilter(2 * scaled_px(16, size) + 1))).copy()
             for box in keep:
                 x0, y0, x1, y1 = grid_round(box["xyxy"], size)
                 overlap[y0:y1, x0:x1] = 0
@@ -975,8 +1051,139 @@ def continue_room_edges(canvas, mask):
     pixels = np.asarray(canvas.crop(bounds))
     extension = np.pad(
         pixels, ((top, canvas.height - bottom), (left, canvas.width - right), (0, 0)), mode="edge")
-    guide = Image.fromarray(extension).filter(ImageFilter.GaussianBlur(7))
+    guide = Image.fromarray(extension).filter(ImageFilter.GaussianBlur(scaled_px(7, canvas.width)))
     return Image.composite(guide, canvas, mask)
+
+
+def render_open_vent(canvas, box, style, seed):
+    """Recessed empty bore, with an optional metal flange. No texture across the opening."""
+    rng = random.Random(seed)
+    patch = canvas.crop(box)
+    wall = np.asarray(patch, dtype=float)
+    h, w = wall.shape[:2]
+    y, x = np.mgrid[:h, :w]
+    x, y = ((x + .5) / w - .5) * 2, ((y + .5) / h - .5) * 2
+    if style == "rect":
+        radius = np.maximum(abs(x), abs(y))
+    else:
+        radius = np.hypot(x, y)
+    light = np.clip(wall.mean() / 170, .35, 1.18)
+    noise = np.random.default_rng(seed).normal(0, 2.5, (h, w))
+    pixels = wall.copy()
+    flange = style == "flange"
+    if flange:
+        pixels[np.hypot(x - .04, y - .05) < .94] *= .48
+        metal = np.array([198, 200, 187]) * light
+        disk = radius < .93
+        pixels[disk] = metal * (1 - .10*y[disk, None] - .06*x[disk, None])
+        for angle in np.arange(8) * math.tau / 8:
+            bolt = np.hypot(x - .81*math.cos(angle), y - .81*math.sin(angle))
+            pixels[bolt < .058] = metal * 1.12
+            pixels[bolt < .044] = metal * .22
+    rim = .68 if flange else rng.uniform(.85, .95)
+    inside = radius < rim
+    # The near edge is in shadow. The opposite inside wall catches light.
+    tint = np.array(rng.choice([(22, 20, 19), (15, 18, 24), (34, 28, 23)]))
+    depth = np.clip((radius / rim - .72) / .28, 0, 1)
+    bevel = depth**2 * np.clip(.38 + .55*y + rng.choice([-.4, .4])*x, 0, 1)
+    bore = tint * light + (8*y + 4*x + 94*light*bevel)[..., None]
+    pixels[inside] = bore[inside]
+    pixels[radius < .95] += noise[radius < .95, None]
+    tile = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
+    result = canvas.copy()
+    result.paste(tile.filter(ImageFilter.GaussianBlur(max(.6, min(w, h)*.012))), box)
+    return result
+
+
+def render_vent_fan(canvas, box, attrs, seed):
+    """One housing and one annotation, even for a paired exhaust unit."""
+    rng = random.Random(seed)
+    left, top, right, bottom = map(int, box)
+    patch = canvas.crop((left, top, right, bottom))
+    w, h = patch.width * 5, patch.height * 5
+    tile = patch.resize((w, h))
+    draw = ImageDraw.Draw(tile)
+    exposure = np.clip((np.asarray(patch).mean() + 55) / 210, .45, 1.15)
+    paint = np.array(VENT_PAINT[attrs["vent_paint"]])
+    ivory = np.array(rng.choice([(218, 211, 184), (191, 193, 185), (166, 165, 148)]))
+
+    def tone(rgb, gain=1):
+        return tuple(np.clip(rgb * exposure * gain, 0, 255).astype(int))
+
+    stroke = max(1, scaled_px(3, canvas.width))
+    count = 2 if attrs["vent_style"] == "twin" else 1
+    radius = min(.445*h, .46*w/count)
+    blades = rng.choice((5, 6, 8, 8))
+    draw.rectangle((.05*w, .07*h, .99*w, .99*h), fill=tone(paint, .31))
+    draw.rectangle((.02*w, .02*h, .96*w, .94*h), fill=tone(paint, .83), outline=tone(paint, .53), width=stroke)
+    for x in (.06*w, .92*w):
+        for y in (.07*h, .89*h):
+            draw.ellipse((x-stroke, y-stroke, x+stroke, y+stroke), fill=tone(paint, .3))
+    for i in range(count):
+        cx, cy = w*(.49 + (i - (count-1)/2)*.46), h*.47
+
+        def circle(r, color):
+            d = r * radius
+            draw.ellipse((cx-d, cy-d, cx+d, cy+d), fill=color)
+
+        circle(1, tone(ivory, .43))
+        circle(.97, tone(ivory))
+        circle(.89, tone(ivory, .57))
+        circle(.84, tone(ivory, .15))
+        for r in (.46, .58, .70, .79):
+            d = r * radius
+            draw.ellipse((cx-d, cy-d, cx+d, cy+d), outline=tone(ivory, .32), width=max(1, scaled_px(2, canvas.width)))
+        phase = rng.random() * math.tau
+        for k in range(blades):
+            angle = phase + math.tau*k/blades
+            points = [(cx + radius*r*math.cos(angle+a), cy + radius*r*math.sin(angle+a))
+                      for r, a in ((.15, -.28), (.76, -.04), (.82, .22), (.65, .30), (.15, .18))]
+            draw.polygon(points, fill=tone(ivory, rng.uniform(.6, .9)))
+            draw.line(points[:2], fill=tone(ivory, 1.13), width=stroke)
+        circle(.31, tone(ivory, .5))
+        circle(.27, tone(ivory, 1.08))
+        circle(.115, tone(ivory, .2))
+    result = canvas.copy()
+    result.paste(tile.resize(patch.size, Image.Resampling.LANCZOS), (left, top))
+    return result
+
+
+def render_vent_cover(canvas, box, color, seed):
+    """Draw a solid plate at 4x resolution, matching the local exposure and wall texture."""
+    rng = random.Random(seed)
+    left, top, right, bottom = map(int, box)
+    patch = canvas.crop((left, top, right, bottom))
+    w, h = patch.width * 4, patch.height * 4
+    wall = np.asarray(patch.resize((w, h)), dtype=float)
+    light = wall.mean(axis=2)
+    exposure = np.clip((light.mean() + 48) / 215, .38, 1.16)
+    base = np.array(VENT_PAINT[color]) * exposure
+    y, x = np.mgrid[:h, :w]
+    x = (x / w - .48) / rng.uniform(.38, .45)
+    y = (y / h - .47) / .448
+    radius = np.hypot(x, y)
+    shade = .98 - .07*x - .10*y + .12*(light - light.mean())/160
+    shade += np.random.default_rng(seed).normal(0, .055, shade.shape)
+    # Contact shadow, visible thickness and a narrow beveled lip.
+    shadow = np.clip((1.18 - np.hypot(x - .105, y - .11)) / .24, 0, 1)
+    pixels = wall * (1 - .58*shadow[..., None])
+    pixels[np.hypot(x - .045, y - .045) < 1] = base * .48
+    shade[radius > .97] *= .68
+    shade[(radius > .93) & (radius <= .97)] += .14
+    face = radius <= 1
+    pixels[face] = shade[face, None] * base
+    phase = rng.uniform(0, math.pi)
+    count = rng.choice((6, 8, 8, 10))
+    for i in range(count):
+        angle = phase + i * math.tau / count
+        dx, dy = x - .86*math.cos(angle), y - .86*math.sin(angle)
+        pixels[np.hypot(dx - .021, dy - .025) < .077] = base * .32
+        bolt = np.hypot(dx, dy) < .061
+        pixels[bolt] = base * (.82 - 5*dx[bolt] - 6*dy[bolt])[:, None]
+    tile = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
+    result = canvas.copy()
+    result.paste(tile.resize(patch.size, Image.Resampling.LANCZOS), (left, top))
+    return result
 
 
 def render_sign(canvas, box, text):
@@ -1003,7 +1210,13 @@ def render(job, src_img, paint, cfg, segment_image=None):
     g = cfg["generation"]
     canvas, mask, keep, feather = paint_inputs(job, src_img, cfg)
     sign_text = job["attributes"].get("sign_text")
-    if sign_text:
+    if "open_vent" in job["attributes"]:
+        raw = render_open_vent(canvas, job["paint_boxes"][0], job["attributes"]["open_vent"], job["seed"])
+    elif job["attributes"].get("vent_style") in ("single", "twin"):
+        raw = render_vent_fan(canvas, job["paint_boxes"][0], job["attributes"], job["seed"])
+    elif "vent_paint" in job["attributes"]:
+        raw = render_vent_cover(canvas, job["paint_boxes"][0], job["attributes"]["vent_paint"], job["seed"])
+    elif sign_text:
         raw = render_sign(canvas, job["paint_boxes"][0], sign_text)
     else:
         raw = paint(canvas, mask, job).convert("RGB")
@@ -1034,9 +1247,10 @@ def render(job, src_img, paint, cfg, segment_image=None):
     stem = f"{Path(job['source']).stem}_{zlib.crc32(job['source'].encode()):08x}"  # the hash keeps a/b.jpg and a_b.jpg apart
     folder = "add_objects" if job["method"] == "add_objects" else "room_changes"
     rec = {"id": job["id"], "image": f"synthetic/images/{folder}/{job['id']}.png", "method": job["method"], "edit_type": job["edit_type"],
-           "source": f"synthetic/source_512/{stem}.png", "source_real": f"real/{job['source']}", "boxes": boxes,
+           "source": f"synthetic/source_{g['image_size']}/{stem}.png", "source_real": f"real/{job['source']}", "boxes": boxes,
            "prompt": job["prompt"], "negative_prompt": job["negative"], "attributes": job["attributes"], "seed": job["seed"],
-           "model": g["model"], "placement": g["placement"] if job["method"] == "add_objects" else "inpaint",
+           "model": job.get("model", g["model"]),
+           "placement": "procedural" if "vent_paint" in job["attributes"] or "open_vent" in job["attributes"] else (g["placement"] if job["method"] == "add_objects" else "inpaint"),
            "strength": job["strength"], "factor": job.get("factor"),
            "filter": {"passed": not reasons, "reasons": reasons, "box_change": round(changed, 4), "paint_change": round(paint_change, 4)}}
     # feathered edge against a visible seam; the boxes are then copied back exactly, the feather cannot reach them
@@ -1076,8 +1290,11 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_im
     root, g = Path(root), cfg["generation"]
     real = Path(real_dir) if real_dir else root / "real"
     syn = root / "synthetic"
-    (syn / "source_512").mkdir(parents=True, exist_ok=True)
+    source_dir = f"source_{g['image_size']}"
     done = {r["id"]: r for name in ("metadata", "rejected") for r in read_jsonl(syn / f"{name}.jsonl")}
+    if any(Path(r["source"]).parent.name != source_dir for r in done.values()):
+        raise RuntimeError("Saved generation resolution differs from image_size. Use a fresh output root.")
+    (syn / source_dir).mkdir(parents=True, exist_ok=True)
     split_file = real / "split.json"
     if split_file.exists():
         split_of = {f: part for part, files in json.loads(split_file.read_text()).items() for f in files}
@@ -1089,7 +1306,7 @@ def run(cfg, root, jobs, paint, limit=None, log=print, real_dir=None, segment_im
     for job in jobs:
         old = done.get(job["id"])
         if old:
-            if (old["seed"], old["prompt"], old["model"]) != (job["seed"], job["prompt"], g["model"]):
+            if (old["seed"], old["prompt"], old["model"]) != (job["seed"], job["prompt"], job.get("model", g["model"])):
                 raise RuntimeError(f"{job['id']} already exists with another seed, prompt or model. Use a new drive_root, or "
                                    "delete the synthetic/ folder, before changing the seed, the attributes or the model")
             if old.get("source_real") != f"real/{job['source']}":
@@ -1163,7 +1380,7 @@ def make_painter(cfg):
                 crop = min(16, crop) if crop is not None else 16
                 common["guidance_scale"] = max(10.0, common["guidance_scale"])
             return pipe(kind)(image=canvas, mask_image=mask, strength=job["strength"], height=size, width=size,
-                              padding_mask_crop=crop, **common).images[0]
+                              padding_mask_crop=scaled_px(crop, size) if crop is not None else None, **common).images[0]
         if kind == "controlnet":
             a, m = np.asarray(canvas, np.float32) / 255, np.asarray(mask.convert("L"), np.float32) / 255
             a[m > 0.5] = -1.0  # masked pixels are -1 in the control image (diffusers ControlNet inpaint recipe)
