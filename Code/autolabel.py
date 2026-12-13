@@ -53,6 +53,20 @@ def error_rates(images, lookalike_of, forbidden, threshold=0.5):
             + [{"error": f"{c} not detected", **rate(c, set(forbidden), False)} for c in forbidden])
 
 
+def red_fraction(img, box):
+    """Share of pixels inside box that are clearly red (hue within about 17 degrees of red, saturated, not dark).
+    The detector confirms the kind of object, not its colour, and the generator sometimes paints a black or gray one."""
+    import numpy as np
+
+    left, top, right, bottom = (int(round(v)) for v in box)
+    pixels = np.asarray(img.convert("RGB").crop((left, top, right, bottom)).convert("HSV"))
+    if pixels.size == 0:
+        return 0.0
+    hue, saturation, value = pixels[..., 0], pixels[..., 1], pixels[..., 2]
+    red = ((hue <= 12) | (hue >= 236)) & (saturation >= 100) & (value >= 60)
+    return float(red.mean())
+
+
 def clip_box(xyxy, w, h):
     """Box clipped to the image, or None if a coordinate is not finite or less than 2 px is left."""
     x0, y0, x1, y1 = (float(v) for v in xyxy)
@@ -281,6 +295,9 @@ def label_image(rec, root, names, parents, cfg, detect):
             score = iou(box, best) if best else 0.0
         if score < al["min_iou"]:
             return "rejected", f"{cls}: detector IoU {score:.2f} < {al['min_iou']}", out, (w, h)
+        min_red = al.get("min_red_fraction", {}).get(cls)
+        if min_red is not None and (red := red_fraction(img, box)) < min_red:
+            return "rejected", f"{cls}: red pixels {red:.2f} < {min_red}", out, (w, h)
         out.append({"class": cls, "xyxy": best if al["refine"] else box, "iou": round(score, 3)})
     attributes = rec.get("attributes", {})
     if rec.get("edit_type") == "room_size":

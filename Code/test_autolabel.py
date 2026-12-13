@@ -50,7 +50,7 @@ def test_classes_and_yolo():
 def test_only_synthetic_boxes_are_verified(tmp_path):
     recs = [
         rec(0, box("fire_extinguisher", [10, 10, 50, 50])),  # detector agrees
-        rec(1, box("fake_extinguisher", [10, 10, 50, 50])),  # lookalike is checked with its parent's phrase
+        rec(1, box("vent_no_cover", [10, 10, 50, 50])),  # lookalike without its own phrase: checked with its parent's phrase
         rec(2, box("gas_cylinder", [10, 10, 50, 50])),  # detector finds nothing
         # a real, hand-drawn gas cylinder box the detector would miss must not reject the image
         rec(3, box("gas_cylinder", [60, 60, 90, 90], "source"), box("fire_extinguisher", [10, 10, 50, 50])),
@@ -63,11 +63,39 @@ def test_only_synthetic_boxes_are_verified(tmp_path):
     out = {e["image"][-5]: e for e in map(json.loads, open(root / "synthetic/autolabel.jsonl"))}
     assert [out[str(i)]["status"] for i in range(6)] == ["ok", "ok", "rejected", "ok", "ok", "rejected"]
     assert "gas_cylinder: detector IoU 0.00" in out["2"]["reason"] and "not finite" in out["5"]["reason"]
-    assert seen == ["fire extinguisher", "fire extinguisher", "gas cylinder", "fire extinguisher"]
+    assert seen == ["fire extinguisher", "ventilation opening", "gas cylinder", "fire extinguisher"]
     lab = root / "synthetic/labels"
     assert (lab / "0.txt").read_text().startswith("0 0.300000 0.300000 0.400000 0.400000")
-    assert (lab / "1.txt").read_text().startswith("1 ")  # the lookalike keeps its own class id
+    assert (lab / "1.txt").read_text().startswith(f"{NAMES.index('vent_no_cover')} ")  # the lookalike keeps its own class id
     assert len((lab / "3.txt").read_text().splitlines()) == 2 and not (lab / "2.txt").exists()
+
+
+def test_fake_extinguisher_uses_its_own_phrase_and_must_be_red(tmp_path):
+    root = make_root(tmp_path, [rec(i, box("fake_extinguisher", [10, 10, 50, 50])) for i in range(4)], n_images=4)
+    paint = {0: (200, 20, 20), 1: (25, 25, 25), 2: (130, 130, 130)}  # red, black, gray; image 3 stays gray
+    for i, colour in paint.items():
+        img = Image.open(root / f"synthetic/images/{i}.png").convert("RGB")
+        ImageDraw.Draw(img).rectangle([10, 10, 50, 50], fill=colour)
+        img.save(root / f"synthetic/images/{i}.png")
+    img = Image.open(root / "synthetic/images/3.png").convert("RGB")  # a red body with a black top: 70% red, still passes
+    d = ImageDraw.Draw(img)
+    d.rectangle([10, 10, 50, 50], fill=(25, 25, 25))
+    d.rectangle([10, 22, 50, 50], fill=(200, 20, 20))
+    img.save(root / "synthetic/images/3.png")
+    seen = []
+    assert al.run(CFG, root, NAMES, PARENTS, stub(seen)) == {"ok": 2, "rejected": 2}
+    out = {e["image"][-5]: e for e in map(json.loads, open(root / "synthetic/autolabel.jsonl"))}
+    assert [out[str(i)]["status"] for i in range(4)] == ["ok", "rejected", "rejected", "ok"]
+    assert "fake_extinguisher: red pixels 0.00" in out["1"]["reason"] and "red pixels" in out["2"]["reason"]
+    assert set(seen) == {"red thermos"}
+
+
+def test_red_check_applies_only_to_the_classes_in_the_config(tmp_path):
+    root = make_root(tmp_path, [rec(0, box("fire_extinguisher", [10, 10, 50, 50]))], n_images=1)  # gray box, no red
+    assert al.run(CFG, root, NAMES, PARENTS, stub()) == {"ok": 1, "rejected": 0}
+    assert list(CFG["autolabel"]["min_red_fraction"]) == ["fake_extinguisher"]
+    assert al.red_fraction(Image.new("RGB", (10, 10), (200, 20, 20)), [0, 0, 10, 10]) == 1.0
+    assert al.red_fraction(Image.new("RGB", (10, 10), (25, 25, 25)), [0, 0, 10, 10]) == 0.0
 
 
 def test_refine_clips_to_the_image(tmp_path):
