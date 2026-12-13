@@ -18044,14 +18044,16 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 .cmp-old .ph-tag,.cmp-new .ph-tag{align-self:flex-start}
 .cmp-old.is-risk i{font-size:28px; color:var(--accent); flex:none}
 
-/* --- paper cards (slide 5) --- */
-.papers{display:grid; grid-template-columns:repeat(4,1fr); gap:18px}
-.paper{display:grid; gap:8px; align-content:start; padding:22px 20px}
-.paper .stat{font-size:46px; line-height:1}
-.paper .subhead{margin-block-start:4px}
-.paper .body{font-size:18px; line-height:1.35}
-.take{font-size:18px; line-height:1.3; color:var(--fg-muted); display:flex; gap:8px; margin-block-start:6px}
-.take i{color:var(--accent); flex:none; margin-top:3px}
+/* --- related-work table (slide 7) --- */
+.ptable{display:grid; gap:9px}
+.pt-head,.pt-row{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,2.4fr) minmax(0,1.7fr) minmax(0,1.3fr) minmax(0,1.6fr); gap:18px; align-items:center}
+.pt-head{font:700 15px var(--font-head); text-transform:uppercase; letter-spacing:.12em; color:var(--fg-muted); padding-inline:22px}
+.pt-row{padding:11px 22px}
+.pt-row .subhead{margin:0}
+.pt-row .body{font-size:19px; line-height:1.3; margin:0}
+.pt-score{display:grid; gap:2px}
+.pt-score b{font:700 26px/1.1 var(--font-head); color:var(--accent); white-space:nowrap}
+.pt-score small{font-size:16px; color:var(--fg-muted)}
 
 /* --- learned / do cards (slide 6) --- */
 .learn{display:grid; grid-template-columns:1fr 1fr; gap:18px 22px}
@@ -18397,39 +18399,16 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <span class="eyebrow" data-anim="fade">Related work</span>
           <h2 class="headline" data-anim="rise" data-delay="110">Generated data for detection: four papers</h2>
         </header>
-        <div class="papers">
-          <article class="card paper" data-anim="rise" data-delay="300">
-            <span class="stat" data-anim="count" data-count-to="18" data-count-prefix="+" data-count-suffix="%" data-count-dur="1100">+18%</span>
-            <h3 class="subhead">Fang et al. · 2024</h3>
-            <p class="body">AI makes new training images and throws out the bad ones. With 5 real photos per object, detection got 18% better</p>
-            <p class="body"><strong>Limit:</strong> on 2 of 6 other datasets it got worse</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>We filter bad images too</p>
-          </article>
-          <article class="card paper" data-anim="rise" data-delay="420">
-            <span class="stat" data-anim="count" data-count-to="1.4" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+1.4 points</span>
-            <h3 class="subhead">GeoDiffusion · 2024</h3>
-            <p class="body">We tell the AI where to draw each object, so every new image is already labeled. Score on street photos: 36.9 to 38.3</p>
-            <p class="body"><strong>Limit:</strong> works only together with real photos</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>The fewer real photos, the more it helps</p>
-          </article>
-          <article class="card paper" data-anim="rise" data-delay="540">
-            <span class="stat" data-anim="count" data-count-to="25.3" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+25.3 points</span>
-            <h3 class="subhead">ODGEN · 2024</h3>
-            <p class="body">The AI first learns one narrow field, then makes 5,000 images from only 200 real ones. Best case: 17 to 42</p>
-            <p class="body"><strong>Limit:</strong> generated images alone are not enough</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>Like us: a narrow field, few photos</p>
-          </article>
-          <article class="card paper" data-anim="rise" data-delay="660">
-            <span class="stat" data-anim="count" data-count-to="13.1" data-count-prefix="+" data-count-suffix=" points" data-count-dur="1100">+13.1 points</span>
-            <h3 class="subhead">TNO · 2026</h3>
-            <p class="body">AI edits real photos to add camouflage to military vehicles. Score: 57 to 70</p>
-            <p class="body"><strong>Limit:</strong> tested on few photos, with one model</p>
-            <p class="take"><i class="ph-bold ph-arrow-bend-down-right"></i>We run the same test: with AI vs. without</p>
-          </article>
+        <div class="ptable">
+          <div class="pt-head" data-anim="fade" data-delay="200"><span>Paper</span><span>What it does</span><span>Tested on</span><span>Score</span><span>Limit</span></div>
+          <article class="card pt-row" data-anim="rise" data-delay="300"><h3 class="subhead">Fang et al.<br>2024</h3><p class="body">AI makes new training photos and throws out the bad ones</p><p class="body">Everyday objects (COCO), 5 real photos each</p><p class="pt-score"><b>5.0 → 5.9</b><small>+0.9</small></p><p class="body">On 2 of 6 other datasets it got worse</p></article>
+          <article class="card pt-row" data-anim="rise" data-delay="420"><h3 class="subhead">GeoDiffusion<br>2024</h3><p class="body">We tell the AI where to draw each object, so the new photo comes with its box</p><p class="body">Street photos (NuImages)</p><p class="pt-score"><b>36.9 → 38.3</b><small>+1.4</small></p><p class="body">Works only together with real photos</p></article>
+          <article class="card pt-row" data-anim="rise" data-delay="540"><h3 class="subhead">ODGEN<br>2024</h3><p class="body">The AI learns one narrow field, then draws 5,000 photos from 200 real ones</p><p class="body">Cotton dataset, 200 real photos</p><p class="pt-score"><b>16.7 → 42.0</b><small>+25.3, best case</small></p><p class="body">Generated photos alone are not enough</p></article>
+          <article class="card pt-row" data-anim="rise" data-delay="660"><h3 class="subhead">TNO<br>2026</h3><p class="body">AI edits real photos to add camouflage to military vehicles</p><p class="body">Military vehicles with camouflage</p><p class="pt-score"><b>56.8 → 69.9</b><small>+13.1</small></p><p class="body">Few photos, one model</p></article>
         </div>
-        <p class="caption" data-anim="fade" data-delay="900">Points = detection score from 0 to 100, higher is better. We found no paper that tests this on shelter equipment and look-alikes.</p>
+        <p class="caption" data-anim="fade" data-delay="900">Each paper's own detection score (mAP, 0 to 100, higher is better), so rows are not comparable with each other or with our scores. We found no paper that tests this on shelter equipment and look-alikes.</p>
       </div>
-      <aside class="notes">All numbers checked against the full paper text on 9.12. Fang: YOLOX-S, COCO 5-shot, 5.0 to 5.9 mAP; got worse on PlantDoc and DeepFruits. GeoDiffusion: Faster R-CNN on NuImages, 36.9 to 38.3 mAP; with 10% of the real data 25.0 to 29.5. ODGEN: YOLOv5s on the Cotton dataset, 16.7 to 42.0 in the paper's detection score, which is the best case; on full COCO the gain is only 0.5. TNO: mAP 56.8 real only, 62.6 black bars (no AI), 69.9 AI edit, mean of 3 runs. The gains are not comparable between papers: different data and detectors.</aside>
+      <aside class="notes">All numbers checked against the full paper text on 9.12. Fang: YOLOX-S, COCO 5-shot, 5.0 to 5.9 mAP; got worse on PlantDoc and DeepFruits. GeoDiffusion: Faster R-CNN on NuImages, 36.9 to 38.3 mAP; with 10% of the real data 25.0 to 29.5. ODGEN: YOLOv5s on the Cotton dataset, 16.7 to 42.0 in the paper's detection score, which is the best case; on full COCO the gain is only 0.5. TNO: mAP 56.8 real only, 62.6 black bars (no AI), 69.9 AI edit, mean of 3 runs. The gains are not comparable between papers: different data and detectors. Fang +0.9 points equals the +18% shown on the earlier version of this slide (relative to 5.0). The table now shows points for all four.</aside>
     </section>
 
     <!-- 6 · learned -->
