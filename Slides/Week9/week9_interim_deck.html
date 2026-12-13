@@ -18735,67 +18735,19 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 
     <!-- 16 · risks -->
     <section class="slide" data-layout="chart" aria-roledescription="slide" aria-hidden="true">
-      <span class="ph-flag">PLACEHOLDER on this slide</span>
-      <div class="slide-inner l-two l-risk">
+      <div class="slide-inner l-two l-risk" style="grid-template-columns:1fr; grid-template-rows:auto 1fr">
         <header>
           <span class="eyebrow" data-anim="fade">Remaining work</span>
           <h2 class="headline" data-anim="rise" data-delay="110">Risks: three are already likely and costly</h2>
         </header>
-        <figure class="card figure-card"><svg viewBox="0 0 470 410" class="quad" role="img" aria-label="Risk matrix: likelihood against impact. Risks 1, 2 and 3 are in the high-likelihood, high-impact quadrant; risk 4 is lower">
-  <rect class="q-hot" x="60" y="24" width="390" height="165" data-anim="fade" data-delay="200"/>
-  <line class="svg-axis" x1="60" y1="24" x2="60" y2="354"/><line class="svg-axis" x1="60" y1="354" x2="450" y2="354"/>
-  <line class="svg-no" x1="255" y1="24" x2="255" y2="354"/><line class="svg-no" x1="60" y1="189" x2="450" y2="189"/>
-  <text class="svg-t" x="68" y="48" font-size="19" data-anim="fade" data-delay="300">Act first</text>
-  <text class="svg-t" x="255" y="392" text-anchor="middle" font-size="20">Likelihood</text>
-  <text class="svg-t" x="8" y="18" font-size="20">Impact</text>
-  <text class="svg-t" x="66" y="372" font-size="17">low</text><text class="svg-t" x="444" y="372" text-anchor="end" font-size="17">high</text>
-  <g data-anim="pop" data-delay="500"><circle class="bd" cx="408" cy="62" r="19"/><text class="bd-t" x="408" y="69" text-anchor="middle" font-size="22">1</text></g><g data-anim="pop" data-delay="750"><circle class="bd" cx="352" cy="100" r="19"/><text class="bd-t" x="352" y="107" text-anchor="middle" font-size="22">2</text></g><g data-anim="pop" data-delay="1000"><circle class="bd" cx="292" cy="72" r="19"/><text class="bd-t" x="292" y="79" text-anchor="middle" font-size="22">3</text></g><g data-anim="pop" data-delay="1250"><circle class="bd" cx="150" cy="228" r="19"/><text class="bd-t" x="150" y="235" text-anchor="middle" font-size="22">4</text></g>
-</svg></figure>
         <ol class="steps5 risks" data-stagger="150" data-delay="600">
-<li data-anim="lead"><span class="sn">1</span><div><b>Some classes still have very few photos</b><p>Collect more; narrow to classes with enough examples</p></div></li>
-<li data-anim="lead"><span class="sn">2</span><div><b>Painted objects are often wrong: only 729 of 1000 are accepted</b><p>Glass and gas cylinder detection did not improve. Signs are not generated for now</p></div></li>
-<li data-anim="lead"><span class="sn">3</span><div><b>Small test set (28 photos): a gain may be noise</b><p>S2's +0.05 is not yet clearly above noise. Report per-class counts and uncertainty</p></div></li>
-<li data-anim="lead"><span class="sn">4</span><div><b>3 detectors on 5 setups on one T4 GPU</b><p>Run two detectors on S1, S5 and the best method first</p></div></li>
+<li data-anim="lead"><span class="sn">1</span><div><b>Some classes still have very few photos</b></div></li>
+<li data-anim="lead"><span class="sn">2</span><div><b>Painted objects are often wrong: only 729 of 1000 are accepted</b></div></li>
+<li data-anim="lead"><span class="sn">3</span><div><b>Small test set (28 photos): a gain may be noise</b></div></li>
+<li data-anim="lead"><span class="sn">4</span><div><b>3 detectors on 5 setups on one T4 GPU</b></div></li>
         </ol>
-        <p class="caption cap-wide" data-anim="fade" data-delay="1700"><span class="ph-tag">PLACEHOLDER</span> positions are our judgment, team to confirm; other risks and delays</p>
       </div>
-      <aside class="notes">Risks 3 and 4 carry over from the proposal deck. Risks 1 and 2 are new, from the first data and generation results (only 729 of 1000 generated images were accepted by the check), and both have already happened; risk 3 showed up in the S2 result too, which is why they sit at the high-likelihood end. The positions on the grid are a judgment, not a measurement, and are flagged as placeholders for the team to confirm. Signs are excluded from generation for now (exclude_classes in the config).</aside>
-    </section>
-
-    <!-- 17 · conclusion -->
-    <section class="slide" data-layout="grid" aria-roledescription="slide" aria-hidden="true">
-      <div class="slide-inner l-grid one-row" style="--cols:3; --rows:1" data-stagger="120" data-delay="240">
-        <header>
-          <span class="eyebrow" data-anim="fade">Conclusion</span>
-          <h2 class="headline" data-anim="rise" data-delay="110">Synthetic images lifted mAP@50 from 0.41 to 0.46; next, show it holds</h2>
-        </header>
-        <article class="card" data-anim="rise">
-          <span class="icon-tile"><i class="ph-duotone ph-check-circle"></i></span>
-          <h3 class="subhead">Achieved</h3>
-          <ul class="role-list">
-            <li>139 clean real photos, 779 boxes</li>
-            <li>A baseline: mAP@50 of 0.41</li>
-            <li>729 checked synthetic images that keep the real background</li>
-            <li>First experiment: 0.46 vs 0.41, up in 4 of 5 folds</li>
-          </ul>
-        </article>
-        <article class="card" data-anim="rise">
-          <span class="icon-tile"><i class="ph-duotone ph-lightbulb"></i></span>
-          <h3 class="subhead">Learned</h3>
-          <ul class="role-list">
-            <li>The model mostly misses objects, rarely mixes them up</li>
-            <li>Rare classes are weakest; the extinguisher gained most</li>
-            <li>Larger training images barely helped</li>
-            <li>The gain is not yet beyond noise</li>
-          </ul>
-        </article>
-        <article class="card" data-anim="rise">
-          <span class="icon-tile"><i class="ph-duotone ph-arrow-circle-right"></i></span>
-          <h3 class="subhead">Next</h3>
-          <p class="body">Main challenge: painting objects that look real (only 729 of 1000 are accepted). Next: confirm the gain, then add Method B and the other two detectors.</p>
-        </article>
-      </div>
-      <aside class="notes">You may say: with 729 synthetic images in training, test mAP@50 rose from 0.414 to 0.464 in 4 of 5 folds, recall by 24%, false alarms down 22%. Do not say it is significant (about p = 0.18 over 5 folds), or that all classes improved (4 of 10 got worse), and the extinguisher result rests on 3 test objects.</aside>
+      <aside class="notes">Risks 3 and 4 carry over from the proposal deck. Risks 1 and 2 are new, from the first data and generation results (only 729 of 1000 generated images were accepted by the check), and both have already happened; risk 3 showed up in the S2 result too. Signs are excluded from generation for now (exclude_classes in the config).</aside>
     </section>
 
     <!-- 18 · references -->
