@@ -156,7 +156,7 @@ notebook are still planned.
 
 ## YOLO baseline in Colab
 
-Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. The first cell asks which setup to run: `S1` is real photos only, `S2` adds the synthetic images with added objects to the training part, `S3` adds the synthetic scene edits, `S4` adds both (as many as S2, half each). Synthetic images are read from `Data/synthetic_images/` in the repo: copy the `synthetic/` folder of a generation run there (`images/`, `labels/`, `metadata.jsonl`, `autolabel.jsonl`) and commit it; each setup records its photos in `drive_root/splits/<setup>.json`. When that file is first created with synthetic images, the notebook shows how many there are and asks before locking them in. Validation and test always use real photos only. The `test` photos stay aside; the `train` and `val` photos are split into 5 folds and the model is trained 5 times, each time stopping early on a different fold (about 5 times the run time of one training). Metrics are mean ± std over the 5 models on the test photos. They are written to `results/` in Drive with the confusion matrix and the worst test photos. The number of folds and the image size are `detection.folds` and `detection.image_size` in `config.yaml`. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
+Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. The first cell asks which setup to run: `S1` is real photos only, `S2` adds the synthetic images with added objects to the training part, `S3` adds the synthetic scene edits, `S4` adds both (as many as S2, half each). Synthetic images are read from `Data/synthetic_images/` in the repo: copy the `synthetic/` folder of a generation run there (`images/`, `labels/`, `metadata.jsonl`, `autolabel.jsonl`), turn the YOLO `labels/` into one COCO file with `cd Code && python -c "import synth; synth.labels_to_coco('../Data/synthetic_images', [r['name'] for r in synth.load_objects('../Data/objects_table.csv')])"`, delete `labels/` and commit the rest (the notebook writes the YOLO `.txt` files again at run time); each setup records its photos in `drive_root/splits/<setup>.json`. When that file is first created with synthetic images, the notebook shows how many there are and asks before locking them in. Validation and test always use real photos only. The `test` photos stay aside; the `train` and `val` photos are split into 5 folds and the model is trained 5 times, each time stopping early on a different fold (about 5 times the run time of one training). Metrics are mean ± std over the 5 models on the test photos. They are written to `results/` in Drive with the confusion matrix and the worst test photos. The number of folds and the image size are `detection.folds` and `detection.image_size` in `config.yaml`. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
 
 ## Workflow
 
@@ -164,22 +164,24 @@ Each team member works on their own branch and opens a PR to `dev`. Keep each no
 
 ## Synthetic data format
 
-Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/real/` in the repo (`*.jpg` and `annotations.json`, COCO, boxes drawn by the team in Roboflow, class names as in `Data/objects_table.csv`); notebook 01 creates `real/split.json` once (seed 42, `train` / `val` / `test` lists of file names). Generation starts only from `train`. Photos are fitted into 512x512 without stretching (gray 114 padding, like YOLO letterboxing); boxes are shifted and scaled with the photo, and nothing is painted in the padding. `annotations.json` must give each photo's true width and height.
+Use a fresh output root when switching resolution. The object table, mask margins and EDA comparisons use a 512 px reference scale. Generation scales those lengths to the configured canvas.
+
+Written by `Code/01_generate.ipynb` under `drive_root`. Real photos go in `Data/real/` in the repo (`*.jpg` and `annotations.json`, COCO, boxes drawn by the team in Roboflow, class names as in `Data/objects_table.csv`); notebook 01 creates `real/split.json` once (seed 42, `train` / `val` / `test` lists of file names). Generation starts only from `train`. Photos are fitted into 960x960 without stretching (gray 114 padding, like YOLO letterboxing); boxes are shifted and scaled with the photo, and nothing is painted in the padding. `annotations.json` must give each photo's true width and height.
 
 | Path | Content |
 |---|---|
-| `synthetic/images/add_objects/<id>.png` | Generated image with an added object, 512x512. Dropped images stay here too |
+| `synthetic/images/add_objects/<id>.png` | Generated image with an added object, 960x960. Dropped images stay here too |
 | `synthetic/images/room_changes/<id>.png` | Generated image with a scene edit |
 | `synthetic/metadata.jsonl` | One JSON per image that **passed** the generation filter |
 | `synthetic/rejected.jsonl` | Same record for images the filter dropped; the reason is in `filter.reasons` |
-| `synthetic/source_512/` | The real photo each image started from, fitted to 512x512 (file name `<stem>_<hash of the path>.png`) |
+| `synthetic/source_960/` | The real photo each image started from, fitted to 960x960 (file name `<stem>_<hash of the path>.png`) |
 
 Class id = row order of `Data/objects_table.csv`, starting at 0. Ids look like `fire_extinguisher_0007` (method `add_objects`) or `add_people_0012` (method `scene_edits`).
 
 ```json
 {"id": "fake_extinguisher_0003", "image": "synthetic/images/add_objects/fake_extinguisher_0003.png",
  "method": "add_objects", "edit_type": null,
- "source": "synthetic/source_512/p12.png", "source_real": "real/p12.jpg",
+ "source": "synthetic/source_960/p12.png", "source_real": "real/p12.jpg",
  "boxes": [{"class": "fire_extinguisher", "xyxy": [256.0, 256.0, 307.2, 384.0], "origin": "source"},
            {"class": "fake_extinguisher", "xyxy": [40, 300, 96, 440], "origin": "synthetic"}],
  "prompt": "...", "negative_prompt": "...", "attributes": {"variant": "...", "shelter_type": "...", "lighting": "..."},
