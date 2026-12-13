@@ -18245,6 +18245,17 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 .sw{display:inline-block; inline-size:16px; block-size:16px; border-radius:4px; border:2px solid var(--accent); vertical-align:-2px; margin-inline-end:6px}
 .sw-base{background:var(--bg-elev-2)}.sw-s2{background:var(--accent)}
 .shots{justify-content:center}
+.gwrap{display:grid; gap:14px}
+.gauges-s .gauge{padding:8px 10px 10px}
+.gauges-s .gauge svg{inline-size:104px}
+.gauges-s .gauge .body{font-size:16px}
+.perr{display:grid; grid-template-columns:repeat(5,1fr); gap:10px 12px}
+.perr-h{font:800 15px var(--font-head); letter-spacing:.06em; text-transform:uppercase; color:var(--fg); margin:0}
+.perr-h small{font:600 13px var(--font-body); letter-spacing:0; text-transform:none; color:var(--fg-muted); margin-inline-start:8px}
+.perr-t{display:grid; gap:2px; padding:8px 12px 9px; border:1.5px solid var(--accent); border-radius:var(--radius); background:var(--bg-elev)}
+.perr-t b{font:800 30px var(--font-head); color:var(--accent); line-height:1.05}
+.perr-t span{font-size:15px; line-height:1.2; color:var(--fg)}
+.perr-t small{font-size:13px; color:var(--fg-muted)}
 .pc-card{padding:12px 20px 14px; gap:6px}
 .pc{inline-size:100%; block-size:auto; max-block-size:290px}
 .pc .grow-x{transform-box:fill-box}
@@ -18581,7 +18592,8 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <span class="eyebrow" data-anim="fade">Baseline</span>
           <h2 class="headline" data-anim="rise" data-delay="120">Baseline: YOLOv8s, mAP@50 of 0.41</h2>
         </header>
-        <div class="gauges" style="grid-template-columns:repeat(3,1fr)">
+        <div class="gwrap">
+          <div class="gauges gauges-s" style="grid-template-columns:repeat(3,1fr)">
           <div class="gauge" data-anim="zoom" data-delay="300">
             <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="g-track-c" cx="80" cy="80" r="62"/><circle class="ring g-val" cx="80" cy="80" r="62" transform="rotate(-90 80 80)" style="stroke-dasharray:161.3 1000; --d:500ms"/><text x="80" y="92" text-anchor="middle" font-size="36" class="g-num">0.41</text></svg>
             <h3 class="subhead">mAP@50</h3><p class="body">Boxes vs hand-drawn boxes</p>
@@ -18595,9 +18607,18 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
             <h3 class="subhead">Recall</h3><p class="body">It finds 1 object in 3</p>
           </div>
         </div>
-        <p class="caption" data-anim="fade" data-delay="1000">Real photos only, trained at 960 px (YOLOv8s, 50 epochs, batch 4, seed 42). 28 test photos the model never saw. Each score is the average of 5 models (5-fold cross-validation); mAP@50 varies by &plusmn;0.02.</p>
+          <div class="perr">
+            <h3 class="perr-h" style="grid-column:1/4" data-anim="fade" data-delay="900">Look-alike accepted as valid <small>lower is better</small></h3>
+            <h3 class="perr-h" style="grid-column:4/6" data-anim="fade" data-delay="900">Forbidden object missed <small>lower is better</small></h3>
+            <div class="perr-t" data-anim="rise" data-delay="1000"><b>0.05</b><span>Look-alike vent taken for a vent with cover</span><small>of 12 test objects</small></div>
+            <div class="perr-t" data-anim="rise" data-delay="1120"><b>0.00</b><span>Wrong sign taken for a shelter sign</span><small>of 16 test objects</small></div>
+            <div class="perr-t" data-anim="rise" data-delay="1240"><b>0.00</b><span>Look-alike extinguisher taken for a real one</span><small>of 1 test object</small></div>
+            <div class="perr-t" data-anim="rise" data-delay="1360"><b>0.90</b><span>Gas cylinder not found</span><small>of 6 test objects</small></div>
+            <div class="perr-t" data-anim="rise" data-delay="1480"><b>1.00</b><span>Glass item not found</span><small>of 10 test objects</small></div>
+          </div>
+        </div>
       </div>
-      <aside class="notes">Source: notebook 03 run on 11.12 (Drive: results/yolo_cv_79ffd58d). test: mAP@50 0.414 plus or minus 0.019, precision 0.553, recall 0.339. Validation mAP@50 0.513. Baseline choice: a pretrained detector with minimal changes, as the course asks. This baseline is frozen: every synthetic setup is compared with it. Rings show each score as a fraction of 1.</aside>
+      <aside class="notes">Source: notebook 03 run on 11.12 (Drive: results/yolo_cv_79ffd58d). test: mAP@50 0.414 plus or minus 0.019, precision 0.553, recall 0.339. Validation mAP@50 0.513. Baseline choice: a pretrained detector with minimal changes, as the course asks. This baseline is frozen: every synthetic setup is compared with it. Rings show each score as a fraction of 1. Project errors from the same run (notebook 03, cell "False confirmations of lookalikes and missed forbidden objects"): vent without cover read as vent with cover 0.05 (std 0.05, 12 objects); wrong sign as shelter sign 0.00 (16); look-alike extinguisher as extinguisher 0.00 (1); gas cylinder not found 0.90 (std 0.09, 6); glass item not found 1.00 (10). Say: the baseline almost never accepts a look-alike, but it almost never finds a forbidden object. The same two errors for S2 are not on the slide yet.</aside>
     </section>
 
     <!-- 13b · AP per class -->
