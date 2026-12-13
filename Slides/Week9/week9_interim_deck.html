@@ -18046,7 +18046,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 
 /* --- related-work table (slide 7) --- */
 .ptable{display:grid; gap:9px}
-.pt-head,.pt-row{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,2.4fr) minmax(0,1.7fr) minmax(0,1.3fr) minmax(0,1.6fr); gap:18px; align-items:center}
+.pt-head,.pt-row{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,3fr) minmax(0,2fr) minmax(0,1.6fr); gap:18px; align-items:center}
 .pt-head{font:700 15px var(--font-head); text-transform:uppercase; letter-spacing:.12em; color:var(--fg-muted); padding-inline:22px}
 .pt-row{padding:11px 22px}
 .pt-row .subhead{margin:0}
@@ -18414,11 +18414,11 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
           <h2 class="headline" data-anim="rise" data-delay="110">Generated data for detection: four papers</h2>
         </header>
         <div class="ptable">
-          <div class="pt-head" data-anim="fade" data-delay="200"><span>Paper</span><span>What it does</span><span>Tested on</span><span>Score</span><span>Limit</span></div>
-          <article class="card pt-row" data-anim="rise" data-delay="300"><h3 class="subhead">Fang et al.<br>2024</h3><p class="body">AI makes new training photos and throws out the bad ones</p><p class="body">Everyday objects (COCO), 5 real photos each</p><p class="pt-score"><b>5.0 → 5.9</b><small>+0.9</small></p><p class="body">On 2 of 6 other datasets it got worse</p></article>
-          <article class="card pt-row" data-anim="rise" data-delay="420"><h3 class="subhead">GeoDiffusion<br>2024</h3><p class="body">We tell the AI where to draw each object, so the new photo comes with its box</p><p class="body">Street photos (NuImages)</p><p class="pt-score"><b>36.9 → 38.3</b><small>+1.4</small></p><p class="body">Works only together with real photos</p></article>
-          <article class="card pt-row" data-anim="rise" data-delay="540"><h3 class="subhead">ODGEN<br>2024</h3><p class="body">The AI learns one narrow field, then draws 5,000 photos from 200 real ones</p><p class="body">Cotton dataset, 200 real photos</p><p class="pt-score"><b>16.7 → 42.0</b><small>+25.3, best case</small></p><p class="body">Generated photos alone are not enough</p></article>
-          <article class="card pt-row" data-anim="rise" data-delay="660"><h3 class="subhead">TNO<br>2026</h3><p class="body">AI edits real photos to add camouflage to military vehicles</p><p class="body">Military vehicles with camouflage</p><p class="pt-score"><b>56.8 → 69.9</b><small>+13.1</small></p><p class="body">Few photos, one model</p></article>
+          <div class="pt-head" data-anim="fade" data-delay="200"><span>Paper</span><span>What it does</span><span>Tested on</span><span>Score</span></div>
+          <article class="card pt-row" data-anim="rise" data-delay="300"><h3 class="subhead">Fang et al.<br>2024</h3><p class="body">AI makes new training photos and throws out the bad ones</p><p class="body">Everyday objects: trained on just 5 real photos of each object</p><p class="pt-score"><b>5.0 → 5.9</b><small>+0.9</small></p></article>
+          <article class="card pt-row" data-anim="rise" data-delay="420"><h3 class="subhead">GeoDiffusion<br>2024</h3><p class="body">We tell the AI where to draw each object, so the new photo comes with its box</p><p class="body">Street photos (NuImages)</p><p class="pt-score"><b>36.9 → 38.3</b><small>+1.4</small></p></article>
+          <article class="card pt-row" data-anim="rise" data-delay="540"><h3 class="subhead">ODGEN<br>2024</h3><p class="body">The AI learns one narrow field, then draws 5,000 photos from 200 real ones</p><p class="body">Cotton dataset, 200 real photos</p><p class="pt-score"><b>16.7 → 42.0</b><small>+25.3, best case</small></p></article>
+          <article class="card pt-row" data-anim="rise" data-delay="660"><h3 class="subhead">TNO<br>2026</h3><p class="body">AI edits real photos to add camouflage to military vehicles</p><p class="body">Military vehicles with camouflage</p><p class="pt-score"><b>56.8 → 69.9</b><small>+13.1</small></p></article>
         </div>
         <p class="caption" data-anim="fade" data-delay="900">Each paper's own detection score (mAP, 0 to 100, higher is better), so rows are not comparable with each other or with our scores. We found no paper that tests this on shelter equipment and look-alikes.</p>
       </div>
@@ -18435,25 +18435,21 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
         </header>
         <div class="learn">
           <article class="learn-card" data-anim="rise" data-delay="300">
-            <span class="st st-done">Done</span>
             <p class="learn-top"><small>We learned</small>Filtering bad generated objects improves results (Fang, ODGEN)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
             <p class="learn-do"><small>We do</small>Filter with Grounding DINO: is the object really in its box? 729 of 1000 kept</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="420">
-            <span class="st st-done">Done</span>
             <p class="learn-top"><small>We learned</small>Generation helps most when real data is scarce (GeoDiffusion)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
             <p class="learn-do"><small>We do</small>Generate objects into our small set of real photos. The extinguisher gained the most</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="540">
-            <span class="st st-part">First try</span>
             <p class="learn-top"><small>We learned</small>Synthetic data cannot replace real, and too much hurts (Fang, TNO)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
             <p class="learn-do"><small>We do</small>Keep real photos, test only on real. S2 used about 6.5 synthetic per real photo</p>
           </article>
           <article class="learn-card" data-anim="rise" data-delay="660">
-            <span class="st st-todo">Not run yet</span>
             <p class="learn-top"><small>We learned</small>AI editing can beat simple augmentation (TNO)</p>
             <i class="ph-bold ph-arrow-down learn-arrow"></i>
             <p class="learn-do"><small>We do</small>Compare real only, classical augmentation and AI</p>
