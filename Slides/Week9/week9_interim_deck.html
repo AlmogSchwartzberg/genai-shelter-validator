@@ -18245,6 +18245,9 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 .sw{display:inline-block; inline-size:16px; block-size:16px; border-radius:4px; border:2px solid var(--accent); vertical-align:-2px; margin-inline-end:6px}
 .sw-base{background:var(--bg-elev-2)}.sw-s2{background:var(--accent)}
 .shots{justify-content:center}
+.pc-card{padding:12px 20px 14px; gap:6px}
+.pc{inline-size:100%; block-size:auto; max-block-size:290px}
+.pc .grow-x{transform-box:fill-box}
 </style>
 </head>
 
@@ -18595,6 +18598,64 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
         <p class="caption" data-anim="fade" data-delay="1000">Real photos only, trained at 960 px (YOLOv8s, 50 epochs, batch 4, seed 42). 28 test photos the model never saw. Each score is the average of 5 models (5-fold cross-validation); mAP@50 varies by &plusmn;0.02.</p>
       </div>
       <aside class="notes">Source: notebook 03 run on 11.12 (Drive: results/yolo_cv_79ffd58d). test: mAP@50 0.414 plus or minus 0.019, precision 0.553, recall 0.339. Validation mAP@50 0.513. Baseline choice: a pretrained detector with minimal changes, as the course asks. This baseline is frozen: every synthetic setup is compared with it. Rings show each score as a fraction of 1.</aside>
+    </section>
+
+    <!-- 13b · AP per class -->
+    <section class="slide" data-layout="chart" aria-roledescription="slide" aria-hidden="true">
+      <div class="slide-inner l-chart">
+        <header>
+          <span class="eyebrow" data-anim="fade">Baseline</span>
+          <h2 class="headline" data-anim="rise" data-delay="110">AP@50 per class: five of ten classes stay below 0.3</h2>
+        </header>
+        <figure class="card figure-card pc-card">
+          <svg viewBox="0 0 960 290" class="pc" role="img" aria-label="AP@50 per class for the baseline on the test photos, from 1.00 for the look-alike extinguisher (1 object) and 0.72 for lights down to 0.02 for glass items. Five classes are below 0.3.">
+<line class="svg-axis" x1="268" y1="24" x2="268" y2="286"/>
+<text class="cb-lab" x="276" y="16" font-size="18" data-anim="fade" data-delay="300">AP@50</text><text class="cb-lab" x="952" y="16" text-anchor="end" font-size="18" data-anim="fade" data-delay="300">test objects</text>
+<text class="cb-lab" x="254" y="45" text-anchor="end" font-size="20" data-anim="fade" data-delay="300">Look-alike extinguisher</text>
+<rect class="cb-base grow-x" x="268" y="30" width="540.0" height="18" rx="4" style="--d:300ms"/>
+<text class="cb-num" x="818.0" y="45" font-size="20" data-anim="fade" data-delay="800">1.00</text>
+<text class="cb-lab" x="952" y="45" text-anchor="end" font-size="20" data-anim="fade" data-delay="300">1</text>
+<text class="cb-lab" x="254" y="71" text-anchor="end" font-size="20" data-anim="fade" data-delay="370">Light fixture</text>
+<rect class="cb-s2 grow-x" x="268" y="56" width="388.3" height="18" rx="4" style="--d:370ms"/>
+<text class="cb-num" x="666.3" y="71" font-size="20" data-anim="fade" data-delay="870">0.72</text>
+<text class="cb-lab" x="952" y="71" text-anchor="end" font-size="20" data-anim="fade" data-delay="370">46</text>
+<text class="cb-lab" x="254" y="97" text-anchor="end" font-size="20" data-anim="fade" data-delay="440">Vent with cover</text>
+<rect class="cb-s2 grow-x" x="268" y="82" width="385.6" height="18" rx="4" style="--d:440ms"/>
+<text class="cb-num" x="663.6" y="97" font-size="20" data-anim="fade" data-delay="940">0.71</text>
+<text class="cb-lab" x="952" y="97" text-anchor="end" font-size="20" data-anim="fade" data-delay="440">41</text>
+<text class="cb-lab" x="254" y="123" text-anchor="end" font-size="20" data-anim="fade" data-delay="510">Shelter sign</text>
+<rect class="cb-base grow-x" x="268" y="108" width="296.5" height="18" rx="4" style="--d:510ms"/>
+<text class="cb-num" x="574.5" y="123" font-size="20" data-anim="fade" data-delay="1010">0.55</text>
+<text class="cb-lab" x="952" y="123" text-anchor="end" font-size="20" data-anim="fade" data-delay="510">2</text>
+<text class="cb-lab" x="254" y="149" text-anchor="end" font-size="20" data-anim="fade" data-delay="580">Wrong sign</text>
+<rect class="cb-s2 grow-x" x="268" y="134" width="247.9" height="18" rx="4" style="--d:580ms"/>
+<text class="cb-num" x="525.9" y="149" font-size="20" data-anim="fade" data-delay="1080">0.46</text>
+<text class="cb-lab" x="952" y="149" text-anchor="end" font-size="20" data-anim="fade" data-delay="580">16</text>
+<text class="cb-lab" x="254" y="175" text-anchor="end" font-size="20" data-anim="fade" data-delay="650">Drinking water</text>
+<rect class="cb-base grow-x" x="268" y="160" width="140.9" height="18" rx="4" style="--d:650ms"/>
+<text class="cb-num" x="418.9" y="175" font-size="20" data-anim="fade" data-delay="1150">0.26</text>
+<text class="cb-lab" x="952" y="175" text-anchor="end" font-size="20" data-anim="fade" data-delay="650">3</text>
+<text class="cb-lab" x="254" y="201" text-anchor="end" font-size="20" data-anim="fade" data-delay="720">Vent without cover</text>
+<rect class="cb-s2 grow-x" x="268" y="186" width="103.7" height="18" rx="4" style="--d:720ms"/>
+<text class="cb-num" x="381.7" y="201" font-size="20" data-anim="fade" data-delay="1220">0.19</text>
+<text class="cb-lab" x="952" y="201" text-anchor="end" font-size="20" data-anim="fade" data-delay="720">12</text>
+<text class="cb-lab" x="254" y="227" text-anchor="end" font-size="20" data-anim="fade" data-delay="790">Gas cylinder</text>
+<rect class="cb-s2 grow-x" x="268" y="212" width="73.4" height="18" rx="4" style="--d:790ms"/>
+<text class="cb-num" x="351.4" y="227" font-size="20" data-anim="fade" data-delay="1290">0.14</text>
+<text class="cb-lab" x="952" y="227" text-anchor="end" font-size="20" data-anim="fade" data-delay="790">6</text>
+<text class="cb-lab" x="254" y="253" text-anchor="end" font-size="20" data-anim="fade" data-delay="860">Fire extinguisher</text>
+<rect class="cb-base grow-x" x="268" y="238" width="45.4" height="18" rx="4" style="--d:860ms"/>
+<text class="cb-num" x="323.4" y="253" font-size="20" data-anim="fade" data-delay="1360">0.08</text>
+<text class="cb-lab" x="952" y="253" text-anchor="end" font-size="20" data-anim="fade" data-delay="860">3</text>
+<text class="cb-lab" x="254" y="279" text-anchor="end" font-size="20" data-anim="fade" data-delay="930">Glass item</text>
+<rect class="cb-s2 grow-x" x="268" y="264" width="11.9" height="18" rx="4" style="--d:930ms"/>
+<text class="cb-num" x="289.9" y="279" font-size="20" data-anim="fade" data-delay="1430">0.02</text>
+<text class="cb-lab" x="952" y="279" text-anchor="end" font-size="20" data-anim="fade" data-delay="930">10</text>
+</svg>
+        </figure>
+        <p class="caption" data-anim="fade" data-delay="1400">Hollow bars: fewer than 5 test objects, so very noisy. Baseline on real photos only, 28 test photos, average of 5 models. Glass items were never found, and gas cylinders were missed 9 times in 10.</p>
+      </div>
+      <aside class="notes">Source: notebook 03 run on 11.12 (Drive: results/yolo_cv_79ffd58d), table "Per class on the test photos", test AP@50 mean over 5 folds: look-alike extinguisher 1.00 (1 object), light fixture 0.72 (46, std 0.06), vent with cover 0.71 (41, std 0.03), shelter sign 0.55 (2), wrong sign 0.46 (16), drinking water 0.26 (3), vent without cover 0.19 (12), gas cylinder 0.14 (6), fire extinguisher 0.08 (3), glass item 0.02 (10). Hollow bars have fewer than 5 test objects, so one object moves the score a lot; do not read the 1.00 as a success. Gas cylinder not detected: 0.90 of 6; glass item not detected: 1.00 of 10. Say out loud: the two big classes (lights and vents with cover, 87 of 140 objects) carry the 0.41 overall. The label fake_extinguisher is the code name; in speech say look-alike extinguisher.</aside>
     </section>
 
     <!-- 14b · one test photo -->
