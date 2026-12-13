@@ -18173,7 +18173,7 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 .g-label{font-size:19px; font-weight:600; line-height:1.2}
 .g-label.is-ms{color:var(--accent); font-weight:800}
 .g-track{position:relative; block-size:30px; background-image:linear-gradient(90deg,color-mix(in srgb,var(--accent) 30%,transparent) 1.5px,transparent 1.5px); background-size:20% 100%}
-.g-bar{position:absolute; inset-block:3px; inset-inline-start:calc(var(--s) * 20%); inline-size:calc((var(--e) - var(--s)) * 20%); border-radius:999px; border:1.5px dashed var(--accent-2); background:repeating-linear-gradient(135deg,var(--accent) 0 9px,color-mix(in srgb,var(--accent) 55%,#FAF1E2) 9px 18px)}
+.g-bar{position:absolute; inset-block:3px; inset-inline-start:calc(var(--s) * 20%); inline-size:calc((var(--e) - var(--s)) * 20%); border-radius:999px; background:var(--accent)}
 .g-ms{position:absolute; inset-block-start:3px; inset-inline-start:calc(var(--s) * 20% - 12px); inline-size:24px; block-size:24px; border-radius:4px; background:var(--accent); rotate:45deg}
 
 /* --- references (slide 18) --- */
@@ -18670,7 +18670,6 @@ html.anim-off .grow-x,html.anim-off .grow-y,html.anim-off .ring,html.anim-off .f
 <div class="g-row"><span class="g-label" data-anim="lead" data-delay="1400">Prepare the final presentation</span><div class="g-track"><i class="g-bar grow-x" style="--s:3.3; --e:4.0; --d:1550ms"></i></div></div>
 <div class="g-row"><span class="g-label is-ms" data-anim="lead" data-delay="1800">Final presentation</span><div class="g-track"><i class="g-ms" style="--s:4.5" data-anim="pop" data-delay="2000"></i></div></div>
         </div>
-        <p class="caption" data-anim="fade" data-delay="2200">Striped bars are a draft plan.</p>
       </div>
       <aside class="notes">The course asks for scope, due date and expected outcome, and the last item is the final presentation (Week 13). Task list (13.12, Almog): generate the Setup B images (room edits: people, furniture, room size, room style), then complete the dataset so every one of the 5 setups has its images, then fine-tune 3 detectors on 5 setups, then error analysis, FID and IS. Bar positions, owners and exact dates are NOT decided; the striped bars only show a sensible order. Week 9 is 14 Dec (interim presentation); the later week dates assume consecutive weeks with no semester break, which is not verified. After week 13: submit the repo (code, slides, README, visuals, data) two weeks after the end of the semester.</aside>
     </section>
