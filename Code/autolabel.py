@@ -12,7 +12,8 @@ Output: {drive_root}/synthetic/labels/<image stem>.txt   YOLO lines, only for im
         Labels stay in one folder, also when the images are in subfolders of synthetic/images/. A rejected image
         has no label file: train only on images that have one (YOLO treats a missing label as background).
 Real photos (config real_dir, in the repo) are labeled by the team in Roboflow, not here.
-Class id = row order of Data/objects_table.csv (load_classes). Rerun resumes: an image is skipped only if its
+Class id = row order of Data/objects_table.csv without the lookalikes. A painted lookalike is verified but gets no
+label line: it stays background, so an image with only a lookalike has an empty label file. Rerun resumes: an image is skipped only if its
 journal line says rejected, or says ok and its label file exists.
 """
 import csv
@@ -38,19 +39,18 @@ def iou(a, b):
     return inter / union if union > 0 else 0.0
 
 
-def error_rates(images, lookalike_of, forbidden, threshold=0.5):
-    """The two project errors (PRD 3.9). images: [(ground truth, predictions)], each a list of (class name, xyxy).
+def error_rates(images, forbidden, threshold=0.5):
+    """Missed forbidden objects (PRD 3.9). images: [(ground truth, predictions)], each a list of (class name, xyxy).
     Every ground-truth object is checked against all predictions, not against a one-to-one match: the detector can put
-    two classes on one object. A lookalike is a false confirmation if any box of the object it imitates overlaps it;
-    a forbidden object is missed only if no box of any forbidden class overlaps it (the shelter is invalid either way).
+    two classes on one object.
+    A forbidden object is missed only if no box of any forbidden class overlaps it (the shelter is invalid either way).
     -> [{"error", "rate" (nan with no such object), "of_objects"}]"""
-    def rate(cls, wanted, found):
-        hits = [any(p in wanted and iou(box, b) >= threshold for p, b in preds) == found
+    def rate(cls):
+        hits = [not any(p in forbidden and iou(box, b) >= threshold for p, b in preds)
                 for gt, preds in images for c, box in gt if c == cls]
         return {"rate": sum(hits) / len(hits) if hits else math.nan, "of_objects": len(hits)}
 
-    return ([{"error": f"{l} detected as {r}", **rate(l, {r}, True)} for l, r in lookalike_of.items()]
-            + [{"error": f"{c} not detected", **rate(c, set(forbidden), False)} for c in forbidden])
+    return [{"error": f"{c} not detected", **rate(c)} for c in forbidden]
 
 
 def red_fraction(img, box):
@@ -328,6 +328,7 @@ def run(cfg, root, names, parents, detect):
     """Label every image in metadata.jsonl that autolabel.jsonl does not settle yet. -> counts per status."""
     root = Path(root)
     syn = root / "synthetic"
+    classes = [n for n in names if n not in parents]  # parents holds exactly the lookalikes
     (syn / "labels").mkdir(parents=True, exist_ok=True)
     journal = syn / "autolabel.jsonl"
     # keep one line per image; drop an "ok" whose label file is gone and a half-written last line, so they are redone
@@ -343,7 +344,7 @@ def run(cfg, root, names, parents, detect):
                 continue
             status, reason, boxes, (w, h) = label_image(rec, root, names, parents, cfg, detect)
             if status == "ok":
-                lines = [to_yolo(names.index(b["class"]), b["xyxy"], w, h) for b in boxes]
+                lines = [to_yolo(classes.index(b["class"]), b["xyxy"], w, h) for b in boxes if b["class"] not in parents]
                 (syn / "labels" / (Path(rec["image"]).stem + ".txt")).write_text("".join(l + "\n" for l in lines))
             entry = {"image": rec["image"], "status": status, "reason": reason, "boxes": boxes}
             f.write(json.dumps(entry) + "\n")  # label first, journal second: a crash in between just redoes the image

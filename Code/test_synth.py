@@ -843,3 +843,16 @@ def test_open_duct_class_only(tmp_path):
         x, y, u, v = job["paint_boxes"][0]
         assert max(image.getpixel(((x + u) // 2, (y + v) // 2))) < 60
         assert rec["boxes"][-1]["class"] == "vent_no_cover"
+
+
+def test_lookalikes_are_not_detector_classes_and_have_no_boxes_in_the_data():
+    rows = synth.load_objects(REPO / "Data" / "objects_table.csv")
+    classes = synth.detector_classes(rows)
+    assert len(classes) == 7 and not {"fake_extinguisher", "vent_no_cover", "wrong_sign"} & set(classes)
+    for folder in ("real", "synthetic_images"):
+        coco = json.loads((REPO / "Data" / folder / "annotations.json").read_text(encoding="utf-8"))
+        names = {c["id"]: c["name"] for c in coco["categories"]}
+        assert {names[a["category_id"]] for a in coco["annotations"]} == set(classes)
+        assert set(names.values()) == set(classes)
+    assert [c["name"] for c in coco["categories"]] == classes  # synthetic ids are the YOLO ids
+    assert [c["id"] for c in coco["categories"]] == list(range(len(classes)))
