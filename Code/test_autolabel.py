@@ -70,6 +70,16 @@ def test_only_synthetic_boxes_are_verified(tmp_path):
     assert len((lab / "3.txt").read_text().splitlines()) == 2 and not (lab / "2.txt").exists()
 
 
+def test_rerun_rewrites_labels_written_with_other_class_ids(tmp_path):
+    root = make_root(tmp_path, [rec(0, box("vent_cover", [10, 10, 50, 50]))])
+    al.run(CFG, root, NAMES, PARENTS, stub())
+    label = root / "synthetic/labels/0.txt"
+    right = label.read_text()
+    label.write_text("2 0.3 0.3 0.4 0.4\n")  # the id vent_cover had with 10 classes
+    assert al.run(CFG, root, NAMES, PARENTS, None) == {"ok": 0, "rejected": 0}  # no detector needed
+    assert label.read_text() == right
+
+
 def test_fake_extinguisher_uses_its_own_phrase_and_must_be_red(tmp_path):
     root = make_root(tmp_path, [rec(i, box("fake_extinguisher", [10, 10, 50, 50])) for i in range(4)], n_images=4)
     paint = {0: (200, 20, 20), 1: (25, 25, 25), 2: (130, 130, 130)}  # red, black, gray; image 3 stays gray

@@ -13,8 +13,9 @@ Output: {drive_root}/synthetic/labels/<image stem>.txt   YOLO lines, only for im
         has no label file: train only on images that have one (YOLO treats a missing label as background).
 Real photos (config real_dir, in the repo) are labeled by the team in Roboflow, not here.
 Class id = row order of Data/objects_table.csv without the lookalikes. A painted lookalike is verified but gets no
-label line: it stays background, so an image with only a lookalike has an empty label file. Rerun resumes: an image is skipped only if its
-journal line says rejected, or says ok and its label file exists.
+label line: it stays background, so an image with only a lookalike has an empty label file. Rerun resumes: the detector skips an image if its
+journal line says rejected, or says ok and its label file exists. Label files of ok images are written again from the
+journal on every run: it keeps class names, so a file written with older class ids is corrected.
 """
 import csv
 import json
@@ -330,6 +331,11 @@ def run(cfg, root, names, parents, detect):
     syn = root / "synthetic"
     classes = [n for n in names if n not in parents]  # parents holds exactly the lookalikes
     (syn / "labels").mkdir(parents=True, exist_ok=True)
+
+    def write_label(image, boxes, w, h):
+        lines = [to_yolo(classes.index(b["class"]), b["xyxy"], w, h) for b in boxes if b["class"] not in parents]
+        (syn / "labels" / (Path(image).stem + ".txt")).write_text("".join(l + "\n" for l in lines))
+
     journal = syn / "autolabel.jsonl"
     # keep one line per image; drop an "ok" whose label file is gone and a half-written last line, so they are redone
     done = {e["image"]: e for e in read_jsonl(journal)
@@ -337,6 +343,10 @@ def run(cfg, root, names, parents, detect):
     tmp = journal.with_name(journal.name + ".tmp")
     tmp.write_text("".join(json.dumps(e) + "\n" for e in done.values()))
     os.replace(tmp, journal)
+    for e in done.values():
+        if e["status"] == "ok" and (root / e["image"]).is_file():
+            with Image.open(root / e["image"]) as img:
+                write_label(e["image"], e["boxes"], *img.size)
     counts = {"ok": 0, "rejected": 0}
     with journal.open("a") as f:
         for rec in read_jsonl(syn / "metadata.jsonl"):
@@ -344,8 +354,7 @@ def run(cfg, root, names, parents, detect):
                 continue
             status, reason, boxes, (w, h) = label_image(rec, root, names, parents, cfg, detect)
             if status == "ok":
-                lines = [to_yolo(classes.index(b["class"]), b["xyxy"], w, h) for b in boxes if b["class"] not in parents]
-                (syn / "labels" / (Path(rec["image"]).stem + ".txt")).write_text("".join(l + "\n" for l in lines))
+                write_label(rec["image"], boxes, w, h)
             entry = {"image": rec["image"], "status": status, "reason": reason, "boxes": boxes}
             f.write(json.dumps(entry) + "\n")  # label first, journal second: a crash in between just redoes the image
             f.flush()
