@@ -65,6 +65,11 @@ def load_objects(path):
     return rows
 
 
+def detector_classes(rows):
+    """The classes a detector learns, in YOLO id order. A lookalike has no box: it stays in the photo as background."""
+    return [r["name"] for r in rows if r["role"] != "lookalike"]
+
+
 def size_range(row):
     """'40-160 px (estimate)' -> (40, 160): longer side of the box at 512 px."""
     return tuple(int(v) for v in re.search(r"(\d+)\s*-\s*(\d+)", row["size_range"]).groups())

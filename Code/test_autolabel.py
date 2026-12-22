@@ -66,8 +66,18 @@ def test_only_synthetic_boxes_are_verified(tmp_path):
     assert seen == ["fire extinguisher", "ventilation opening", "gas cylinder", "fire extinguisher"]
     lab = root / "synthetic/labels"
     assert (lab / "0.txt").read_text().startswith("0 0.300000 0.300000 0.400000 0.400000")
-    assert (lab / "1.txt").read_text().startswith(f"{NAMES.index('vent_no_cover')} ")  # the lookalike keeps its own class id
+    assert (lab / "1.txt").read_text() == ""  # a lookalike gets no box: it stays background
     assert len((lab / "3.txt").read_text().splitlines()) == 2 and not (lab / "2.txt").exists()
+
+
+def test_rerun_rewrites_labels_written_with_other_class_ids(tmp_path):
+    root = make_root(tmp_path, [rec(0, box("vent_cover", [10, 10, 50, 50]))])
+    al.run(CFG, root, NAMES, PARENTS, stub())
+    label = root / "synthetic/labels/0.txt"
+    right = label.read_text()
+    label.write_text("2 0.3 0.3 0.4 0.4\n")  # the id vent_cover had with 10 classes
+    assert al.run(CFG, root, NAMES, PARENTS, None) == {"ok": 0, "rejected": 0}  # no detector needed
+    assert label.read_text() == right
 
 
 def test_fake_extinguisher_uses_its_own_phrase_and_must_be_red(tmp_path):
@@ -249,15 +259,13 @@ def test_error_rates_count_any_overlapping_prediction_not_only_the_top_one():
     images = [
         # glass: a more confident "water" box and a "glass" box on the same object -> detected
         ([("glass_item", glass)], [("drinking_water", glass), ("glass_item", glass)]),
-        # glass seen as the other forbidden object -> still detected; a lookalike also seen as the real one -> confirmed
-        ([("glass_item", water), ("fake_extinguisher", fake)],
-         [("gas_cylinder", water), ("fake_extinguisher", fake), ("fire_extinguisher", fake)]),
+        # glass seen as the other forbidden object -> still detected
+        ([("glass_item", water)], [("gas_cylinder", water)]),
         # glass with only a non-forbidden box, and a prediction elsewhere -> missed
         ([("glass_item", glass)], [("drinking_water", glass), ("glass_item", fake)]),
     ]
-    rates = al.error_rates(images, {"fake_extinguisher": "fire_extinguisher"}, ["gas_cylinder", "glass_item"])
+    rates = al.error_rates(images, ["gas_cylinder", "glass_item"])
     got = {r["error"]: (r["rate"], r["of_objects"]) for r in rates}
-    assert got["fake_extinguisher detected as fire_extinguisher"] == (1.0, 1)
     assert got["glass_item not detected"] == (pytest.approx(1 / 3), 3)
     assert math.isnan(got["gas_cylinder not detected"][0]) and got["gas_cylinder not detected"][1] == 0
 
