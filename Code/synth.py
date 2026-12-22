@@ -577,8 +577,37 @@ def cached_source_analysis(cfg, real_dir, analyze_image):
     return segment
 
 
+ADULT_HEIGHT_M = 1.7
+# Camera focal length as a share of image_size (assumed values): used when a photo has no door or chair to
+# calibrate on, and the range that a calibration is clipped to.
+DEFAULT_FOCAL = 1.0
+FOCAL_RANGE = (0.75, 1.3)
+
+
+def person_focal(surfaces, depth):
+    """Focal length in pixels, from the apparent height and metric depth of the doors and chairs in the photo."""
+    from scipy.ndimage import find_objects, label
+
+    size = surfaces.shape[0]
+    edge = max(1, size // 64)
+    estimates = []
+    for category, adult_ratio in ((4, 0.86), (5, 1.95)):
+        components, _ = label(surfaces == category)
+        for index, (ys, xs) in enumerate(find_objects(components), start=1):
+            h, w = ys.stop - ys.start, xs.stop - xs.start
+            if w < size * 0.035 or h < size * 0.06 or ys.start <= edge or ys.stop >= size - edge:
+                continue  # too small, or cut by the frame
+            distance = float(np.median(depth[ys, xs][components[ys, xs] == index]))
+            if np.isfinite(distance) and distance > 0:
+                estimates.append(round(h * adult_ratio) * distance / ADULT_HEIGHT_M)
+    focal = float(np.median(estimates)) if estimates else DEFAULT_FOCAL * size
+    return float(np.clip(focal, FOCAL_RANGE[0] * size, FOCAL_RANGE[1] * size))
+
+
 def person_placements(surfaces, blocked, scaled=False, depth=None):
-    """Find full-body rectangles with floor under both feet and clear space above."""
+    """Find full-body rectangles with floor under both feet and clear space above.
+    With scaled and a metric depth map, the height at every floor point follows its distance from the camera,
+    and each placement is returned as (box, person height in pixels)."""
     size = surfaces.shape[0]
     clear = (surfaces >= 1) & (surfaces <= 3)
     for box in blocked:
@@ -587,6 +616,24 @@ def person_placements(surfaces, blocked, scaled=False, depth=None):
     floor = clear & (surfaces == 2)
     placements = []
     step = max(1, size // 64)
+    if scaled and depth is not None:
+        focal = person_focal(surfaces, depth)
+        stride = min(16, 2 * step)
+        for feet in range(step, size - step, stride):
+            for x in range(step, size - step, stride):
+                if not floor[feet, x] or not (np.isfinite(depth[feet, x]) and depth[feet, x] > 0):
+                    continue
+                height = round(focal * ADULT_HEIGHT_M / float(depth[feet, x]))
+                if not size * 0.15 <= height <= size * 0.7:
+                    continue
+                width = round(height * 0.40)
+                left, top = x - width // 2, feet - height
+                right = left + width
+                if top < 0 or left < step or right > size - step:
+                    continue
+                if clear[top:feet + step, left:right].all() and floor[feet - step:feet + step, left:right].all():
+                    placements.append(([left, top, right, feet + step], height))
+        return placements
     references = []
     if scaled:
         from scipy.ndimage import find_objects, label
@@ -602,7 +649,6 @@ def person_placements(surfaces, blocked, scaled=False, depth=None):
     else:
         references = [(None, None, round(size * ratio)) for ratio in (0.28, 0.34, 0.40)]
     for ref_feet, ref_x, expected_height in references:
-        ref_depth = depth[ref_feet - step, ref_x] if depth is not None and ref_feet is not None else None
         start = size // 2 if ref_feet is None else max(size // 2, ref_feet - 10 * step)
         stop = size - 2 * step if ref_feet is None else min(size - 2 * step, ref_feet + 10 * step)
         stride = min(16, 2 * step)  # Keep narrow valid positions at higher resolutions.
@@ -610,13 +656,7 @@ def person_placements(surfaces, blocked, scaled=False, depth=None):
             for x in range(step, size - step, stride):
                 if not floor[feet, x] or (ref_x is not None and abs(x - ref_x) > size * 0.30):
                     continue
-                target_depth = depth[feet, x] if ref_depth is not None else None
-                if target_depth is not None and (not np.isfinite(ref_depth + target_depth) or min(ref_depth, target_depth) <= 0):
-                    continue
-                ratio = float(ref_depth / target_depth) if target_depth is not None else 1.0
-                if not 0.65 <= ratio <= 1.65:
-                    continue
-                height = round(expected_height * ratio)
+                height = expected_height
                 width = round(height * (0.40 if scaled else 0.48))
                 left, top = x - width // 2, feet - height
                 right = left + width
