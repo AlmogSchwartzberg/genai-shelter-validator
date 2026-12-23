@@ -247,6 +247,25 @@ def test_person_height_tracks_depth_at_feet():
     assert round(round(24 * 1.95) * 4 / 3) in heights
 
 
+def test_person_placement_needs_no_door_or_chair_with_depth():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    surfaces[64:] = 2
+    depth = np.full(surfaces.shape, 8.0)
+    depth[96:] = 4.0
+    blocked = [[50, 20, 70, 90]]
+    placements = synth.person_placements(surfaces, blocked, scaled=True, depth=depth)
+    focal = synth.DEFAULT_FOCAL * 128
+    assert {height for _, height in placements} == {round(focal * 1.7 / 8), round(focal * 1.7 / 4)}
+    assert not any(synth.overlap(box, blocked[0]) for box, _ in placements)
+
+
+def test_person_focal_is_clipped():
+    surfaces = np.ones((128, 128), dtype=np.uint8)
+    surfaces[80:104, 28:40] = 5
+    assert synth.person_focal(surfaces, np.full(surfaces.shape, 0.1)) == synth.FOCAL_RANGE[0] * 128
+    assert synth.person_focal(surfaces, np.full(surfaces.shape, 50.0)) == synth.FOCAL_RANGE[1] * 128
+
+
 def test_mounted_object_uses_requested_surface_and_scales_by_depth():
     surfaces = np.ones((128, 128), dtype=np.uint8)
     surfaces[:48] = 3
