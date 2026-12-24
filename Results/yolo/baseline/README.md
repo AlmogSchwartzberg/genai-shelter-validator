@@ -15,7 +15,7 @@ The two forbidden classes (gas_cylinder, glass_item) were not detected at all at
 
 - `cv_*.csv`, `cv_confusion_sum.png`: metrics and confusion matrix
 - `failure_*.png`: the test photos the fold 0 model got most wrong
-- `fold_k/`: training curves and sample batches
+- `fold_k/`: `results.csv` (metrics per epoch) and `BoxPR_curve.png`. The other automatic plots are in commit 1972aec
 - `S1.json`: the photos of each split
 
 ## Weights
