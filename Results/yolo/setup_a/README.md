@@ -1,6 +1,6 @@
-# Setup S2: real photos + synthetic images with added objects
+# YOLO, setup A (S2 in the notebook): real photos + synthetic images with added objects
 
-Run of `Code/03_finetune.ipynb` in Colab on 7 classes: yolov8s, imgsz 960, 5 folds, up to 50 epochs, patience 30, seed 42.
+Run `yolo_cv_S2_49297cbc` of `Code/03_finetune.ipynb` in Colab on 7 classes: yolov8s, imgsz 960, 5 folds, up to 50 epochs, patience 30, seed 42.
 Training adds the verified `add_objects` images of `Data/synthetic_images` (729, of which 567 to 592 per fold).
 S1 is the real-photos-only baseline, run `yolo_cv_c08740e7` (PR #60), with the same photos, folds and settings.
 
