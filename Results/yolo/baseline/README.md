@@ -1,7 +1,7 @@
 # YOLO, baseline (S1 in the notebook): real photos only
 
 Run `yolo_cv_c08740e7` of `Code/03_finetune.ipynb`: yolov8s, imgsz 960, 5 folds, up to 50 epochs, patience 30, seed 42
-(ultralytics 8.4.231, RTX 4080). The notebook on this branch holds the outputs of that run.
+(ultralytics 8.4.231, RTX 4080). The notebook with the outputs of that run is in commit 1972aec.
 
 ## Test photos (28), mean ± std over the 5 fold models
 
