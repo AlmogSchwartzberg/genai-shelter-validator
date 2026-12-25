@@ -62,7 +62,7 @@ Baseline predictions on a test photo (green: ground truth, red: prediction with 
 | Generation (A and B) | `stable-diffusion-v1-5/stable-diffusion-inpainting`, with ControlNet (`lllyasviel/control_v11p_sd15_inpaint`) or GLIGEN (`masterful/gligen-1-4-inpainting-text-box`) as options |
 | Scene understanding | SegFormer (`nvidia/segformer-b2-finetuned-ade-512-512`) for surfaces, Depth Anything V2 for depth |
 | Box verification | Grounding-DINO (`IDEA-Research/grounding-dino-tiny`) |
-| Detectors | YOLOv8s (Ultralytics, implemented), RT-DETR (`rtdetr-l.pt`, Transformer, Ultralytics, implemented, not trained yet), Faster R-CNN (planned) |
+| Detectors | YOLOv8s (Ultralytics, implemented), RT-DETR (`rtdetr-l.pt`, Transformer, Ultralytics, implemented, trained on S1), Faster R-CNN (planned) |
 
 Pipeline order: `00_environment_check` → `01_generate` → `02_validate` → `03_finetune` → `04_results` (with `05_eda` on the data).
 
