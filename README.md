@@ -62,7 +62,7 @@ Baseline predictions on a test photo (green: ground truth, red: prediction with 
 | Generation (A and B) | `stable-diffusion-v1-5/stable-diffusion-inpainting`, with ControlNet (`lllyasviel/control_v11p_sd15_inpaint`) or GLIGEN (`masterful/gligen-1-4-inpainting-text-box`) as options |
 | Scene understanding | SegFormer (`nvidia/segformer-b2-finetuned-ade-512-512`) for surfaces, Depth Anything V2 for depth |
 | Box verification | Grounding-DINO (`IDEA-Research/grounding-dino-tiny`) |
-| Detectors | YOLOv8s (Ultralytics, implemented), RT-DETR (`rtdetr-l.pt`, Transformer, Ultralytics, implemented, trained on S1), Faster R-CNN (planned) |
+| Detectors | YOLOv8s (Ultralytics, implemented), RT-DETR (`rtdetr-l.pt`, Transformer, Ultralytics, implemented, trained on S1 and S2), Faster R-CNN (planned) |
 
 Pipeline order: `00_environment_check` → `01_generate` → `02_validate` → `03_finetune` → `04_results` (with `05_eda` on the data).
 
@@ -70,7 +70,7 @@ Pipeline order: `00_environment_check` → `01_generate` → `02_validate` → `
 
 - Fine-tuning with **5-fold cross-validation**: the test photos stay aside, the train and validation photos are split into 5 folds, and the model is trained 5 times, each time stopping early on a different fold. Metrics are the mean ± std over the 5 models, measured on the test photos.
 - Parameters (`detection:` in `config.yaml`): up to 50 epochs, early stopping patience 30, batch size 4, image size 960, seed 42. The YOLO built-in augmentation is off, so setup S1 contains no augmentation.
-- RT-DETR uses the same photos, folds, image size, batch size, epochs and patience, with its own optimizer settings: AdamW, learning rate 0.0001 (as in the official code) and a weight update every 16 images, because the training set is small. Mixed precision and deterministic mode are off, as Ultralytics advises for this model.
+- RT-DETR uses the same photos, folds, image size, batch size, epochs and patience (S2 was trained for 10 epochs instead of 50, to save Colab time), with its own optimizer settings: AdamW, learning rate 0.0001 (as in the official code) and a weight update every 16 images, because the training set is small. Mixed precision and deterministic mode are off, as Ultralytics advises for this model.
 - Setups in notebook 03: `S1` real photos only, `S2` plus method A, `S3` plus method B, `S4` plus both (as many images as S2, half each). Validation and test photos are always real. The classical-augmentation comparison (PRD 3.9) is planned.
 - How to run it: see [YOLO baseline in Colab](#yolo-baseline-in-colab).
 
