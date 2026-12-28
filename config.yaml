@@ -236,9 +236,10 @@ augmentation:          # mode 5, classical, no GenAI (PRD 3.9)
   conditions: [dark, bright, side_light, glare, blur, noise]
 
 detection:
-  models:              # need at least 3, at least one Transformer-based (PRD 3.8); third is Faster R-CNN, listed here once its code exists
+  models:              # need at least 3, at least one Transformer-based (PRD 3.8)
     - rtdetr-l.pt            # RT-DETR (Transformer) via Ultralytics
     - yolov8s.pt             # YOLO via Ultralytics, not Hugging Face; size is an open question
+    - fasterrcnn_resnet50_fpn_v2   # Faster R-CNN via torchvision, COCO weights
   batch_size: 4
   epochs: 50           # upper limit; training stops earlier on the validation fold
   patience: 30         # epochs without validation improvement before stopping; high because ~22 val photos per fold are noisy
