@@ -1,0 +1,11 @@
+fold,error,rate,of_objects
+0,gas_cylinder not detected,1.0,6
+0,glass_item not detected,1.0,10
+1,gas_cylinder not detected,1.0,6
+1,glass_item not detected,1.0,10
+2,gas_cylinder not detected,1.0,6
+2,glass_item not detected,1.0,10
+3,gas_cylinder not detected,1.0,6
+3,glass_item not detected,1.0,10
+4,gas_cylinder not detected,1.0,6
+4,glass_item not detected,1.0,10
