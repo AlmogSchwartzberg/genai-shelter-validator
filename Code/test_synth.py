@@ -891,6 +891,8 @@ def test_s5_condition_edits_pixels_without_changing_geometry(condition):
         assert np.asarray(edited).mean() < pixels.mean()
     if condition == "bright":
         assert np.asarray(edited).mean() > pixels.mean()
+    if condition == "blur":
+        assert np.asarray(edited).std() < pixels.std()
 
 
 def test_notebook_s5_matches_s3_per_fold_and_keeps_eval_images_real(tmp_path, monkeypatch):

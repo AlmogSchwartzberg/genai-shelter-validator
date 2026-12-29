@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image
 
 from synth import letterbox
 
@@ -13,17 +13,29 @@ from synth import letterbox
 CONDITIONS = {"dark", "bright", "side_light", "glare", "blur", "noise"}
 
 
-def apply_condition(photo, condition, rng):
-    if condition == "dark":
-        return ImageEnhance.Brightness(photo).enhance(rng.uniform(0.45, 0.70))
-    if condition == "bright":
-        return ImageEnhance.Brightness(photo).enhance(rng.uniform(1.25, 1.55))
-    if condition == "blur":
-        return photo.filter(ImageFilter.GaussianBlur(rng.uniform(1.5, 3.5)))
+def gaussian_blur(pixels, sigma):
+    """Average neighboring pixels horizontally and vertically, with more weight near the center."""
+    radius = int(np.ceil(3 * sigma))
+    offsets = np.arange(-radius, radius + 1, dtype=np.float32)
+    weights = np.exp(-0.5 * (offsets / sigma) ** 2)
+    weights /= weights.sum()
+    # Extend edge colors so the average also works on the first and last rows and columns.
+    padded = np.pad(pixels, ((0, 0), (radius, radius), (0, 0)), mode="edge")
+    horizontal = np.apply_along_axis(np.convolve, 1, padded, weights, mode="valid")
+    padded = np.pad(horizontal, ((radius, radius), (0, 0), (0, 0)), mode="edge")
+    return np.apply_along_axis(np.convolve, 0, padded, weights, mode="valid")
 
-    pixels = np.asarray(photo, dtype=np.float32)
+
+def apply_condition(photo, condition, rng):
+    pixels = np.array(photo, dtype=np.float32)
     width, height = photo.size
-    if condition == "side_light":
+    if condition == "dark":
+        pixels *= rng.uniform(0.45, 0.70)
+    elif condition == "bright":
+        pixels *= rng.uniform(1.25, 1.55)
+    elif condition == "blur":
+        pixels = np.rint(gaussian_blur(pixels, rng.uniform(1.5, 3.5)))
+    elif condition == "side_light":
         gain = np.linspace(0.55, 1.45, width, dtype=np.float32)
         if rng.random() < 0.5:
             gain = gain[::-1]
