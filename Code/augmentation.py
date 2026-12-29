@@ -1,8 +1,6 @@
-"""Photometric copies for S5. The exported YOLO boxes and letterbox padding stay in place."""
+"""Photometric edits for S5. The exported YOLO boxes and letterbox padding stay in place."""
 import hashlib
 import random
-import shutil
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -54,35 +52,30 @@ def apply_condition(photo, condition, rng):
     return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
 
 
-def write_fold(fold_dir, real_dir, pool, train_files, count, conditions, seed):
-    """Write exactly count image/label pairs from this fold's training photos. Return their provenance."""
-    conditions = tuple(conditions)
-    if not conditions or len(set(conditions)) != len(conditions) or set(conditions) - CONDITIONS:
+def plan_fold(train_files, fraction, conditions, seed):
+    """Select training photos without repetition and assign one edit to each."""
+    if not 0 <= fraction <= 1:
+        raise ValueError("S5 augmentation fraction must be between 0 and 1")
+    effects = list(conditions)
+    if not effects or len(set(effects)) != len(effects) or set(effects) - CONDITIONS:
         raise ValueError("S5 needs a non-empty list of distinct, known augmentation conditions")
-    if count and not train_files:
-        raise ValueError("S5 cannot augment an empty training fold")
 
     rng = random.Random(seed)
-    sources = sorted(train_files)
-    effects = list(conditions)
-    records = []
-    for index in range(count):
-        if index % len(sources) == 0:
-            rng.shuffle(sources)
+    selected = rng.sample(sorted(train_files), int(len(train_files) * fraction))
+    edits = {}
+    for index, source in enumerate(selected):
         if index % len(effects) == 0:
             rng.shuffle(effects)
-        source = sources[index % len(sources)]
-        condition = effects[index % len(effects)]
-        exported = Path(pool[source])
-        name = f"aug_{index:05d}"
-        with Image.open(Path(real_dir) / source) as original, Image.open(exported) as photo:
-            _, _, x, y, w, h = letterbox(*original.size, photo.width)
-            content = photo.crop((x, y, x + w, y + h))
-            edited = apply_condition(content, condition, np.random.default_rng(rng.getrandbits(64)))
-            photo.paste(edited, (x, y))
-            photo.save(fold_dir / "images" / "train" / f"{name}.png")
-            digest = hashlib.sha256(photo.tobytes()).hexdigest()
-        label = exported.parent.parent / "labels" / f"{exported.stem}.txt"
-        shutil.copyfile(label, fold_dir / "labels" / "train" / f"{name}.txt")
-        records.append({"image": f"{name}.png", "source": source, "condition": condition, "sha256": digest})
-    return records
+        edits[source] = effects[index % len(effects)], rng.getrandbits(64)
+    return edits
+
+
+def edit_photo(original_path, exported_path, destination, condition, seed):
+    """Write the augmented version in the fold and return its pixel digest."""
+    with Image.open(original_path) as original, Image.open(exported_path) as photo:
+        _, _, x, y, w, h = letterbox(*original.size, photo.width)
+        content = photo.crop((x, y, x + w, y + h))
+        edited = apply_condition(content, condition, np.random.default_rng(seed))
+        photo.paste(edited, (x, y))
+        photo.save(destination)
+        return hashlib.sha256(photo.tobytes()).hexdigest()

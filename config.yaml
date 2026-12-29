@@ -233,6 +233,7 @@ autolabel:             # Code/autolabel.py: verify generated boxes with a zero-s
     glass_item: mirror or picture frame or glass vase or glass jar
 
 augmentation:          # mode 5, classical, no GenAI (PRD 3.9)
+  fraction: 0.5         # share of each fold's training photos to edit (rounded down)
   conditions: [dark, bright, side_light, glare, blur, noise]
 
 detection:

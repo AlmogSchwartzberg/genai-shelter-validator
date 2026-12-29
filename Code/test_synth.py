@@ -895,13 +895,13 @@ def test_s5_condition_edits_pixels_without_changing_geometry(condition):
         assert np.asarray(edited).std() < pixels.std()
 
 
-def test_notebook_s5_matches_s3_per_fold_and_keeps_eval_images_real(tmp_path, monkeypatch):
-    real = make_real(tmp_path, n=4)
-    split = {"train": ["p0.jpg", "p1.jpg"], "val": ["p2.jpg"], "test": ["p3.jpg"]}
+def test_notebook_s5_edits_half_the_training_photos_without_synthetic_data(tmp_path, monkeypatch):
+    real = make_real(tmp_path, n=8)
+    split = {"train": [f"p{i}.jpg" for i in range(6)], "val": ["p6.jpg"], "test": ["p7.jpg"]}
     (real / "split.json").write_text(json.dumps(split))
     data = synth.export_yolo(real, tmp_path / "export", NAMES, 80, 42)
     pool = {f: p for part in ("train", "val") for f, p in zip(split[part], data[part])}
-    folds = [["p0.jpg", "p2.jpg"], ["p1.jpg"]]
+    folds = [split["train"][:3], split["train"][3:] + split["val"]]
     notebook = json.loads((REPO / "Code" / "03_finetune.ipynb").read_text(encoding="utf-8"))
     dataset_cell = next(cell for cell in notebook["cells"] if cell["id"] == "cell-7")
     prepare = compile("".join(dataset_cell["source"]), "03_finetune.ipynb dataset cell", "exec")
@@ -914,29 +914,30 @@ def test_notebook_s5_matches_s3_per_fold_and_keeps_eval_images_real(tmp_path, mo
         exec(prepare, scope)
         return scope
 
-    with pytest.raises(ValueError, match="S3: no verified synthetic"):
-        run("S5")
-    fake_synthetic(tmp_path, [(f"edit{i}", "scene_edits", "p0.jpg", "ok") for i in range(8)]
-                   + [("second", "scene_edits", "p1.jpg", "ok"), ("rejected", "scene_edits", "p1.jpg", "rejected")])
-    s3 = run("S3")
+    before = {f: Path(path).read_bytes() for f, path in pool.items()}
+    s1 = run("S1")
     s5 = run("S5")
-    assert s5["added"] == s3["added"] == [1, 8]
+    assert [len(records) for records in s5["augmented"].values()] == [2, 1]
     for k, yaml_file in enumerate(s5["fold_yaml"]):
         fold_dir = Path(yaml_file).parent
+        baseline = Path(s1["fold_yaml"][k]).parent
         info = json.loads(Path(yaml_file).read_text())
         assert info["test"] == str(Path(data["test"][0]).parent)
-        assert sorted(p.name for p in (fold_dir / info["val"]).iterdir()) == sorted(Path(pool[f]).name for f in folds[k])
         train = fold_dir / info["train"]
-        assert len(list(train.iterdir())) == len(folds[1 - k]) + s5["added"][k]
-        for record in s5["augmented"][k]:
-            assert record["source"] in folds[1 - k]
-            original = Path(pool[record["source"]])
-            generated = train / record["image"]
-            original_label = original.parent.parent / "labels" / f"{original.stem}.txt"
-            generated_label = fold_dir / "labels" / "train" / f"{generated.stem}.txt"
-            assert generated_label.read_bytes() == original_label.read_bytes()
-            with Image.open(original) as before, Image.open(generated) as after:
-                assert before.size == after.size
-                assert np.array_equal(np.asarray(before)[:10], np.asarray(after)[:10])
-                assert not np.array_equal(before, after)
+        assert sorted(p.name for p in train.iterdir()) == sorted(p.name for p in (baseline / info["train"]).iterdir())
+        edited_sources = {record["source"] for record in s5["augmented"][k]}
+        assert edited_sources <= set(folds[1 - k])
+        for source in folds[1 - k]:
+            name = Path(pool[source]).name
+            aug_path = train / name
+            assert (aug_path.read_bytes() != before[source]) == (source in edited_sources)
+            label = fold_dir / "labels" / "train" / f"{aug_path.stem}.txt"
+            assert label.read_bytes() == (baseline / "labels" / "train" / label.name).read_bytes()
+            with Image.open(pool[source]) as original, Image.open(aug_path) as in_fold:
+                assert original.size == in_fold.size
+                assert np.array_equal(np.asarray(original)[:10], np.asarray(in_fold)[:10])
+        for source in folds[k]:
+            name = Path(pool[source]).name
+            assert (fold_dir / info["val"] / name).read_bytes() == before[source]
+    assert {f: Path(path).read_bytes() for f, path in pool.items()} == before
     assert run("S5")["augmented"] == s5["augmented"]
