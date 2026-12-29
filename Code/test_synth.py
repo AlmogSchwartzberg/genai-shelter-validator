@@ -163,11 +163,8 @@ def test_room_size_remaps_boxes(tmp_path):
     assert synth.box_change(Image.open(tmp_path / r["image"]), synth.shrink_canvas(Image.open(tmp_path / r["source"]), 2.0, 512)[0], [[256, 256, 281, 304]]) == 0
 
 
-@pytest.mark.parametrize("pad, sample", [
-    ([[0, 0, 512, 64], [0, 448, 512, 512]], (256, 144)),
-    ([[0, 0, 64, 512], [448, 0, 512, 512]], (144, 256)),
-])
-def test_room_size_paints_letterbox_padding(pad, sample):
+@pytest.mark.parametrize("pad, sample", [([[0, 0, 64, 512], [448, 0, 512, 512]], (144, 256))])
+def test_room_size_paints_side_letterbox_padding(pad, sample):
     cfg = small_cfg(feather=0)
     source = Image.new("RGB", (512, 512), (114, 114, 114))
     job = {"id": "room_size_0000", "source": "room.jpg", "source_boxes": [], "pad": pad,
@@ -178,19 +175,9 @@ def test_room_size_paints_letterbox_padding(pad, sample):
     assert image.getpixel((256, 256)) == (114, 114, 114)
 
 
-def test_room_extension_guide_preserves_the_original_interior():
-    canvas = Image.new("RGB", (128, 128), (127, 127, 127))
-    canvas.paste((74, 120, 180), (24, 32, 104, 96))
-    mask = Image.new("L", canvas.size, 255)
-    mask.paste(0, (24, 32, 104, 96))
-    guide = synth.continue_room_edges(canvas, mask)
-    assert guide.crop((24, 32, 104, 96)).tobytes() == canvas.crop((24, 32, 104, 96)).tobytes()
-    assert guide.getpixel((64, 3)) == (74, 120, 180)
-
-
-def test_guided_widening_keeps_top_and_bottom_letterbox_outside_the_mask():
+def test_widening_keeps_top_and_bottom_letterbox_outside_the_mask():
     source = Image.new("RGB", (512, 512), (70, 100, 130))
-    job = {"edit_type": "room_size", "factor": 1.3, "strength": 0.67, "source_boxes": [],
+    job = {"edit_type": "room_size", "factor": 1.3, "strength": 1.0, "source_boxes": [],
            "pad": [[0, 0, 512, 64], [0, 448, 512, 512]]}
     canvas, mask, _, _ = synth.paint_inputs(job, source, small_cfg())
     assert canvas.getpixel((256, 0)) == synth.PAD_GRAY
@@ -395,6 +382,17 @@ def test_inpaint_is_called_with_the_mask_crop(monkeypatch):
     synth.make_painter(CFG)(Image.new("RGB", (960, 960)), Image.new("L", (960, 960), 255), job)
     assert seen["padding_mask_crop"] == 60
     assert seen["height"] == seen["width"] == 960
+
+    seen.clear()
+    canvas = Image.new("RGB", (960, 960), synth.PAD_GRAY)
+    canvas.paste((10, 20, 30), (0, 200, 960, 760))
+    mask = Image.new("L", canvas.size, 0)
+    mask.paste(255, (0, 200, 100, 760))
+    job = {**job, "method": "scene_edits", "edit_type": "room_size"}
+    result = synth.make_painter(CFG)(canvas, mask, job)
+    assert (seen["width"], seen["height"]) == seen["image"].size == (960, 560)  # the gray bars are cut off
+    assert "padding_mask_crop" not in seen
+    assert result.tobytes() == canvas.tobytes()
 
 
 def test_photos_are_fitted_not_stretched(tmp_path):

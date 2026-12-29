@@ -1017,9 +1017,7 @@ def paint_inputs(job, src_img, cfg):
     if job["edit_type"] == "room_size":
         canvas, mask, scale, off = shrink_canvas(src_img, job["factor"], size, job["pad"])
         bounds = mask.point(lambda value: 255 - value).getbbox()
-        if job["strength"] < 1:
-            canvas = continue_room_edges(canvas, mask)
-        keep = [{"class": b["class"], "xyxy": [round(v * scale + off, 1) for v in b["xyxy"]]} for b in src_boxes]
+        keep =[{"class": b["class"], "xyxy": [round(v * scale + off, 1) for v in b["xyxy"]]} for b in src_boxes]
         # Give the model room to match colors and textures across the original image edge.
         if feather:
             feather = max(feather, scaled_px(12, size))
@@ -1028,7 +1026,7 @@ def paint_inputs(job, src_img, cfg):
                 x0, y0, x1, y1 = grid_round(box["xyxy"], size)
                 overlap[y0:y1, x0:x1] = 0
             mask = Image.fromarray(overlap)
-        if job["strength"] < 1 and bounds:
+        if bounds:
             # Widen the view at its existing top and bottom. Keep letterbox padding outside the scene.
             _, upper, _, lower = bounds
             bands = [(0, 0, size, upper), (0, lower, size, size)]
@@ -1048,19 +1046,12 @@ def paint_inputs(job, src_img, cfg):
     return canvas, mask, keep, feather
 
 
-def continue_room_edges(canvas, mask):
-    """Initialize only the missing perimeter from the adjacent room surfaces."""
-    from PIL import ImageOps
-
-    bounds = ImageOps.invert(mask).getbbox()
-    if not bounds:
-        return canvas
-    left, top, right, bottom = bounds
-    pixels = np.asarray(canvas.crop(bounds))
-    extension = np.pad(
-        pixels, ((top, canvas.height - bottom), (left, canvas.width - right), (0, 0)), mode="edge")
-    guide = Image.fromarray(extension).filter(ImageFilter.GaussianBlur(scaled_px(7, canvas.width)))
-    return Image.composite(guide, canvas, mask)
+def scene_rows(canvas):
+    """-> (top, bottom) of the rows that are not flat letterbox gray, rounded inwards to the 8 px grid of the model."""
+    rows = np.where(np.any(np.asarray(canvas) != np.array(PAD_GRAY), axis=(1, 2)))[0]
+    if not rows.size:
+        return 0, canvas.height
+    return (int(rows[0]) + 7) // 8 * 8, (int(rows[-1]) + 1) // 8 * 8
 
 
 def render_open_vent(canvas, box, style, seed):
@@ -1377,6 +1368,16 @@ def make_painter(cfg):
         kind = g["placement"] if job["method"] == "add_objects" else "inpaint"
         common = dict(prompt=job["prompt"], negative_prompt=job["negative"], num_inference_steps=g["steps"],
                       guidance_scale=g["guidance_scale"], generator=torch.Generator(device).manual_seed(job["seed"]))
+        if job.get("edit_type") == "room_size":
+            # The model only sees the scene rows: with the gray bars in view it continued them sideways as gray blocks.
+            # Without padding_mask_crop the pipeline also changes unmasked pixels, so they are copied back here.
+            top, bottom = scene_rows(canvas)
+            area = (0, top, size, bottom)
+            out = pipe(kind)(image=canvas.crop(area), mask_image=mask.crop(area), strength=job["strength"],
+                             height=bottom - top, width=size, **common).images[0]
+            painted = canvas.copy()
+            painted.paste(out, (0, top))
+            return Image.composite(painted, canvas, mask.convert("L"))
         if kind == "inpaint":
             # padding_mask_crop: paints an enlarged crop around the mask and copies every pixel outside the mask from canvas.
             # Without it the 9-channel model shifts the whole image, and box_change drops good images.
