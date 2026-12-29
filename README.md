@@ -39,7 +39,7 @@ The classes are unbalanced (the fire extinguisher has the fewest boxes).
 - **Method A, add objects:** Stable Diffusion inpainting paints a required object or a lookalike into a box on a real photo. Placement can use plain inpainting, ControlNet or GLIGEN (`generation.placement`).
 - **Method B, scene edits:** AI edits that keep the real boxes protected: add people, add furniture, change room size (outpainting), change room style.
 - **Filters:** a generation-time check (protected pixels unchanged, image not blank, painted area changed) and `Code/autolabel.py`, which verifies each generated box with Grounding-DINO.
-- **Classical augmentation (planned, for comparison):** darkness, brightness, side light, glare, blur and noise on the same photos, without GenAI.
+- **Classical augmentation (S5, for comparison):** darkness, brightness, side light, glare, blur and noise on the same photos, without GenAI.
 
 Details and parameters: `generation:` and `autolabel:` in [`config.yaml`](config.yaml), and the file format at the bottom of this README.
 
@@ -72,7 +72,7 @@ Pipeline order: `00_environment_check` → `01_generate` → `02_validate` → `
 - Parameters (`detection:` in `config.yaml`): up to 50 epochs, early stopping patience 30, batch size 4, image size 960, seed 42. The YOLO built-in augmentation is off, so setup S1 contains no augmentation.
 - RT-DETR uses the same photos, folds, image size, batch size, epochs and patience (S2 was trained for 10 epochs instead of 50, to save Colab time), with its own optimizer settings: AdamW, learning rate 0.0001 (as in the official code) and a weight update every 16 images, because the training set is small. Mixed precision and deterministic mode are off, as Ultralytics advises for this model.
 - Faster R-CNN (torchvision, COCO weights) uses the same photos, folds, image size, batch size, epochs and patience, with SGD: learning rate 0.005 (torchvision's 0.02 for 16 images, scaled to 4), momentum 0.9, weight decay 0.0001, a warmup in the first epoch and frozen BatchNorm layers. It is scored with the same Ultralytics metrics; before training, the notebook checks on a trained YOLO that both ways give the same score.
-- Setups in notebook 03: `S1` real photos only, `S2` plus method A, `S3` plus method B, `S4` plus both (as many images as S2, half each). Validation and test photos are always real. The classical-augmentation comparison (PRD 3.9) is planned.
+- Setups in notebook 03: `S1` real photos only, `S2` plus method A, `S3` plus method B, `S4` plus both (as many images as S2, half each). `S5` adds classical augmentation to the training photos, matching the number of verified `S3` additions in each fold. The copies keep the existing labels. Validation and test photos are always real.
 - How to run it: see [YOLO baseline in Colab](#yolo-baseline-in-colab).
 
 ## 9. Metrics
@@ -158,6 +158,8 @@ notebook are still planned.
 ## YOLO baseline in Colab
 
 Run `Code/03_finetune.ipynb` in Colab on a T4 (Runtime > Run all). It needs no data upload: `synth.export_yolo` converts `Data/real` (COCO) to YOLO format and splits it by `real/split.json`. The first cell asks which model to train (`yolo`, `rtdetr` or `faster_rcnn`) and which setup to run: `S1` is real photos only, `S2` adds the synthetic images with added objects to the training part, `S3` adds the synthetic scene edits, `S4` adds both (as many as S2, half each). Synthetic images are read from `Data/synthetic_images/` in the repo: copy the `synthetic/` folder of a generation run there (`images/`, `labels/`, `metadata.jsonl`, `autolabel.jsonl`), turn the YOLO `labels/` into one COCO file with `cd Code && python -c "import synth; synth.labels_to_coco('../Data/synthetic_images', synth.detector_classes(synth.load_objects('../Data/objects_table.csv')))"`, delete `labels/` and commit the rest (the notebook writes the YOLO `.txt` files again at run time); each setup records its photos in `drive_root/splits/<setup>.json`. When that file is first created with synthetic images, the notebook shows how many there are and asks before locking them in. Validation and test always use real photos only. The `test` photos stay aside; the `train` and `val` photos are split into 5 folds and the model is trained 5 times, each time stopping early on a different fold (about 5 times the run time of one training). Metrics are mean ± std over the 5 models on the test photos. They are written to `results/` in Drive with the confusion matrix and the worst test photos. The number of folds and the image size are `detection.folds` and `detection.image_size` in `config.yaml`. After adding photos to `Data/real`, delete `split.json` so the split is rebuilt; the run stops if a photo is in no part.
+
+For S5, choose `S5` in the first cell. Add verified method B images to the repository first. When the S3 list is first created, the notebook asks to lock it. The dataset cell prints the number of augmented training copies for each fold, and `folds.json` records their source photos and conditions.
 
 ## Workflow
 
