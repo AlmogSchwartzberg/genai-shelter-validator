@@ -15,7 +15,7 @@ generation:
   model: stable-diffusion-v1-5/stable-diffusion-inpainting   # open question
   image_size: 960      # synthetic output size, independent of detection.image_size
   methods: [add_objects, scene_edits]   # add_objects also inserts lookalikes (PRD 3.4)
-  scene_edits: [add_people, add_furniture, room_size, room_style]   # method B (PRD 3.5): AI edits, boxes protected
+  scene_edits: [add_people, add_furniture]   # method B (PRD 3.5): AI edits, boxes protected
   surface_model: nvidia/segformer-b2-finetuned-ade-512-512
   depth_model: depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf
   object_surfaces:
@@ -34,7 +34,7 @@ generation:
     - "one adult man in a navy jacket and jeans, standing upright, full-length photograph, both shoes visible"
   box_change_threshold: 0.05   # drop an edited image if pixels inside any box changed more than this (assumed value)
   images_per_class: 100        # add_objects: passed images per class (PRD 3.7); extra ones are planned, see overshoot
-  images_per_edit_type: 250    # scene_edits: 4 types x 250 = 1000, the same as add_objects (10 classes x 100), so modes 2 and 3 get equal amounts (PRD 3.9)
+  images_per_edit_type: 250    # scene_edits: 2 types x 250 = 500. Fewer than add_objects, so mode 3 has fewer synthetic images than mode 2 (PRD 3.9)
   overshoot: 1.25              # plan this much more than the targets, the filter drops some (assumed value)
   placement: inpaint           # add_objects tool: inpaint | controlnet | gligen. Open question, decided by the pilot (PRD 14). scene_edits always use inpaint
   controlnet: lllyasviel/control_v11p_sd15_inpaint
@@ -69,13 +69,9 @@ generation:
     gas_cylinder: 0.45
     glass_item: 0.8
   exclude_classes: [shelter_sign, wrong_sign]   # not generated until the Hebrew feasibility run passes (PRD 3.2): the real signs are Hebrew
-  room_scale_factors: [1.3]   # modest outpainting leaves less room for invented structures
-  edit_strength: {room_style: 0.75, room_size: 0.67}  # room_size starts from the continued source edges
   scene_negative: "fire extinguisher, gas cylinder, mirror, framed picture, glass, vase, jar, ventilation opening, vent, sign, ceiling light, lamp, water bottle"  # scene edits must not paint class objects: they would have no box
   scene_edit_negative:
     add_people: "deformed anatomy, duplicate limbs"
-    room_size: "column, pillar, exposed beam, crossbeam, suspended beam, bulkhead, post, partition, new window, curtain, television, furniture, people, props"
-    room_style: "column, pillar, post, support beam, partition, doorway, furniture, people, props"
   feather: 2                   # px of blur on the mask edge when pasting the painted area back (0 = hard edge)
   min_paint_change: 0.04       # drop an image if the painted area changed less than this (generation did nothing; assumed value)
 
@@ -98,15 +94,6 @@ prompts:               # image-generation prompts (PRD 3.11), edited by hand. Ea
     - "Bright sterile daylight-balanced exposure washing over the surfaces"
     - "Soft diffused pale glow creating flat low-contrast visibility"
     - "Extremely low level twilight casting muted gray undertones"
-  clutter:   # how cluttered the room is (only keeps the random sequence of room_size)
-    - "Completely sparse space with immaculate swept surfaces"
-    - "Minimally occupied layout with vast expanses of open floor"
-    - "Moderately organized distribution with neat clusters along walls"
-    - "Densely packed environment leaving narrow winding walking paths"
-    - "Moderately crowded layout with scattered groupings across the floor"
-    - "Extremely dense disarray covering nearly every square foot"
-    - "Lightly dispersed groupings leaving central pathways wide and clear"
-    - "Overcrowded floor area with stacked heaps reaching waist height"
   people:   # people phrases (add_people uses generation.standing_person_prompts)
     - "Two emergency management volunteers wearing high-visibility safety vests"
     - "A worried family huddled together in warm winter coats"
@@ -125,15 +112,6 @@ prompts:               # image-generation prompts (PRD 3.11), edited by hand. Ea
     - "Sturdy modular plastic utility tables surrounded by metal folding chairs"
     - "High-density wooden supply crates serving as makeshift benches"
     - "Portable canvas camp beds aligned in neat parallel rows"
-  room_style:   # wall and floor materials of the room_style scene edit
-    - "Raw grey poured concrete walls paired with polished concrete flooring"
-    - "Off-white painted cinder block walls over dull green linoleum flooring"
-    - "Weathered whitewashed masonry walls with dark gray epoxy coated floor"
-    - "Beige painted reinforced concrete walls above speckled gray terrazzo tile"
-    - "Bare damp concrete block walls with coarse grey screed floor"
-    - "Pale blue painted brick walls above scuffed gray asphalt tile"
-    - "Industrial yellow painted concrete partition walls with smooth grey sealed flooring"
-    - "Exposed textured stone foundation walls meeting utilitarian aggregate concrete ground"
   object_variants:     # how each class can look. Phrases that do not fit the support (wall, floor, ceiling) are skipped
     fire_extinguisher:
       - "bright red fire extinguisher, tall red steel tank with a small white label, squeeze lever and a short hose clipped to its side"
@@ -213,12 +191,6 @@ autolabel:             # Code/autolabel.py: verify generated boxes with a zero-s
   box_threshold: 0.3
   text_threshold: 0.25
   min_iou: 0.4         # assumed value: reject an image if the detector finds no box overlapping the generated one this much. Calibrate on the 20-sample manual check
-  scene_extra_prompts:   # compare detections with the source before accepting these scene edits
-    room_size: &scene_extra_prompts
-      - column. pillar. ceiling beam
-      - television. sofa. armchair. table. chair
-      - fire extinguisher. gas cylinder. mirror. picture frame. ventilation opening. sign. ceiling light. water bottle
-    room_style: *scene_extra_prompts
   refine: false        # true = keep the detector's box instead of the generated one (clipped to the image). Decide on the pilot: the generated box is often looser than the object
   min_red_fraction:    # reject an image if less than this share of the painted box is red. The detector does not check colour; the generator sometimes paints a black or gray decoy (calibrated on 107 decoy images: below 0.2 is black or gray with red trim)
     fake_extinguisher: 0.25

@@ -4,7 +4,7 @@ Course project for *Deep Generative Models for Visual Data* (HIT).
 
 ## 1. Project motivation
 
-Checking a shelter by hand is slow and inconsistent, and no tidy image dataset of shelters exists. Photographing shelters with deliberate defects is hard, and labeling boxes by hand is expensive. A lookalike that appears valid but is not (an extinguisher without a hose, a vent opening without a cover) leads to a wrongly approved shelter. A detector tuned on a few scenes also fails when the scene changes (people and furniture in the room, room size and style) or the lighting does.
+Checking a shelter by hand is slow and inconsistent, and no tidy image dataset of shelters exists. Photographing shelters with deliberate defects is hard, and labeling boxes by hand is expensive. A lookalike that appears valid but is not (an extinguisher without a hose, a vent opening without a cover) leads to a wrongly approved shelter. A detector tuned on a few scenes also fails when the scene changes (people and furniture in the room) or the lighting does.
 
 ## 2. Problem statement
 
@@ -37,7 +37,7 @@ The classes are unbalanced (the fire extinguisher has the fewest boxes).
 
 - **Prompts:** written by hand in the `prompts` section of `config.yaml`: shelter types, lighting, scene-edit lists and several looks for each object (`object_variants`). No LLM is used.
 - **Method A, add objects:** Stable Diffusion inpainting paints a required object or a lookalike into a box on a real photo. Placement can use plain inpainting, ControlNet or GLIGEN (`generation.placement`).
-- **Method B, scene edits:** AI edits that keep the real boxes protected: add people, add furniture, change room size (outpainting), change room style.
+- **Method B, scene edits:** AI edits that keep the real boxes protected: add people and add furniture.
 - **Filters:** a generation-time check (protected pixels unchanged, image not blank, painted area changed) and `Code/autolabel.py`, which verifies each generated box with Grounding-DINO.
 - **Classical augmentation (S5, for comparison):** darkness, brightness, side light, glare, blur and noise on the same photos, without GenAI.
 
@@ -72,7 +72,7 @@ Pipeline order: `00_environment_check` → `01_generate` → `02_validate` → `
 - Parameters (`detection:` in `config.yaml`): up to 50 epochs, early stopping patience 30, batch size 4, image size 960, seed 42. The YOLO built-in augmentation is off, so setup S1 contains no augmentation.
 - RT-DETR uses the same photos, folds, image size, batch size, epochs and patience (S2 was trained for 10 epochs instead of 50, to save Colab time), with its own optimizer settings: AdamW, learning rate 0.0001 (as in the official code) and a weight update every 16 images, because the training set is small. Mixed precision and deterministic mode are off, as Ultralytics advises for this model.
 - Faster R-CNN (torchvision, COCO weights) uses the same photos, folds, image size, batch size, epochs and patience, with SGD: learning rate 0.005 (torchvision's 0.02 for 16 images, scaled to 4), momentum 0.9, weight decay 0.0001, a warmup in the first epoch and frozen BatchNorm layers. It is scored with the same Ultralytics metrics; before training, the notebook checks on a trained YOLO that both ways give the same score.
-- Setups in notebook 03: `S1` real photos only, `S2` plus method A, `S3` plus method B, `S4` plus both (as many images as S2, half each). `S5` edits half of each fold's training photos (rounded down), keeping their labels. Each photo appears once, in its original or edited form. S5 uses the same number of training photos as S1. Validation and test photos always use the originals.
+- Setups in notebook 03: `S1` real photos only, `S2` plus method A, `S3` plus method B (people and furniture, 500 images, fewer than the 729 of S2), `S4` plus both (as many images as S2, half each). `S5` edits half of each fold's training photos (rounded down), keeping their labels. Each photo appears once, in its original or edited form. S5 uses the same number of training photos as S1. Validation and test photos always use the originals.
 - How to run it: see [YOLO baseline in Colab](#yolo-baseline-in-colab).
 
 ## 9. Metrics
@@ -188,12 +188,12 @@ Class id in the label files and in `annotations.json` = row order of `Data/objec
  "boxes": [{"class": "fire_extinguisher", "xyxy": [256.0, 256.0, 307.2, 384.0], "origin": "source"},
            {"class": "fake_extinguisher", "xyxy": [40, 300, 96, 440], "origin": "synthetic"}],
  "prompt": "...", "negative_prompt": "...", "attributes": {"variant": "...", "shelter_type": "...", "lighting": "..."},
- "seed": 123, "model": "stable-diffusion-v1-5/stable-diffusion-inpainting", "placement": "inpaint", "strength": 1.0, "factor": null,
+ "seed": 123, "model": "stable-diffusion-v1-5/stable-diffusion-inpainting", "placement": "inpaint", "strength": 1.0,
  "filter": {"passed": true, "reasons": [], "box_change": 0.0, "paint_change": 0.31}}
 ```
 
-- `method`: `add_objects` (method A) or `scene_edits` (method B). `edit_type`: `add_people`, `add_furniture`, `room_size`, `room_style` (only for `scene_edits`).
-- `boxes` lists every object of the image, including a painted lookalike (which `autolabel.py` verifies but leaves out of the labels). `origin: "source"` boxes come from the real photo (kept, protected, rescaled for `room_size`); `origin: "synthetic"` is the object that was painted in (only `add_objects`). `xyxy` is in pixels of the saved image.
+- `method`: `add_objects` (method A) or `scene_edits` (method B). `edit_type`: `add_people`, `add_furniture` (only for `scene_edits`).
+- `boxes` lists every object of the image, including a painted lookalike (which `autolabel.py` verifies but leaves out of the labels). `origin: "source"` boxes come from the real photo (kept, protected); `origin: "synthetic"` is the object that was painted in (only `add_objects`). `xyxy` is in pixels of the saved image.
 - `filter` is the generation-time check: pixels inside a protected box changed by more than `box_change_threshold` in the raw model output, a blank image, or a painted area that barely changed. Scene edits also carry the class objects in the negative prompt, but a scene edit can still paint a light, picture or bottle that has no box: look for it in the pilot. The real pixels of protected boxes are copied back after generation, so they are identical to `source`. It does **not** check that the painted object looks right: that is `Code/autolabel.py` plus the manual check in PRD 3.4.
 - The job list is deterministic (seed in `config.yaml`): rerunning continues after the last saved image, and raising `images_per_class`, `images_per_edit_type` or `overshoot` only adds images. A record cut off by a disconnect is dropped and redone. Changing the seed, the attributes or the model while records exist stops with an error: use a new `drive_root` or delete `synthetic/`.
 

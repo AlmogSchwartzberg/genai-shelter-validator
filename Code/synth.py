@@ -14,7 +14,7 @@ The prompts are written by hand in the `prompts` section of config.yaml (PRD 3.1
 
 metadata.jsonl line:
   {"id", "image": "synthetic/images/<add_objects|room_changes>/<id>.png", "method": "add_objects"|"scene_edits",
-   "edit_type": null|"add_people"|"add_furniture"|"room_size"|"room_style",
+   "edit_type": null|"add_people"|"add_furniture",
    "source": "synthetic/source_<size>/<stem>.png", "source_real": "real/<file>",
    "boxes": [{"class", "xyxy": [x0,y0,x1,y1] px of the saved image, "origin": "synthetic"|"source"}],
    "prompt", "negative_prompt", "attributes", "seed", "model", "placement", "strength",
@@ -38,12 +38,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from autolabel import read_yolo, to_yolo
 
-EDITS = ("add_people", "add_furniture", "room_size", "room_style")
+EDITS = ("add_people", "add_furniture")
 # Region sizes for people / furniture at 512 px: (width range, height range, how many). Assumed values.
 REGIONS = {"add_people": ((40, 100), (120, 260), (1, 2)), "add_furniture": ((100, 240), (60, 150), (1, 1))}
-PROMPT_LISTS = ("shelter_types", "lighting", "clutter", "people", "furniture", "room_style")
+PROMPT_LISTS = ("shelter_types", "lighting", "people", "furniture")
 # Phrases in these lists reach scene edits, where a new light, picture, bottle... would be an unlabeled class instance.
-SCENE_LISTS = ("lighting", "clutter", "people", "furniture", "room_style")
+SCENE_LISTS = ("lighting", "people", "furniture")
 UNLABELED = r"\b(lights?|lamps?|fixtures?|pictures?|frames?|framed|mirrors?|glass|vases?|jars?|bottles?|water|extinguishers?|cylinders?|signs?|vents?)\b"
 PAD_GRAY = (114, 114, 114)  # the same gray YOLO letterboxing uses
 VENT_PAINT = {"gray": (132, 147, 149), "off-white": (216, 215, 201),
@@ -219,23 +219,6 @@ def grid_round(box, size, margin=None):
             min(size, math.ceil((x1 + margin) / 8) * 8), min(size, math.ceil((y1 + margin) / 8) * 8)]
 
 
-def shrink_canvas(img, factor, size, pad=()):
-    """Shrink the photo by 1/factor and mark the outer border and letterbox padding for outpainting.
-    -> canvas, mask (255 = paint), scale, offset (box = box * scale + offset)."""
-    inner = round(size / factor)
-    off = (size - inner) // 2
-    canvas = Image.new("RGB", (size, size), (127, 127, 127))
-    canvas.paste(img.resize((inner, inner), Image.LANCZOS), (off, off))
-    mask = np.full((size, size), 255, np.uint8)
-    mask[off:off + inner, off:off + inner] = 0
-    scale = inner / size
-    for x0, y0, x1, y1 in pad:
-        left, top = math.floor(x0 * scale) + off, math.floor(y0 * scale) + off
-        right, bottom = math.ceil(x1 * scale) + off, math.ceil(y1 * scale) + off
-        mask[top:bottom, left:right] = 255
-    return canvas, Image.fromarray(mask), scale, off
-
-
 def export_yolo(real_dir, out_dir, names, size, seed, test=0.2, val=0.1):
     """The real photos in the layout Ultralytics trains on (PRD 3.8: COCO converted to YOLO):
     out_dir/<train|val|test>/images/<file>.png + labels/<file>.txt and out_dir/data.yaml. Photos are fitted like
@@ -394,7 +377,8 @@ def load_setup(root, name, split, confirm=None, synthetic_dir=None):
     synthetic = []
     if SETUPS[name]:
         status = {e["image"]: e["status"] for e in read_jsonl(syn / "autolabel.jsonl")}
-        records = [r for r in read_jsonl(syn / "metadata.jsonl") if r["method"] in SETUPS[name] and status.get(r["image"]) == "ok"]
+        records = [r for r in read_jsonl(syn / "metadata.jsonl") if r["method"] in SETUPS[name] and status.get(r["image"]) == "ok"
+                   and r.get("edit_type") in (None, *EDITS)]  # records of an older run may hold edits that were removed
         if len(SETUPS[name]) == 2:  # PRD 3.9: as many images as S2 has, half from each method
             total = len(load_setup(root, "S2", split, confirm, syn)["synthetic"])
             added, edited = ([r for r in records if r["method"] == m] for m in SETUPS[name])
@@ -452,22 +436,8 @@ def make_prompt(kind, prompts, rng, cls=None):
     if kind == "add_people":
         used["person"] = rng.choice(prompts["people"])
         return f"{used['person']}, standing inside a {shelter}, {tail}", used
-    if kind == "add_furniture":
-        used["furniture"] = rng.choice(prompts["furniture"])
-        return f"{used['furniture']} inside a {shelter}, {tail}", used
-    if kind == "room_size":
-        rng.choice(prompts["clutter"])  # preserve the random sequence for subsequent job sources
-        return f"seamless continuation of the existing walls, ceiling and floor, flat uninterrupted ceiling, continuous floor, matching perspective, {tail}", used
-    used["room_style"] = rng.choice(prompts["room_style"])
-    used["surfaces"] = style_surfaces(used["room_style"])
-    surfaces = " and ".join(used["surfaces"])
-    return f"existing room layout, refinish the {surfaces}: {used['room_style']}, {tail}", used
-
-
-def style_surfaces(style):
-    """Interpret material descriptions once for both the style prompt and its mask."""
-    patterns = {"wall": r"\bwalls?\b", "floor": r"\bfloor(?:s|ing)?\b", "ceiling": r"\bceilings?\b"}
-    return [name for name, pattern in patterns.items() if re.search(pattern, style, re.I)] or ["wall", "floor"]
+    used["furniture"] = rng.choice(prompts["furniture"])
+    return f"{used['furniture']} inside a {shelter}, {tail}", used
 
 
 def placed_object_prompt(name, surface, variants, rng):
@@ -828,7 +798,7 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                 if not job:
                     raise ValueError(f"{gid}: no suitable placement found in the candidate training photos")
             job.update(id=f"{gid}_{k:04d}", method=method, edit_type=edit, source=src["file"], source_boxes=src["boxes"], pad=src["pad"],
-                       strength=g.get("edit_strength", {}).get(edit, 1.0))
+                       strength=1.0)
             job["seed"] = seed + zlib.crc32(job["id"].encode())
             if job.get("cls") == "vent_cover" and g.get("render_vent_cover"):
                 color = random.Random(job["seed"]).choice(list(VENT_PAINT))
@@ -939,8 +909,6 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                         avoid.append(box)
                 if not job["paint_boxes"]:
                     return None
-            if edit == "room_size":
-                job["factor"] = rng.choice(g["room_scale_factors"])
             prompt, used = make_prompt(edit, prompts, rng)
             job["prompt"] = prompt
             job["attributes"] = used | job.get("attributes", {})
@@ -956,20 +924,11 @@ def plan_jobs(cfg, rows, prompts, items, split, segment=None, estimate_depth=Non
                 job["floor_mask"] = segment(src["file"]) == 2
                 job["attributes"] = {"person": job["prompt"], "placement": placement,
                                      "expected_person_height": expected_height}
-            if segment is not None and edit == "room_style":
-                surface_ids = {"wall": 1, "floor": 2, "ceiling": 3}
-                allowed = np.isin(segment(src["file"]), [surface_ids[name] for name in job["attributes"]["surfaces"]])
-                job["surface_mask"] = Image.fromarray(allowed).convert("L").filter(ImageFilter.MinFilter(2 * scaled_px(4, size) + 1))
-                if not job["surface_mask"].getbbox():
-                    return None
             edit_negative = g.get("scene_edit_negative", {}).get(edit)
             if segment is not None and edit == "add_people":
                 job["negative"] = ", ".join(filter(None, (g["negative_prompt"], edit_negative)))
             else:
-                base_negative = g["negative_prompt"]
-                if edit == "room_size":
-                    base_negative = ", ".join(base_negative.split(", ")[:3])
-                job["negative"] = ", ".join(filter(None, (edit_negative, g["scene_negative"], base_negative)))
+                job["negative"] = ", ".join(filter(None, (edit_negative, g["scene_negative"], g["negative_prompt"])))
             return job
 
         group(edit, "scene_edits", edit, g["images_per_edit_type"], build_b, sources)
@@ -1012,55 +971,8 @@ def paint_inputs(job, src_img, cfg):
     -> (final image, metadata record). Pixels outside the mask, protected boxes included, are copied back from the
     canvas, so a box can only 'change' inside the raw model output; that is what the filter measures."""
     g, size = cfg["generation"], cfg["generation"]["image_size"]
-    src_boxes = job["source_boxes"]
     feather = scaled_px(g["feather"], size)
-    if job["edit_type"] == "room_size":
-        canvas, mask, scale, off = shrink_canvas(src_img, job["factor"], size, job["pad"])
-        bounds = mask.point(lambda value: 255 - value).getbbox()
-        if job["strength"] < 1:
-            canvas = continue_room_edges(canvas, mask)
-        keep = [{"class": b["class"], "xyxy": [round(v * scale + off, 1) for v in b["xyxy"]]} for b in src_boxes]
-        # Give the model room to match colors and textures across the original image edge.
-        if feather:
-            feather = max(feather, scaled_px(12, size))
-            overlap = np.asarray(mask.filter(ImageFilter.MaxFilter(2 * scaled_px(16, size) + 1))).copy()
-            for box in keep:
-                x0, y0, x1, y1 = grid_round(box["xyxy"], size)
-                overlap[y0:y1, x0:x1] = 0
-            mask = Image.fromarray(overlap)
-        if job["strength"] < 1 and bounds:
-            # Widen the view at its existing top and bottom. Keep letterbox padding outside the scene.
-            _, upper, _, lower = bounds
-            bands = [(0, 0, size, upper), (0, lower, size, size)]
-            for band in bands:
-                canvas.paste(PAD_GRAY, band)
-                mask.paste(0, band)
-    else:
-        canvas, keep = src_img, src_boxes
-        if job["edit_type"] == "room_style":  # everything except the boxes (with a margin on the 8 px grid) and the gray border
-            surface_mask = job.get("surface_mask")
-            mask = np.array(surface_mask) if surface_mask is not None else np.full((size, size), 255, np.uint8)
-            for x0, y0, x1, y1 in [grid_round(b["xyxy"], size) for b in src_boxes] + job["pad"]:
-                mask[int(y0):int(y1), int(x0):int(x1)] = 0
-            mask = Image.fromarray(mask)
-        else:
-            mask = rects_mask(size, job["paint_boxes"])
-    return canvas, mask, keep, feather
-
-
-def continue_room_edges(canvas, mask):
-    """Initialize only the missing perimeter from the adjacent room surfaces."""
-    from PIL import ImageOps
-
-    bounds = ImageOps.invert(mask).getbbox()
-    if not bounds:
-        return canvas
-    left, top, right, bottom = bounds
-    pixels = np.asarray(canvas.crop(bounds))
-    extension = np.pad(
-        pixels, ((top, canvas.height - bottom), (left, canvas.width - right), (0, 0)), mode="edge")
-    guide = Image.fromarray(extension).filter(ImageFilter.GaussianBlur(scaled_px(7, canvas.width)))
-    return Image.composite(guide, canvas, mask)
+    return src_img, rects_mask(size, job["paint_boxes"]), job["source_boxes"], feather
 
 
 def render_open_vent(canvas, box, style, seed):
@@ -1247,8 +1159,6 @@ def render(job, src_img, paint, cfg, segment_image=None):
             reasons.append("no person silhouette detected in the placement mask")
     else:
         alpha = mask.filter(ImageFilter.GaussianBlur(feather)) if feather else mask
-        if job.get("surface_mask") is not None:
-            alpha = Image.fromarray(np.minimum(np.asarray(alpha), np.asarray(mask)))
         final = Image.composite(raw, canvas, alpha)
     new = [{"class": job["cls"], "xyxy": b, "origin": "synthetic"} for b in job["paint_boxes"]] if job["method"] == "add_objects" else []
     boxes = [{**b, "origin": "source"} for b in keep] + new
@@ -1259,7 +1169,7 @@ def render(job, src_img, paint, cfg, segment_image=None):
            "prompt": job["prompt"], "negative_prompt": job["negative"], "attributes": job["attributes"], "seed": job["seed"],
            "model": job.get("model", g["model"]),
            "placement": "procedural" if "vent_paint" in job["attributes"] or "open_vent" in job["attributes"] else (g["placement"] if job["method"] == "add_objects" else "inpaint"),
-           "strength": job["strength"], "factor": job.get("factor"),
+           "strength": job["strength"],
            "filter": {"passed": not reasons, "reasons": reasons, "box_change": round(changed, 4), "paint_change": round(paint_change, 4)}}
     # feathered edge against a visible seam; the boxes are then copied back exactly, the feather cannot reach them
     for x0, y0, x1, y1 in protected:
