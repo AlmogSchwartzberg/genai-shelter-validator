@@ -82,7 +82,7 @@ def test_plan_is_deterministic_extendable_and_keeps_free_of_existing_boxes(tmp_p
     cfg = small_cfg()
     a = synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
     assert a == synth.plan_jobs(cfg, ROWS, PROMPTS, items, split)
-    assert len(a) == 10 * 2 + 4 * 2 and {j["source"] for j in a} <= set(split["train"])
+    assert len(a) == 10 * 2 + 2 * 2 and {j["source"] for j in a} <= set(split["train"])
     more = synth.plan_jobs(small_cfg(images_per_class=3), ROWS, PROMPTS, items, split)
     assert {j["id"]: j for j in a}.items() <= {j["id"]: j for j in more}.items()  # raising a count only appends
     for j in a:
@@ -117,9 +117,9 @@ def test_run_resume_contract_and_protected_boxes(tmp_path):
     for r in recs:  # the fields Code/autolabel.py reads
         assert (tmp_path / r["image"]).exists() and (tmp_path / r["source"]).exists()
         assert r["method"] in ("add_objects", "scene_edits") and all(b["class"] in NAMES and len(b["xyxy"]) == 4 for b in r["boxes"])
-        if r["edit_type"] != "room_size":  # protected boxes are byte-identical to the source copy
-            kept = [b["xyxy"] for b in r["boxes"] if b["origin"] == "source"]
-            assert synth.box_change(Image.open(tmp_path / r["image"]), Image.open(tmp_path / r["source"]), kept) == 0
+        # protected boxes are byte-identical to the source copy
+        kept = [b["xyxy"] for b in r["boxes"] if b["origin"] == "source"]
+        assert synth.box_change(Image.open(tmp_path / r["image"]), Image.open(tmp_path / r["source"]), kept) == 0
     added = next(r for r in recs if r["method"] == "add_objects")
     assert [b["origin"] for b in added["boxes"]] == ["source", "synthetic"]
     cov = synth.coverage(tmp_path, ROWS)
@@ -141,7 +141,7 @@ def test_native_960_generation_and_resolution_guard(tmp_path):
         source = synth.load_photo(real / job["source"], 960)
         canvas, mask, _, feather = synth.paint_inputs(job, source, cfg)
         assert canvas.size == mask.size == (960, 960)
-        assert feather == (22 if job["edit_type"] == "room_size" else 4)
+        assert feather == 4
     synth.run(cfg, tmp_path, jobs[:1], stub())
     rec = synth.read_jsonl(tmp_path / "synthetic/metadata.jsonl")[0]
     assert rec["source"].startswith("synthetic/source_960/")
@@ -150,40 +150,6 @@ def test_native_960_generation_and_resolution_guard(tmp_path):
             assert im.size == (960, 960)
     with pytest.raises(RuntimeError, match="resolution"):
         synth.run(small_cfg(), tmp_path, jobs[:1], stub())
-
-
-def test_room_size_remaps_boxes(tmp_path):
-    real, items, split = setup(tmp_path)
-    cfg = small_cfg(scene_edits=["room_size"], room_scale_factors=[2.0])
-    jobs = [j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["edit_type"] == "room_size"]
-    synth.run(cfg, tmp_path, jobs, stub())
-    r = json.loads(open(tmp_path / "synthetic/metadata.jsonl").readline())
-    assert r["boxes"][0]["xyxy"] == [256.0, 256.0, 281.6, 304.0]  # box * 0.5 + 128
-    # the shrunken original survives in the middle of the saved image
-    assert synth.box_change(Image.open(tmp_path / r["image"]), synth.shrink_canvas(Image.open(tmp_path / r["source"]), 2.0, 512)[0], [[256, 256, 281, 304]]) == 0
-
-
-@pytest.mark.parametrize("pad, sample", [([[0, 0, 64, 512], [448, 0, 512, 512]], (144, 256))])
-def test_room_size_paints_side_letterbox_padding(pad, sample):
-    cfg = small_cfg(feather=0)
-    source = Image.new("RGB", (512, 512), (114, 114, 114))
-    job = {"id": "room_size_0000", "source": "room.jpg", "source_boxes": [], "pad": pad,
-           "method": "scene_edits", "edit_type": "room_size", "factor": 2.0, "strength": 1.0,
-           "attributes": {}, "prompt": "larger room", "negative": "", "seed": 42}
-    image, _ = synth.render(job, source, stub(), cfg)
-    assert image.getpixel(sample) == (255, 255, 255)
-    assert image.getpixel((256, 256)) == (114, 114, 114)
-
-
-def test_widening_keeps_top_and_bottom_letterbox_outside_the_mask():
-    source = Image.new("RGB", (512, 512), (70, 100, 130))
-    job = {"edit_type": "room_size", "factor": 1.3, "strength": 1.0, "source_boxes": [],
-           "pad": [[0, 0, 512, 64], [0, 448, 512, 512]]}
-    canvas, mask, _, _ = synth.paint_inputs(job, source, small_cfg())
-    assert canvas.getpixel((256, 0)) == synth.PAD_GRAY
-    assert mask.getpixel((256, 0)) == 0
-    assert mask.getpixel((0, 256)) == 255
-    assert mask.getpixel((256, 256)) == 0
 
 
 def test_person_placement_requires_floor_and_clear_space():
@@ -199,20 +165,6 @@ def test_person_placement_requires_floor_and_clear_space():
         assert np.all(surfaces[bottom - 2:bottom, left:right] == 2)
         assert np.all(surfaces[top:bottom, left:right] != 0)
         assert not synth.overlap([left, top, right, bottom], blocked[0])
-
-
-def test_room_style_preserves_pixels_outside_surface_mask():
-    cfg = small_cfg()
-    source = Image.new("RGB", (512, 512), (114, 114, 114))
-    surface = Image.new("L", source.size)
-    surface.paste(255, (80, 80, 300, 300))
-    job = {"id": "room_style_0000", "source": "room.jpg", "source_boxes": [], "pad": [],
-           "method": "scene_edits", "edit_type": "room_style", "strength": 0.75, "surface_mask": surface,
-           "attributes": {}, "prompt": "stone wall", "negative": "", "seed": 42}
-    image, _ = synth.render(job, source, stub(), cfg)
-    assert image.getpixel((100, 100)) == (255, 255, 255)
-    outside = np.asarray(surface) == 0
-    assert np.array_equal(np.asarray(image)[outside], np.asarray(source)[outside])
 
 
 def test_person_scale_uses_nearby_chair_height():
@@ -383,17 +335,6 @@ def test_inpaint_is_called_with_the_mask_crop(monkeypatch):
     assert seen["padding_mask_crop"] == 60
     assert seen["height"] == seen["width"] == 960
 
-    seen.clear()
-    canvas = Image.new("RGB", (960, 960), synth.PAD_GRAY)
-    canvas.paste((10, 20, 30), (0, 200, 960, 760))
-    mask = Image.new("L", canvas.size, 0)
-    mask.paste(255, (0, 200, 100, 760))
-    job = {**job, "method": "scene_edits", "edit_type": "room_size"}
-    result = synth.make_painter(CFG)(canvas, mask, job)
-    assert (seen["width"], seen["height"]) == seen["image"].size == (960, 560)  # the gray bars are cut off
-    assert "padding_mask_crop" not in seen
-    assert result.tobytes() == canvas.tobytes()
-
 
 def test_photos_are_fitted_not_stretched(tmp_path):
     real, items, _ = setup(tmp_path)  # 800x600 -> 512x384 inside 512x512, 64 px gray bars above and below
@@ -417,26 +358,11 @@ def test_nothing_is_painted_in_the_gray_border(tmp_path):
         assert not any(synth.overlap(p, pad) for p in j["paint_boxes"] for pad in j["pad"])
 
 
-def test_room_style_mask_keeps_a_grid_margin_around_boxes_and_the_border(tmp_path):
-    _, items, split = setup(tmp_path)
-    cfg = small_cfg()
-    job = next(j for j in synth.plan_jobs(cfg, ROWS, PROMPTS, items, split) if j["edit_type"] == "room_style")
-    seen = {}
-    def spy(canvas, mask, job):
-        seen["mask"] = np.asarray(mask)
-        return canvas
-    synth.render(job, Image.new("RGB", (512, 512)), spy, cfg)
-    m = seen["mask"]
-    assert m[248:360, 248:316].max() == 0  # box (256,256,307,352) plus 8 px, on the 8 px grid
-    assert m[:64].max() == 0 and m[448:].max() == 0 and m[200:210, 100:110].min() == 255
-    assert synth.grid_round([256, 256, 307.2, 352], 512) == [248, 248, 320, 360]
-
-
 def test_scene_edits_get_the_class_negative_prompt_and_prompts_are_checked(tmp_path):
     _, items, split = setup(tmp_path)
     jobs = synth.plan_jobs(small_cfg(), ROWS, PROMPTS, items, split)
     assert all("ceiling light" in j["negative"] for j in jobs if j["method"] == "scene_edits")
-    warn = synth.validate_prompts({**PROMPTS, "room_style": ["green walls, bright ceiling lights"], "furniture": ["wooden bench"]}, NAMES)
+    warn = synth.validate_prompts({**PROMPTS, "people": ["a man under bright ceiling lights"], "furniture": ["wooden bench"]}, NAMES)
     assert len(warn) == 1 and "unlabeled class" in warn[0]
 
 
@@ -536,24 +462,6 @@ def test_vent_shapes_do_not_get_a_conflicting_grille_prefix():
             appearance, prompt = synth.placed_object_prompt(name, "wall", [variant], random.Random(0))
             assert appearance == variant and prompt.startswith(variant)
             assert "wall" in prompt
-
-
-def test_scene_prompts_express_the_edit_scope(tmp_path):
-    real, items, split = setup(tmp_path)
-    prompts = {**PROMPTS, "room_style": ["polished concrete floor"]}
-    seg = np.ones((512, 512), dtype=np.uint8)
-    seg[:160] = 3
-    seg[350:] = 2
-    cfg = small_cfg(scene_edits=["room_style", "room_size"])
-    jobs = synth.plan_jobs(cfg, [], prompts, items, split, segment=lambda _: seg)
-    style = next(j for j in jobs if j["edit_type"] == "room_style")
-    assert style["attributes"]["surfaces"] == ["floor"]
-    assert "refinish the floor" in style["prompt"] and "ceiling" not in style["prompt"].split(":")[0]
-    _, mask, _, _ = synth.paint_inputs(style, synth.load_photo(real / style["source"], 512), cfg)
-    assert np.asarray(mask)[:350].max() == 0
-    size = next(j for j in jobs if j["edit_type"] == "room_size")
-    assert "continuation of the existing walls, ceiling and floor" in size["prompt"]
-    assert all(word in size["negative"] for word in ("pillar", "props"))
 
 
 def test_split_is_validated(tmp_path):

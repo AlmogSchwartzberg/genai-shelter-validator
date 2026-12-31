@@ -116,24 +116,6 @@ def test_refine_clips_to_the_image(tmp_path):
     assert all(0 <= v <= 1 for v in vals) and vals[0] + vals[2] / 2 <= 1.0
 
 
-def test_room_expansion_rejects_new_scene_objects(tmp_path):
-    edited = rec(0, box("gas_cylinder", [35, 35, 50, 50], "source"))
-    edited.update(method="scene_edits", edit_type="room_size", factor=2.0, source="source.png")
-    root = make_root(tmp_path, [edited])
-    Image.new("RGB", (100, 100), "white").save(root / edited["source"])
-
-    def detect(img, phrase):
-        if phrase == "column. pillar. ceiling beam":
-            return [[20, 20, 50, 50]] if img.getpixel((0, 0)) == (255, 255, 255) else [[35, 35, 50, 50]]
-        if phrase == "television. sofa. armchair. table. chair" and img.getpixel((0, 0)) != (255, 255, 255):
-            return [[70, 70, 90, 90]]
-        return []
-
-    status, reason, _, _ = al.label_image(edited, root, NAMES, PARENTS, CFG, detect)
-    assert status == "rejected"
-    assert reason == "possible new object in scene edit: television. sofa. armchair. table. chair"
-
-
 def test_person_at_correct_position_is_rejected_if_too_short(tmp_path):
     edited = rec(0, box("gas_cylinder", [5, 20, 20, 50], "source"))
     edited.update(edit_type="add_people", attributes={"placement": [30, 20, 70, 85], "expected_person_height": 65})
@@ -182,52 +164,6 @@ def test_small_sign_crop_uses_same_iou_threshold(tmp_path):
 
     assert al.label_image(item, root, NAMES, PARENTS, CFG, detector)[0] == "ok"
     assert al.label_image(item, root, NAMES, PARENTS, CFG, lambda img, p: [[1, 1, 4, 4]])[0] == "rejected"
-
-
-def test_source_pixels_prevent_false_new_object_flag(tmp_path):
-    item = rec(0, box("vent_cover", [5, 5, 20, 20], "source"))
-    item.update(edit_type="room_style", source="source.png")
-    root = make_root(tmp_path, [item])
-    source = Image.new("RGB", (100, 100), "gray")
-    source.save(root / item["source"])
-    edited = source.copy()
-    edited.paste("white", (75, 75, 95, 95))
-    detector = lambda image, _: [[30, 30, 60, 60]] if image.getpixel((80, 80)) != source.getpixel((80, 80)) else []
-    assert al.added_scene_object(item, root, edited, ["window"], 0.4, detector) is None
-    edited.paste("black", (30, 30, 60, 60))
-    assert al.added_scene_object(item, root, edited, ["window"], 0.4, detector) == "window"
-
-
-def test_room_size_ignores_whole_ceiling_detection_but_flags_narrow_beam(tmp_path):
-    item = rec(0, box("vent_cover", [5, 5, 20, 20], "source"))
-    item.update(edit_type="room_size", source="source.png", factor=1.3)
-    root = make_root(tmp_path, [item])
-    Image.new("RGB", (100, 100), "white").save(root / item["source"])
-    edited = Image.new("RGB", (100, 100), "black")
-    phrase = "column. pillar. ceiling beam"
-    def detect(image, _):
-        return [[0, 0, 100, 30]] if image.getpixel((0, 0)) == (0, 0, 0) else []
-    assert al.added_scene_object(item, root, edited, [phrase], 0.4, detect) is None
-    assert al.added_scene_object(item, root, edited, [phrase], 0.4, lambda image, _: [[20, 12, 80, 20]] if detect(image, _) else []) == phrase
-
-
-def test_room_size_border_check_rejects_padding_and_blur(tmp_path):
-    source = Image.new("RGB", (128, 128), (114, 114, 114))
-    draw = ImageDraw.Draw(source)
-    for x in range(128):
-        draw.line((x, 16, x, 111), fill=(80, 132 if x % 2 else 210, 155))
-    source.save(tmp_path / "source.png")
-    item = {"source": "source.png", "factor": 2.0}
-    genuine = source.copy()
-    assert al.room_size_border_issue(item, tmp_path, genuine) is None
-
-    padding = genuine.copy()
-    padding.paste((114, 114, 114), (0, 40, 30, 88))
-    assert "left: flat gray padding" in al.room_size_border_issue(item, tmp_path, padding)
-
-    blurred = genuine.copy()
-    blurred.paste((80, 170, 155), (98, 40, 128, 88))
-    assert "right: blurred extension" in al.room_size_border_issue(item, tmp_path, blurred)
 
 
 def test_resume(tmp_path):
