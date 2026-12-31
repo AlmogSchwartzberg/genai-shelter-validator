@@ -377,7 +377,8 @@ def load_setup(root, name, split, confirm=None, synthetic_dir=None):
     synthetic = []
     if SETUPS[name]:
         status = {e["image"]: e["status"] for e in read_jsonl(syn / "autolabel.jsonl")}
-        records = [r for r in read_jsonl(syn / "metadata.jsonl") if r["method"] in SETUPS[name] and status.get(r["image"]) == "ok"]
+        records = [r for r in read_jsonl(syn / "metadata.jsonl") if r["method"] in SETUPS[name] and status.get(r["image"]) == "ok"
+                   and r.get("edit_type") in (None, *EDITS)]  # records of an older run may hold edits that were removed
         if len(SETUPS[name]) == 2:  # PRD 3.9: as many images as S2 has, half from each method
             total = len(load_setup(root, "S2", split, confirm, syn)["synthetic"])
             added, edited = ([r for r in records if r["method"] == m] for m in SETUPS[name])

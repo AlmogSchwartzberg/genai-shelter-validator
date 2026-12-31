@@ -666,6 +666,17 @@ def test_setup_s3_adds_scene_edits_and_s4_is_as_big_as_s2_half_from_each_method(
     assert count("S4") == ["add"] * 2 + ["edi"] * 2
 
 
+@pytest.mark.parametrize("removed", ["room_size", "room_style"])
+def test_setup_ignores_records_of_a_removed_scene_edit(tmp_path, removed):
+    fake_synthetic(tmp_path, [("person", "scene_edits", "b.jpg", "ok"), ("room", "scene_edits", "b.jpg", "ok")])
+    path = tmp_path / "synthetic/metadata.jsonl"
+    records = synth.read_jsonl(path)
+    for record in records:
+        record["edit_type"] = removed if "room.png" in record["image"] else "add_people"
+    path.write_text("".join(json.dumps(r) + "\n" for r in records))
+    assert [s["image"].split("/")[-1] for s in synth.load_setup(tmp_path, "S3", SPLIT)["synthetic"]] == ["person.png"]
+
+
 def images(setup_):
     return sorted(s["image"].split("/")[-1][:3] for s in setup_["synthetic"])
 
