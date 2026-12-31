@@ -28,6 +28,7 @@ __pycache__/
 .env
 .venv/
 /local-run/
+/local_run/
 
 # Others
 md_files/
