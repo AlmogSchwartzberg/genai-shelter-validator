@@ -1,0 +1,3 @@
+error,rate_mean,rate_std,of_objects
+gas_cylinder not detected,0.9333333333333333,0.09128709291752764,6
+glass_item not detected,0.9800000000000001,0.04472135954999578,10

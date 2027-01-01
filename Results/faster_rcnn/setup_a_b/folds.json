@@ -1,0 +1,4537 @@
+{
+ "setup": "S4",
+ "synthetic": [
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0080.png",
+   "source": "real/original3423.jpg",
+   "md5": "917bca8f7bfeb599e33215639a87c420",
+   "label_md5": "c30ff87ef3e2577a68d06f262a195af1"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0088.png",
+   "source": "real/original45-.jpg",
+   "md5": "57f2d75524ca895161032b418a1f0674",
+   "label_md5": "5b37ac58bfd81ea7780d8cef6043622b"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0009.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "149c0db8d02d8eed49ccf494b0aceec9",
+   "label_md5": "005c99012d83f4c211d99435a210fd72"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0053.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "402c9a33cacd0d0d36cbf3bdde8ff0d5",
+   "label_md5": "9f6a793b3251cd545aec475d2b5b26f5"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0107.png",
+   "source": "real/5_wa.jpg",
+   "md5": "3ce2b1a17ae1f228c40e378f2b42dfdd",
+   "label_md5": "a5a997b9ad38e5bdfebcaa1b3cdb69d0"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0101.png",
+   "source": "real/gettyimages-2265254708-2048x2048.jpg",
+   "md5": "a0563635106449e55aea84be5dcf1700",
+   "label_md5": "0e1824abcfeee15114fd2fb96b96c347"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0084.png",
+   "source": "real/images_ZYs6cGWAuS3RnImitONM.jpg",
+   "md5": "46df89f3bf8d1111c5ea74271bc597ae",
+   "label_md5": "333eed92d5af828b757ddd8c881770c5"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0063.png",
+   "source": "real/2original.jpg",
+   "md5": "92a3d258519b7f8f6d93970d018f5d13",
+   "label_md5": "ae22a61c8b11791437d2958b926778db"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0100.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "831d4a218fda1f844bbc61e3c36d0b47",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0074.png",
+   "source": "real/1_COSbYV3kfk5sD8_0pDFNsg-2x.jpg",
+   "md5": "57b073b3d29679d9ddcac47091e7fca9",
+   "label_md5": "e63311b0ae2d0c5e0cb2d4e8e68ee0b5"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0121.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "cd7a187300e27e31080b1e547baa5635",
+   "label_md5": "154fd147535251c4bf8abb771cd552a2"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0045.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "67a063a61bf84f455555409cad273b1b",
+   "label_md5": "ccc192bdfa36c4e1333f30cf6cc55119"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0106.png",
+   "source": "real/gettyimages-2266929228-2048x2048.jpg",
+   "md5": "194e1f3513e6c5c14d135db4d931d85a",
+   "label_md5": "c185cc6c7264d0d00948215b7d677f5f"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0030.png",
+   "source": "real/original45-.jpg",
+   "md5": "a971d5e79fcf749b244ae449899a78a5",
+   "label_md5": "5b37ac58bfd81ea7780d8cef6043622b"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0057.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "65ecec93cee420669c5f039be115c875",
+   "label_md5": "90cc28a14dc0c363a07ef07daad01a4f"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0030.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "bf30abe2922bae1635ceb9ad349f2aad",
+   "label_md5": "8275b66d5a8ab587106cf5094ddd71d2"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0021.png",
+   "source": "real/gettyimages-71640645-2048x2048.jpg",
+   "md5": "b539a0908e410d03388ca77c32809f91",
+   "label_md5": "e088cd474cdeac4a9b3e697f29e87fd5"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0018.png",
+   "source": "real/gettyimages-2268814391-2048x2048.jpg",
+   "md5": "0c2fd68131da395e29a129599c5c4515",
+   "label_md5": "1613170c70d5081a4a4c7edaa053a1d5"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0051.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "f7950494b120022a484fa6fbe9bc2a54",
+   "label_md5": "57ffbfba9118e8d3e5574b4b0f5cbc30"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0110.png",
+   "source": "real/gettyimages-2266929228-2048x2048.jpg",
+   "md5": "a95b2f8a5def7d96794e3e56b9e4a67b",
+   "label_md5": "084bf47a5892e606d937ca60f01a9606"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0000.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "b0480a4130ea566fc95e38c4a3ee874d",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0032.png",
+   "source": "real/634144.jpg",
+   "md5": "4a3e9ec5d36fdaf0afd2b89b3675bf3f",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0064.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "6b088d755ce71fd1f905de062ceb60b1",
+   "label_md5": "6d0fab103bd8805b24fa0f2676fe8e78"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0022.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "68ea26e4242899e45d156a217f751dd5",
+   "label_md5": "b5234944e4429e4ade9ae7695b430f3f"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0017.png",
+   "source": "real/SJGmi11Y5ba_0_0_1280_960_0_x-large.jpg",
+   "md5": "b8cc87adf46bdc76fb9553f6d150223d",
+   "label_md5": "096c09454223f25c3479e278a1c66f04"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0092.png",
+   "source": "real/gettyimages-2173685913-2048x2048.jpg",
+   "md5": "602eb1a65ba4f6ee76b8026d039c3ff3",
+   "label_md5": "9230b2966dd6b79ef18f6fbdc1040fba"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0068.png",
+   "source": "real/gettyimages-2266685185-2048x2048.jpg",
+   "md5": "6d7ac2bbc84c44405c901897d339f0c0",
+   "label_md5": "289e4dc6478c4a8b1b1ca2301ca07830"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0099.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "b12033d182089c25395e85f8355964ed",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0115.png",
+   "source": "real/arched-alcove-for-hiding-gas-cylinder_600_900.jpg",
+   "md5": "20a04564eebe580f8cd010d3d85a841b",
+   "label_md5": "66dabe45e8697900da18d82f0e6bf6e0"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0023.png",
+   "source": "real/3241324original.jpg",
+   "md5": "15cbb36870fb1577d697448f9b25651b",
+   "label_md5": "2c788855eeb54744ed44a7a767cd4b76"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0073.png",
+   "source": "real/images_3wCKVVAsGkIhCjUIVmCe.jpg",
+   "md5": "64cefffb7b2f7acd6d7a8e88935e05bf",
+   "label_md5": "d377ef5a736225aabad3bfeeb5067dc1"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0091.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "4bf90543d6d48ffbaaab7b846b441b0c",
+   "label_md5": "8e88b9d76c0d52969edaf7626752ff26"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0066.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "db3a819588d28ba1a6f5fd13a97d7391",
+   "label_md5": "3ee02f73a7a9899e131475ece0f33f95"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0009.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "2d1a3d48f7a5dd2c863d15d2c3b65357",
+   "label_md5": "f65c0a44a50e893afd5a451bf2b076e8"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0040.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "84f5f14341a2815dcf783cddd8d62475",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0043.png",
+   "source": "real/2015-09-29-PHOTO-00002564-768x1024.jpg",
+   "md5": "74dddf72b6b0c6fff6c72c5b68463c77",
+   "label_md5": "0e0cbb70335355c7cc2c505430ddae74"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0114.png",
+   "source": "real/5_wa.jpg",
+   "md5": "182d183baa478612c8566706dfefdb11",
+   "label_md5": "a5a997b9ad38e5bdfebcaa1b3cdb69d0"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0114.png",
+   "source": "real/gettyimages-80089978-2048x2048.jpg",
+   "md5": "143e8d86ece390cd3fed839037b01d79",
+   "label_md5": "c1fde2bf3e686c36304b8af46c6d989a"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0093.png",
+   "source": "real/gettyimages-2173685913-2048x2048.jpg",
+   "md5": "7b090f31ce26d9145fd35f6385a51019",
+   "label_md5": "04adc111608666344bdade9d3f85fcdf"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0108.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "007e8f3a4e64bb683e60bde0085b16d3",
+   "label_md5": "64d7b3e2245596f89d7efa50080bbe53"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0054.png",
+   "source": "real/5_wa.jpg",
+   "md5": "7277a2502da78a68d5d9155fabf01cd5",
+   "label_md5": "56ab685c5099bba59053c836b19bd2ae"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0015.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "38615368d02563e5b283407693ce0f98",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0113.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "5c9ed846648ad50c95190d132cd7aa8e",
+   "label_md5": "59555a4dbde26f836d09cc198422696f"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0003.png",
+   "source": "real/gettyimages-84184562-2048x2048.jpg",
+   "md5": "fb703d960ae57d6c38bc5d7e9f041c75",
+   "label_md5": "18d2922cf79c5a0f09a2c263f2c539a6"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0021.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "af69514f27fd1944e75ccb28f189ff13",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0083.png",
+   "source": "real/5_wa.jpg",
+   "md5": "760a82ce0575b808eb54e709cb73cf27",
+   "label_md5": "3b4c18fcd66e0223847c4a93cce694de"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0025.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "9859c176e77f5c542083028c619d0212",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0000.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "259e62442c6fb8cd803008890de2b790",
+   "label_md5": "aa38d773b87c0a8128d1a86e724aef4b"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0010.png",
+   "source": "real/5_wa.jpg",
+   "md5": "a3efc8ad4f0dcde81ed3cc70fb95709f",
+   "label_md5": "c51f716c1c755d646dd2ef40396b89c2"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0103.png",
+   "source": "real/gettyimages-80089978-2048x2048.jpg",
+   "md5": "77f50fd03c2dbd3c0c114f4c076193e0",
+   "label_md5": "d808fe58005729f2b3d68be7437f8bae"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0069.png",
+   "source": "real/SegmentImgNew_456641_31_18_.jpg",
+   "md5": "9db622c9cc99344573553de863160d36",
+   "label_md5": "2552eb7c527253d00378df7fdaae7a03"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0050.png",
+   "source": "real/gettyimages-452068618-2048x2048.jpg",
+   "md5": "90533c33691aace2e5bf7428f0616bfa",
+   "label_md5": "4a1f5854f5fe3208481459f7a88f5e89"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0067.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "ee276d16a6ec3882a80161da6cbeb526",
+   "label_md5": "5f3105348e6fd4d7fae1a43786baf845"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0015.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "0aab41c617266154f19b24273b95c9e6",
+   "label_md5": "491396728286fd34272288fbf7010689"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0040.png",
+   "source": "real/3241324original.jpg",
+   "md5": "9ed7348777104363bd1579c929cb3353",
+   "label_md5": "73306d7c2f58bf324352b838a79a9fd1"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0117.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "ca3e11371885cbe711589def080d57eb",
+   "label_md5": "a5a173402c54fdd77d8300f5f87147a1"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0046.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "d77e93ed56a4fee007db4288cd5e47a3",
+   "label_md5": "ec7b81b2d030cb5a0e7c9d384d4f395a"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0049.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "8cfcb40a7e2fc165b2d95ddcfc5886c6",
+   "label_md5": "c0ecae6ef5faca9c555c6a6d8a6ae201"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0031.png",
+   "source": "real/gettyimages-71640645-2048x2048.jpg",
+   "md5": "f77f37111c73576bbfd175d1aceb8e29",
+   "label_md5": "75a9e1900eda1b30a2aa79b778780e0f"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0112.png",
+   "source": "real/gettyimages-94648911-2048x2048.jpg",
+   "md5": "a7ee9022b484f2d36bccb5ea448ad1d0",
+   "label_md5": "0aa65ca0898efd3885dfd6677e48ae06"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0093.png",
+   "source": "real/screenshot-2026-12-10-013744.jpg",
+   "md5": "a04a902843f36bb275d4a657b1de81a8",
+   "label_md5": "54ff10282a0f3b1aa0b1f796861c2d13"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0020.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "e284c80767b633de6e1267b3b23404c9",
+   "label_md5": "dd81e1b072eb1036166625e2147d763d"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0018.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "992701fcb338fa008a50f2cd703c1370",
+   "label_md5": "28fa46194d8f3f5e91b89db2acfa388a"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0066.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "7358d476fdf218a5d2969ec3cb919bc2",
+   "label_md5": "6db4534bcc9c2b62fa2e9b8d424a2ff7"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0106.png",
+   "source": "real/714a0483-9dc6-423e-aba9-64c882ec013a.jpg",
+   "md5": "04a8c57144313a80f55cf251f6976ae5",
+   "label_md5": "d3801f42d2459c04b53dfefa00fcb258"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0102.png",
+   "source": "real/gettyimages-94659910-2048x2048.jpg",
+   "md5": "30f5ae0410f037f48089f1324750d706",
+   "label_md5": "95b28316d7f735f24feefce29e8083c5"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0024.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "47513baaeefaf7cdebca4dcc58435d95",
+   "label_md5": "a2a2401b1ebd0182266192f1ce1594fe"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0062.png",
+   "source": "real/images_3wCKVVAsGkIhCjUIVmCe.jpg",
+   "md5": "c715e452d831eb4965b19b4d2a9865f1",
+   "label_md5": "d377ef5a736225aabad3bfeeb5067dc1"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0114.png",
+   "source": "real/gettyimages-2266685185-2048x2048.jpg",
+   "md5": "03f2827fabc40ac7968a528f2494541d",
+   "label_md5": "4a53f7d6341b26b9a3f9c62cbf8dbdb4"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0060.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "93831634c8a8b3933f2d64dc9ceba003",
+   "label_md5": "ec7b81b2d030cb5a0e7c9d384d4f395a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0027.png",
+   "source": "real/gettyimages-2173685913-2048x2048.jpg",
+   "md5": "635dbc6b9c8734048ecd8f356d67af89",
+   "label_md5": "fbf20a166185b9992eea84c3ab85473d"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0113.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "4d16ae57d048dacffa029a2b344835fd",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0068.png",
+   "source": "real/original3423.jpg",
+   "md5": "671f818f3440d33d45cec482aa14e2a2",
+   "label_md5": "c5a4405137f6f568fd798932a2225ce9"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0112.png",
+   "source": "real/original3423.jpg",
+   "md5": "133e9034e70de41f3edd4e9d905aaa88",
+   "label_md5": "2445e946a70566e73fd8b08854d59e8e"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0043.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "4763c467f636f99d974d8bcb196fb879",
+   "label_md5": "8509bb39d856247e14225549499df90f"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0001.png",
+   "source": "real/gettyimages-2268814391-2048x2048.jpg",
+   "md5": "846c62f6ed1acf37f81cfb3e8b779cae",
+   "label_md5": "1613170c70d5081a4a4c7edaa053a1d5"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0043.png",
+   "source": "real/WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "md5": "1f73b17b28bfa0624aca957cb5d7d598",
+   "label_md5": "732eac08749b743e02e722f85adf5962"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0121.png",
+   "source": "real/1_COSbYV3kfk5sD8_0pDFNsg-2x.jpg",
+   "md5": "f77bc0c8f7dc9084259daa723d0f6a67",
+   "label_md5": "80f90fce820ab62fd23196b5afe7827d"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0059.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "72e9c172db23f661bc2ccf4c453eeb9d",
+   "label_md5": "817821229cab32fea1fadccdb2cf6d2f"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0093.png",
+   "source": "real/gettyimages-475600650-2048x2048.jpg",
+   "md5": "8b5e13692c1a644b80931d5521682280",
+   "label_md5": "73f9601e313f4ef744b9f1e8e85e14f6"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0055.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "40ab9ae6cff3741a106fa56ca27cc5b4",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0123.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "e3508b0b303f71fb080ce0c64ff853e1",
+   "label_md5": "a231561e24d548f8cddea639bbfa6146"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0124.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "a71763e2736fdbaa127ec2b12e059f04",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0066.png",
+   "source": "real/unnamed-1-3.jpg",
+   "md5": "a4bfc519c0b6e246bda0f2f4985537d8",
+   "label_md5": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0119.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "5b0c8de8ac124d6f80539ee2fd5045fc",
+   "label_md5": "3b3813e13a96299807f3fd45e3df4f66"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0050.png",
+   "source": "real/gettyimages-2265190493-2048x2048.jpg",
+   "md5": "b47c9c604dc126c107bf00904eaba525",
+   "label_md5": "a7ff7efbd05ce2d9945d3050f3e5996b"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0060.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "818e581983886afee950fd956849e2d6",
+   "label_md5": "08f55a032d69d89187f9c0c60e4198ed"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0039.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "705ac0d051c279afa6284a155e45232b",
+   "label_md5": "e283676b0f24edd9e803d13b161dc92c"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0040.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "07b40c7ba085fcf19733701634d2f537",
+   "label_md5": "aa38d773b87c0a8128d1a86e724aef4b"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0039.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "81ac377c9bdafc1abb1851e32c795920",
+   "label_md5": "0cf68cfa56f9a38428d774a7dbaf459e"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0007.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "0715b450bd523cf38a3ce4742dd495a0",
+   "label_md5": "bdf5b1d73f839c250f1fa0c1ac4637f8"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0011.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "a71668180e5d879e91b946a1a6e7c076",
+   "label_md5": "c371e14eac4f45f5040a677bc8142059"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0080.png",
+   "source": "real/SJGmi11Y5ba_0_0_1280_960_0_x-large.jpg",
+   "md5": "333a9a576d6288da7223985c2161994d",
+   "label_md5": "a0576fefa9ddec7a742f973095ba77fd"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0100.png",
+   "source": "real/kg-gas-bottle-connected-to-the-stove-by-the-hose.jpg",
+   "md5": "efbcbe942f5cbee7831356287ce6bb37",
+   "label_md5": "b5cfe6ed08c5e270357f665d21ec5b50"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0016.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "5110a05b65ac1da713b65385220ad72d",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0020.png",
+   "source": "real/25-Gas-Cylinder-Storage-Ideas-in-Kitchen-for-Safety-and-Style-3-Multi-Purpose-Storage-Benches.jpg",
+   "md5": "baac4c1cb376dfee2c13b1dbc083a743",
+   "label_md5": "f3d55b68fbb970fb493405259fb8a0d3"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0028.png",
+   "source": "real/original3423.jpg",
+   "md5": "7ebcf1610da53e3d6233691e0735773e",
+   "label_md5": "7cfa0e2c2c4c6da5390830e3e7308280"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0032.png",
+   "source": "real/images.jpg",
+   "md5": "b395ae714fb8fe13f75da46db95b579c",
+   "label_md5": "30d0720a42116183f5cd6b4c7e950e80"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0009.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "13bbfa1497421979ffede2213833c418",
+   "label_md5": "bb9d51ad9b4d3e0d1fe9333b0bef826e"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0054.png",
+   "source": "real/634144.jpg",
+   "md5": "408b1a29053923d34453d5318978256f",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0086.png",
+   "source": "real/gettyimages-452068618-2048x2048.jpg",
+   "md5": "e9f116d5863d1e77c56a25e23c76b52c",
+   "label_md5": "e34b72cdf29acb5284c33c87c6514f88"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0081.png",
+   "source": "real/unnamed-1-3.jpg",
+   "md5": "160d5e4dfb8086432a395abdeb863b45",
+   "label_md5": "72123eab4ebb2f2b3b93d3ede5f71e4e"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0109.png",
+   "source": "real/image-asset.jpg",
+   "md5": "18cf49e162fc76bbbeda090ea4e15ef0",
+   "label_md5": "cfe0042eddf203a5e5e2ab7ed0aa028c"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0056.png",
+   "source": "real/F241001YA51_autoOrient_i.jpg",
+   "md5": "05e4eea998e08b3d7f8670902400c1e5",
+   "label_md5": "ea3c6b3f8d89d45037c925fc2b09e1e6"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0109.png",
+   "source": "real/SegmentImgNew_456641_31_18_.jpg",
+   "md5": "4b53a319806d7a65b06da7920038d486",
+   "label_md5": "7f25f69702ad950057e08b28097a1585"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0049.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "b69add76d770862daf35a2210aa02a0f",
+   "label_md5": "29367df1afc0b6f1de5931063f77633b"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0045.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "eaa5d54ce384ef3710715baeaab761d7",
+   "label_md5": "a5a173402c54fdd77d8300f5f87147a1"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0122.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "815298b60794981ad0c572008ff9efb3",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0087.png",
+   "source": "real/image-asset.jpg",
+   "md5": "992c07c67f024acca489c37e4a43e370",
+   "label_md5": "ba8d3131daaa500e62c98361829c81e3"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0120.png",
+   "source": "real/5_wa.jpg",
+   "md5": "b327a528097044673ddae69d9c053baf",
+   "label_md5": "3b4c18fcd66e0223847c4a93cce694de"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0056.png",
+   "source": "real/images-4.jpg",
+   "md5": "283047e15299d3ac205f570799543ed8",
+   "label_md5": "372feba247d4413e6e09d010a7ee3ecc"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0094.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "a86064b358dc3792ea3d924e782df580",
+   "label_md5": "7355ed0d2f55698b885299084e5b28d0"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0103.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "ecee88d0264074653cccd023c33efc86",
+   "label_md5": "7f9f7b1ed166dc32548ed4792b8e2a95"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0074.png",
+   "source": "real/gettyimages-71544078-2048x2048.jpg",
+   "md5": "fffef5843f4c8f033399998de0e0dc30",
+   "label_md5": "5a3a1ccff50667ed866e1af39d4635b2"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0018.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "ff06276d2fcc20e967f86433ed31ed25",
+   "label_md5": "163da2be4bc7faacc8b7f5147ebc50a4"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0067.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "f4281b7cd71e7fc75d152c3e71412e42",
+   "label_md5": "de7d56e78e473ab1071bddf39a93907d"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0026.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "7bf3eff7c55e4bcd49618e7339f324f1",
+   "label_md5": "2bd306e990bb03e82a07a833267dcd20"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0101.png",
+   "source": "real/gettyimages-84184562-2048x2048.jpg",
+   "md5": "54bfc42fb670b4589bd31fc1370c22ea",
+   "label_md5": "d929fd189338b8295e0ee59fe1c530c9"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0036.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "f9b6e3e5dec610f454a26a7ec45f5945",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0069.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "89b2d6ec6ee76fba6aa64314786aaa95",
+   "label_md5": "491396728286fd34272288fbf7010689"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0040.png",
+   "source": "real/images_ZYs6cGWAuS3RnImitONM.jpg",
+   "md5": "af4d35463e922468f77f6e9a05b3d022",
+   "label_md5": "c3c08573761e77f841cb27178379535a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0050.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "19ddedd8956001fa712f176f6fcad24a",
+   "label_md5": "8a605b891a77b0b1a458d6a04fb28252"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0004.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "bf4e0caf04dbafd008ae941c09594394",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0056.png",
+   "source": "real/kg-gas-bottle-connected-to-the-stove-by-the-hose.jpg",
+   "md5": "e3ff1f00d7d746b84d5975cb8bcb747c",
+   "label_md5": "04b2157e1c98a7bd6f5ed21bc6b3d0de"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0026.png",
+   "source": "real/original.jpg",
+   "md5": "0b8cd14dd2ae988b5e402c8a549c7410",
+   "label_md5": "931629470f44c0de68aa91714389fcda"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0046.png",
+   "source": "real/634144.jpg",
+   "md5": "3490d34ef46807e292c5238c97240106",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0077.png",
+   "source": "real/images-1.jpg",
+   "md5": "e149d5b622657c8c3497723ff1049082",
+   "label_md5": "39259b933224e8c8f1eb6ba2318fa9c2"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0037.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "3597bc2b3a188f8ee12fb0c20870b74b",
+   "label_md5": "3b95dc8c40706f3a906d6eb38041e7ba"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0042.png",
+   "source": "real/screenshot-2026-12-08-192459.jpg",
+   "md5": "0cfa56ecbd35bd034683b6f9a80d4310",
+   "label_md5": "25f0700ca382a81231c036887d7fbfb4"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0089.png",
+   "source": "real/gettyimages-2268814391-2048x2048.jpg",
+   "md5": "1564c6faa0488fd61bf6b98f0ac6750f",
+   "label_md5": "9ce8c7860f4b884387054e1591e8ff96"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0079.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "b0b42b68a711d667738f7b95dbca372d",
+   "label_md5": "ac51ca064cbf24c6511ee02908d0e1eb"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0091.png",
+   "source": "real/gettyimages-2268814391-2048x2048.jpg",
+   "md5": "6f6c5d207202335be7f1ffca7172f04f",
+   "label_md5": "1613170c70d5081a4a4c7edaa053a1d5"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0032.png",
+   "source": "real/34213original.jpg",
+   "md5": "2c69e138fff0dbdd568e3dd28410cc74",
+   "label_md5": "c045662b0bcb1dcaefc1ef51705028e7"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0046.png",
+   "source": "real/gettyimages-80558138-2048x2048.jpg",
+   "md5": "6d98274599b908f0846f2b31da8930d5",
+   "label_md5": "b0409d4e2b145a9de7ea5a807fd02dcc"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0011.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "32334912cafb58fca08758e32d7658e1",
+   "label_md5": "60deac4f9109c8ac7e08c26b2a867aee"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0119.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "d7078c2d11fd5f582f6442bcadb52b41",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0111.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "63bb5327b8a8a1a470b2ff45a0a21e82",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0097.png",
+   "source": "real/634144.jpg",
+   "md5": "956b91c52f8acea386a14a6ca75a14b2",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0006.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "ffd809021fccfb0f25d03a572d6405dd",
+   "label_md5": "5df7478b70dcf4f4801984615d70b38a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0044.png",
+   "source": "real/gettyimages-80089978-2048x2048.jpg",
+   "md5": "c527855e76ffddc1199863c2c0d0c6e4",
+   "label_md5": "c1fde2bf3e686c36304b8af46c6d989a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0073.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "57768bb92960beb479bfa2030f97a0ad",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0026.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "bf65aed52bd8108aef9b235bb75cc291",
+   "label_md5": "152ece2de0d4fb53df821b193daa544a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0022.png",
+   "source": "real/321imagegroup.jpg",
+   "md5": "ab3d56ae82ef7c90cb9a6f2f0aa9f5a7",
+   "label_md5": "69a6130f48a17ec3e47121234b206849"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0033.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "a7839dfea1b3e4fcc2c791970769acb6",
+   "label_md5": "c371e14eac4f45f5040a677bc8142059"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0077.png",
+   "source": "real/arched-alcove-for-hiding-gas-cylinder_600_900.jpg",
+   "md5": "d7c2f02548b706db96b24109d83348f7",
+   "label_md5": "4c944d347cf8600efaa6f0a2ac6d9797"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0124.png",
+   "source": "real/screenshot-2026-12-10-014430.jpg",
+   "md5": "5e9c5fd6f832398516f76a831a216b8c",
+   "label_md5": "ae68e463aa377b86fdeaf4bfbcc664e3"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0008.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "a32bee41cc669ca6431b7afd7d20d061",
+   "label_md5": "fdb2756b67ee8267c3c5afcdd7019c26"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0005.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "4684ea7cb2f1f8be3034d96d3a3e988c",
+   "label_md5": "999b27a5d72a1025dd56b68a71adf2ce"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0041.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "dc70f9aae78e1d881d06933115486ea7",
+   "label_md5": "a33ccc15060ec177bfb412e9f586bd5d"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0039.png",
+   "source": "real/unnamed-1-3.jpg",
+   "md5": "f2a6c41c45db7f9b0bb1552f29d0eeaf",
+   "label_md5": "fee26930a5a4f59c4567e6d773eb57fa"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0027.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "96fe113fe1b3b62a9765e3a106dca7e1",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0100.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "352dc1d739e427b12aea544dfa835bd5",
+   "label_md5": "ec7b81b2d030cb5a0e7c9d384d4f395a"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0044.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "8f141e3345d6fd654460cd5dd22882fe",
+   "label_md5": "cfa0d1b6ee7032f4cb5e4666197320fa"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0015.png",
+   "source": "real/3241324original.jpg",
+   "md5": "49a06838b6c85685e50f5115af8a2ecb",
+   "label_md5": "7ae57111d15456810e0879a9b394d0ed"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0005.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "4d0fb7a08ef65f2715f4614c83f72fd0",
+   "label_md5": "e9c1b69a6bc1758a8ad2e4ed8e81b7ee"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0112.png",
+   "source": "real/2015-09-29-PHOTO-00002564-768x1024.jpg",
+   "md5": "5e2c168090342de47a62cb273816d952",
+   "label_md5": "45dd658962fc028a3fe1544542ec0276"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0089.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "a66e2ed7846b30fd6b8b62c32f0dd8f0",
+   "label_md5": "c70e581aa6e3b4deccb023b372899f65"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0112.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "ff8dcd4d3dc29fc4eab5c19249f21479",
+   "label_md5": "67aa276b878f68060ec27627883db6c9"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0021.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "7e50c25c12ee2164a0f08facf7c16374",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0016.png",
+   "source": "real/gettyimages-2266929228-2048x2048.jpg",
+   "md5": "8a2e24f1df042ee81a7673e8df3b3e1e",
+   "label_md5": "8bab83a72ec7161a228d7ca4aa919061"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0046.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "226674e68a47b7f3a8cba85ecf722050",
+   "label_md5": "029df8e6c4d4732dc745f86fa16b9f2b"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0017.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "45d4a0850a995fe080706044eeb1da0c",
+   "label_md5": "610002eed0c0105b8aa9981e3620330f"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0047.png",
+   "source": "real/images-1.jpg",
+   "md5": "d182812cf317339b307f61743dc7fe0c",
+   "label_md5": "c2c4921e5428deb88796bf9f84f4a026"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0072.png",
+   "source": "real/gettyimages-71640645-2048x2048.jpg",
+   "md5": "a5484835a0aebb0b44f9c3f157e517dd",
+   "label_md5": "022c0487950d9a1a812aad5c400ff38a"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0091.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "16723c13ca1ed5eb33f30acd78f92079",
+   "label_md5": "6372a3773c3a6faeebef5cc0f3fe9b52"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0038.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "2e60464d2948d931b922ddf2c8113d0f",
+   "label_md5": "c69763f9e2d3dc5ea010c8b3e8abb809"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0116.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "12139c01f511e8f9de79078401a0fa9a",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0105.png",
+   "source": "real/IMG-20230511-WA0208-1024x640.jpg",
+   "md5": "7b67dad66bc0d3adec3205907d2f8267",
+   "label_md5": "4d81c00ce59c91066d25b0d78feeabe6"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0098.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "0df21f50623449303606b0e8083d0150",
+   "label_md5": "a44b39a6c5808e74d09ea8a9f28c4d7e"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0009.png",
+   "source": "real/screenshot-2026-12-08-192459.jpg",
+   "md5": "c21129f978f4aa04b6e527c72c1fe0a5",
+   "label_md5": "25f0700ca382a81231c036887d7fbfb4"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0115.png",
+   "source": "real/SegmentImgNew_456641_31_18_.jpg",
+   "md5": "72bbedb41d761fbea7f67fcdf86455eb",
+   "label_md5": "280dea434ea4e894d03afdd0c822402c"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0119.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "66cb500517f1f8991c480cff85f8896a",
+   "label_md5": "fc13a6648680ef708399535be04bf06a"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0042.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "3165b4ac845f5d5cec7d39991a096230",
+   "label_md5": "93262cd3d5df80342189d81410d8ee5f"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0115.png",
+   "source": "real/gettyimages-452068618-2048x2048.jpg",
+   "md5": "cb19df3cf18aca9ffe9ddc38c88d89e4",
+   "label_md5": "7574232942222f3d0bfb8fe56d4b91bc"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0074.png",
+   "source": "real/SegmentImgNew_456641_31_18_.jpg",
+   "md5": "aba87e7fbbc76ea0458353bd3a01c069",
+   "label_md5": "de3e0832eaef439ad221662f64e2f762"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0098.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "2bee1ad4fdb5e985957d0634e9860dc2",
+   "label_md5": "8cdd72889daf386149b02eb65394984e"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0036.png",
+   "source": "real/gettyimages-80089978-2048x2048.jpg",
+   "md5": "c8a2cf856e3da92c5265801297fc8dbc",
+   "label_md5": "6e47dcc5cf471c2991ee3ed9def4c303"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0039.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "723c1f228afdd5bead7d0f2eb6264153",
+   "label_md5": "ac51ca064cbf24c6511ee02908d0e1eb"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0014.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "1fba1b443984215ffbe7f86d311f7e78",
+   "label_md5": "6372a3773c3a6faeebef5cc0f3fe9b52"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0034.png",
+   "source": "real/634144.jpg",
+   "md5": "b8508357c44767853cb03cbf535f2bbc",
+   "label_md5": "d2d0922987625e2ad2bed377894683cd"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0035.png",
+   "source": "real/25-Gas-Cylinder-Storage-Ideas-in-Kitchen-for-Safety-and-Style-3-Multi-Purpose-Storage-Benches.jpg",
+   "md5": "2623703e33a45ed2118c4a13beabfb3c",
+   "label_md5": "1ad1796d03e59f1ef1878296d8d941d6"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0070.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "1edf7c02101ea6c36e1bbe1a4e1f1cbb",
+   "label_md5": "d8e8d7509832cecca637952047cf3f96"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0110.png",
+   "source": "real/images_3wCKVVAsGkIhCjUIVmCe.jpg",
+   "md5": "04b2d3d55b85769edf0fc58602303cfb",
+   "label_md5": "d377ef5a736225aabad3bfeeb5067dc1"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0103.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "177ba5843f789f38658a9d1bfc8f11b8",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0026.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "45e16ad3081a18a4643ebad6edb0d257",
+   "label_md5": "04e136d1876c85becbf0b297d00717b6"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0092.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "8bd5cf0b87e1ca8385da5ce21f9bb8e2",
+   "label_md5": "1fa55041710ff2265dcfaa40a19ed51b"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0037.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "0db272463650752dae8c83ef9754e4c8",
+   "label_md5": "cbd0d25f1c071521a016aaaaed6a3693"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0003.png",
+   "source": "real/3000x1687.jpg",
+   "md5": "5ab41014e5290b91adcd88df41329e13",
+   "label_md5": "8970269f485daf279f829e3e87b454e2"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0098.png",
+   "source": "real/Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "md5": "8c5b0d761660685477f5b6e2c09c7710",
+   "label_md5": "5ae5bcb9f50c5276aca5e4a52f738e22"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0085.png",
+   "source": "real/gettyimages-2173685913-2048x2048.jpg",
+   "md5": "e899243b57e340fb9f9b615bdf1bdf1f",
+   "label_md5": "5e658b8fa03875da5883198ace4106c2"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0051.png",
+   "source": "real/screenshot-2026-12-10-014430.jpg",
+   "md5": "6101201ac4b7cc7e7cba85ace46f0700",
+   "label_md5": "7a08db7bd7294ab7a56e7e4a684fbe52"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0064.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "eb4be02d620e42287f6eab244717df22",
+   "label_md5": "7f3f850620f3a56b770d91ec3cccde19"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0124.png",
+   "source": "real/unnamed-1-3.jpg",
+   "md5": "7aead6b80fbaedfc7c97e6b7e488aaf8",
+   "label_md5": "5f26c3aabc4bd5845c6455051c00d094"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0080.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "e1d93c0abae7c40de3d0d24bcb13cae3",
+   "label_md5": "85ee2ad3f67c92f583feef121554c78a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0102.png",
+   "source": "real/gettyimages-84184562-2048x2048.jpg",
+   "md5": "b59593b38c28c529ffbe1cf32f28140d",
+   "label_md5": "6e04f89acbdb369079cf84056ff44423"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0033.png",
+   "source": "real/original.jpg",
+   "md5": "bfd828d8f4a947e2c3a2dff26fbb6c9c",
+   "label_md5": "d39fa0ad1f881bf8896a04e270a89215"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0002.png",
+   "source": "real/screenshot-2026-12-10-014210.jpg",
+   "md5": "8e0a217b3923c879bbb6fe2f66a2d825",
+   "label_md5": "fd1525799458623dc7fcfaf2e8f9e268"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0095.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "3562a65890e125dbe96110ff96d17010",
+   "label_md5": "241711a8ecef8399c8ee0b23d3b6604b"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0018.png",
+   "source": "real/gettyimages-475600650-2048x2048.jpg",
+   "md5": "915a25de2d43f66f22bde16e9b308cab",
+   "label_md5": "f19c366c5cec013972ebd2b2667f7ef7"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0123.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "493d6d619b0047d6290cdabb8cf3b4be",
+   "label_md5": "b20fda242acb16450c9a840818d76c4a"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0120.png",
+   "source": "real/gettyimages-71544078-2048x2048.jpg",
+   "md5": "7c7a0e01986c6c749853d34951fe00e9",
+   "label_md5": "b447f7fff1502fc0827bce1c70dc3608"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0057.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "6dcfd2f3e08bea8c037dad1cab8503a8",
+   "label_md5": "56580cb45ec0f5d0245b2714c28161fd"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0029.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "d679c3812e2b509b7b00e97cf2272a98",
+   "label_md5": "6d0fab103bd8805b24fa0f2676fe8e78"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0049.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "a13ead7a22657ddd87f321a9bdee9c9f",
+   "label_md5": "43a1e89e55a9a4e1cb930b000a97c6fe"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0101.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "376724ecc3650cb6e16276a9fe20452b",
+   "label_md5": "a21e908a9be2af8ac2b168aa52839280"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0073.png",
+   "source": "real/gettyimages-2266929228-2048x2048.jpg",
+   "md5": "d2c9739bfa557a3cdde959e6e8a190dd",
+   "label_md5": "b78f8763a39fe96e1c5f4157bf527a8d"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0035.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "0d8edddded097ace7272671be4349f05",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0112.png",
+   "source": "real/gettyimages-71640645-2048x2048.jpg",
+   "md5": "21eb53769618c5384b59e797e66b9c40",
+   "label_md5": "9d6a131a0ec53dccc8f47bb519fc615d"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0029.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "8ffe5a873b88e450fd6db8daf2c8d379",
+   "label_md5": "ec5959a0d62569320c6cf9c04a69f9c5"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0099.png",
+   "source": "real/321imagegroup.jpg",
+   "md5": "2e7c5aa77f64cb8f7bcbe3585f8a5d60",
+   "label_md5": "69a6130f48a17ec3e47121234b206849"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0109.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "883ddaed4ce041628ba754ac40ec4cf6",
+   "label_md5": "1f0d9e492e3b669b9294273e0ff23791"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0086.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "3248bf1adf08d52693f7c996edba9fd1",
+   "label_md5": "128523b5991bc62bc3f1a82f6ae93a80"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0013.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "f0a36ed002305b2f7d072a702294f43a",
+   "label_md5": "f65c0a44a50e893afd5a451bf2b076e8"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0072.png",
+   "source": "real/unnamed-1-3.jpg",
+   "md5": "5b8e20e5ca7d5377271c4df1f8cf1baf",
+   "label_md5": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0041.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "08f618e988071201de5f180725af4cf4",
+   "label_md5": "9370f7d7e173ea9a8401a8fafeaae030"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0069.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "15c6e51fcc297b1f8fe974f7ffad6f9e",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0035.png",
+   "source": "real/WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "md5": "e0721b89dd25b84cb28b0a71963379f8",
+   "label_md5": "732eac08749b743e02e722f85adf5962"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0107.png",
+   "source": "real/arched-alcove-for-hiding-gas-cylinder_600_900.jpg",
+   "md5": "9663717c297d6c15d8dba64196e2f7c2",
+   "label_md5": "49d91d8142810137985d7de2ba002652"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0025.png",
+   "source": "real/F241001YA51_autoOrient_i.jpg",
+   "md5": "1f528ef40148ae2546ea28fa2cbd59dd",
+   "label_md5": "db15ce1805b194a1e325167e7762959a"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0066.png",
+   "source": "real/5_wa.jpg",
+   "md5": "2f3f6d4f51dfab914ff2c5f903a13c78",
+   "label_md5": "3b4c18fcd66e0223847c4a93cce694de"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0046.png",
+   "source": "real/2015-09-29-PHOTO-00002564-768x1024.jpg",
+   "md5": "04e24111503b45115d153caac605b9f3",
+   "label_md5": "864753051e2edb5024ff9b9fc6686b97"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0119.png",
+   "source": "real/gettyimages-2268814391-2048x2048.jpg",
+   "md5": "3eb073b173d62b47bde711543ebaf2ee",
+   "label_md5": "9ce8c7860f4b884387054e1591e8ff96"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0073.png",
+   "source": "real/ca46c86c29f83622545fefae60d535c5.jpg",
+   "md5": "7b93a6d78064f82389485bb6353937ae",
+   "label_md5": "32fe134f4256f83066f33e7cdd911caf"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0091.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "348be86008c4a3cea7f93ca190cd0332",
+   "label_md5": "6b601a36ec3bac0c9075a3676f249cf6"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0069.png",
+   "source": "real/image-asset.jpg",
+   "md5": "cb9724b920a98c48a47cc9a5ca3a5700",
+   "label_md5": "716d02cf00aabfbea3436d9f0cb11779"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0058.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "7e0207bfa719eff723efe6493e493b94",
+   "label_md5": "c1cfd3c3a7081b0263f08ab96acc299a"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0091.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "26a6b172bfe578e3aea532422b1d0d2b",
+   "label_md5": "f3ed9a7cfafb0cf55769eeddabdeda00"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0044.png",
+   "source": "real/014986bf-1662-4213-96bc-3e3ce2ba7931.jpg",
+   "md5": "5e8597d36e2331fb6160aee88b790c40",
+   "label_md5": "0bd82b06d5a4396dddbe92bd85eb1eb1"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0122.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "ee0b6e727c6de59cfd542c2969989dc9",
+   "label_md5": "96f0493f7852e6c17b70ef29a14c7097"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0042.png",
+   "source": "real/images_b2hYX95PDNunrqlpRtE8.jpg",
+   "md5": "64485886c4f45c3d69a6cdb185a775de",
+   "label_md5": "e58827fdeeb7aa25ef1878af58d07bfb"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0046.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "25ae0f8a31a158ab3a5fbee8645a0a81",
+   "label_md5": "a2eab32f8cca8f7670a6acce2b6ab103"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0072.png",
+   "source": "real/gettyimages-94659910-2048x2048.jpg",
+   "md5": "1d21b455adb252c0df7f90d320221672",
+   "label_md5": "1fe28e434e588012099da98f9f31e4c2"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0102.png",
+   "source": "real/arched-alcove-for-hiding-gas-cylinder_600_900.jpg",
+   "md5": "03853ed92b7ae6c618084fe98b8d9ead",
+   "label_md5": "66dabe45e8697900da18d82f0e6bf6e0"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0044.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "ce284d96a8806eb9cb4bc58d5eb49e9c",
+   "label_md5": "a5a173402c54fdd77d8300f5f87147a1"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0080.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "8b3c1edc7acf2e8e6e13b6b4ed066c02",
+   "label_md5": "0bb6d6ea54b3f9f328f655c267636f60"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0068.png",
+   "source": "real/arched-alcove-for-hiding-gas-cylinder_600_900.jpg",
+   "md5": "4d3747f56d38a0e2d61d5e3c34159ed7",
+   "label_md5": "5fb339dbc96d70c1a4f0fa1f1e58dde4"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0104.png",
+   "source": "real/screenshot-2026-12-10-014430.jpg",
+   "md5": "2761a4a58c6ec8bae7f2b34275837856",
+   "label_md5": "6d3c17a4fab579100301491fd8b3199c"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0116.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "7339fe3f9bd9fb1dea333b927e9364a4",
+   "label_md5": "1a7a2f404e0a96b437a12a3c77c22a50"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0124.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "dc31424f3f32518799b5d151017271ab",
+   "label_md5": "84bc58452aab08936414b817e1733a9d"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0046.png",
+   "source": "real/634144.jpg",
+   "md5": "3fa87a0f1fd38683db317ff2fd20d409",
+   "label_md5": "1ec8294cded01f28b5e5b29c8304873a"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0007.png",
+   "source": "real/arched-alcove-for-hiding-gas-cylinder_600_900.jpg",
+   "md5": "891ec59cf8611dd106d6740492206cd9",
+   "label_md5": "2632e4f3ce8fe112be859c3a876a67d1"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0028.png",
+   "source": "real/gettyimages-2173685913-2048x2048.jpg",
+   "md5": "c5cf450f68c4b56ded60d59ca53ddc3d",
+   "label_md5": "fbf20a166185b9992eea84c3ab85473d"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0118.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "245ceb4142ff39d582a659e0bc8c70d8",
+   "label_md5": "a2eab32f8cca8f7670a6acce2b6ab103"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0108.png",
+   "source": "real/images_kitchen.jpg",
+   "md5": "688a252fc8c554a7989876248ea46795",
+   "label_md5": "a5a173402c54fdd77d8300f5f87147a1"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0100.png",
+   "source": "real/gettyimages-452068618-2048x2048.jpg",
+   "md5": "a3847fad76553242c656885812cd0219",
+   "label_md5": "7574232942222f3d0bfb8fe56d4b91bc"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0054.png",
+   "source": "real/F241001YA51_autoOrient_i.jpg",
+   "md5": "27286d0099efda327bc9fbbdfc1f400f",
+   "label_md5": "7a72b0ba9fb0273a4b255ae5848d6ad3"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0082.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "c3ceb3b04b17210350933a5ec5fdc364",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0068.png",
+   "source": "real/gettyimages-2268814391-2048x2048.jpg",
+   "md5": "9468f330f7ec3ed612f46f785940f29b",
+   "label_md5": "1613170c70d5081a4a4c7edaa053a1d5"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0094.png",
+   "source": "real/3241324original.jpg",
+   "md5": "65adbe7ef0194426dac4c45fcc5c3606",
+   "label_md5": "73306d7c2f58bf324352b838a79a9fd1"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0108.png",
+   "source": "real/gettyimages-2173685913-2048x2048.jpg",
+   "md5": "dc36de4f4b55f27265d58d938065ef27",
+   "label_md5": "d01066173ea3101c7c469a139eb1d742"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0062.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "b705f76a2258bc42e66e2f40f739d40e",
+   "label_md5": "c40eb00e18e922372d426c31c066a358"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0078.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "6a5c0f7205a40780ff1a9d9c3259fe18",
+   "label_md5": "8fbb0e0b03cd2d8e8aea08a66a00a65b"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0000.png",
+   "source": "real/Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "md5": "809568aaa8e23002e4778ae6057cf3ce",
+   "label_md5": "0625c47677fe46c189bcd1457443f2ef"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0110.png",
+   "source": "real/gettyimages-84158457-2048x2048.jpg",
+   "md5": "98660774e4602b61a8c8deb9951b5f49",
+   "label_md5": "ce0e53da414bde57d17dec7415b97a00"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0004.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "f133027d3f0aab9ef9943a328a851f08",
+   "label_md5": "7a4ca34017200b6ec4abffcc44144796"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0051.png",
+   "source": "real/IMG-20230511-WA0208-1024x640.jpg",
+   "md5": "3ce859107a8a08de7d7f8f34103ff893",
+   "label_md5": "87c1bb6854031ce8eaada9ddbbbf513f"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0035.png",
+   "source": "real/gettyimages-84149979-2048x2048.jpg",
+   "md5": "306a1f020e3a42c861023ff695254cd0",
+   "label_md5": "fac319fc97b450aa034ee0b684717d9b"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0034.png",
+   "source": "real/gettyimages-2269933812-2048x2048.jpg",
+   "md5": "23ed8d521c23b0e41c15b2b1b9fe276e",
+   "label_md5": "dc4b9ac1b8bcfe901c260a6bb643d45e"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0087.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "2f7620da2f62408d7f181e37b903f2d9",
+   "label_md5": "319fab74a2b360a9a9789b373eb45a58"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0048.png",
+   "source": "real/gettyimages-524365082-2048x2048.jpg",
+   "md5": "0541414a8ef10ca1e65cee57125980d8",
+   "label_md5": "987c76b5fb4eee1d105e1c2e0bbc538d"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0006.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "461e37f1393117aa2b408224fb70f9e1",
+   "label_md5": "ac4a6bad38de7be8b734aabb811f7dac"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0116.png",
+   "source": "real/gettyimages-475600650-2048x2048.jpg",
+   "md5": "a9df44e59ed08f3ec9e03c14b86e3ec3",
+   "label_md5": "d57d9a389f84f65f22c20675b3e38bcb"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0086.png",
+   "source": "real/2original.jpg",
+   "md5": "2e654a90fe5e75d7a5d89280afb15e96",
+   "label_md5": "a7a35693172db7e8660b1d285f9c78a0"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0070.png",
+   "source": "real/634144.jpg",
+   "md5": "192abea72e9cdfda0a8fbbe001d6485e",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0084.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "dcab1b00804738e7f562626bb6c19be8",
+   "label_md5": "63460fa3d0bb6c0032a72b9de0a0b432"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0050.png",
+   "source": "real/screenshot-2026-12-08-192459.jpg",
+   "md5": "7f99b0f48c7afd2b2b5ee2acacbaff65",
+   "label_md5": "25f0700ca382a81231c036887d7fbfb4"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0021.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "db27129c369af664a4938aa8028e4f72",
+   "label_md5": "93262cd3d5df80342189d81410d8ee5f"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0056.png",
+   "source": "real/gettyimages-94659910-2048x2048.jpg",
+   "md5": "ac9e8fd5763a6fb6a7f64fe41e103cc2",
+   "label_md5": "eda91e4970499a3952c69ad62874e058"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0030.png",
+   "source": "real/screenshot-2026-12-08-192459.jpg",
+   "md5": "c78b6a8b4710feda58ef93da53d7ccfb",
+   "label_md5": "25f0700ca382a81231c036887d7fbfb4"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0010.png",
+   "source": "real/gettyimages-2266929228-2048x2048.jpg",
+   "md5": "632bd5596c895f7743f40a9fac656e58",
+   "label_md5": "b331da8fae39e73876cec0420b710a8e"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0096.png",
+   "source": "real/image-asset.jpg",
+   "md5": "4bced97e1d2abdfa5b9de637e8a68678",
+   "label_md5": "e907056d16d074ee4ea1e0369b208856"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0075.png",
+   "source": "real/image-asset.jpg",
+   "md5": "0856dacefc7c04bd5a00b0d72325727b",
+   "label_md5": "793f68cb22c87de2369c2894b44f165c"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0015.png",
+   "source": "real/SegmentImgNew_456641_31_18_.jpg",
+   "md5": "88e8d92f20d4906e96aab28a7246c3d9",
+   "label_md5": "c03a39ca0c190bab2013a23703719186"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0001.png",
+   "source": "real/5_wa.jpg",
+   "md5": "cd6d610065a5795f572204ab1f2e54c0",
+   "label_md5": "3b4c18fcd66e0223847c4a93cce694de"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0102.png",
+   "source": "real/gettyimages-80089978-2048x2048.jpg",
+   "md5": "7d703f33940b56bd6c237b11b81e1d50",
+   "label_md5": "c1fde2bf3e686c36304b8af46c6d989a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0070.png",
+   "source": "real/images-1.jpg",
+   "md5": "9a04a0cec32336df395ee4416904cd53",
+   "label_md5": "39259b933224e8c8f1eb6ba2318fa9c2"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0044.png",
+   "source": "real/714a0483-9dc6-423e-aba9-64c882ec013a.jpg",
+   "md5": "322da7e3411898749142eb26f7a80303",
+   "label_md5": "976c84ffdc29c578d21005382f45d144"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0034.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "26d3bdab9eed4f6a1ce6c431de044948",
+   "label_md5": "999b27a5d72a1025dd56b68a71adf2ce"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0078.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "2ecc7e6367035ceb9731b9bc9b7ab8da",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0024.png",
+   "source": "real/gettyimages-80558138-2048x2048.jpg",
+   "md5": "9900726a7ef38bed89efc22e1a041ed3",
+   "label_md5": "9322f3723794d06730afd2f84a616cab"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0034.png",
+   "source": "real/gettyimages-2266929228-2048x2048.jpg",
+   "md5": "ac402f163c31f9bb62844bd101e219e1",
+   "label_md5": "b331da8fae39e73876cec0420b710a8e"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0106.png",
+   "source": "real/images.jpg",
+   "md5": "a5e57d94e24cc02ba80069e9d6af2154",
+   "label_md5": "59651c83183c78f4adfefe4b9476a66f"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0097.png",
+   "source": "real/5_wa.jpg",
+   "md5": "aa38b86202a39bd22101dd6a95514bd3",
+   "label_md5": "1a009f676ae8c74e65efdc7586ffbf0e"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0092.png",
+   "source": "real/gettyimages-84184562-2048x2048.jpg",
+   "md5": "85d83a6b171010ceedf05715f02c4aa9",
+   "label_md5": "6e04f89acbdb369079cf84056ff44423"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0095.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "b226511ef630e713024597180a7afe23",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0070.png",
+   "source": "real/321imagegroup.jpg",
+   "md5": "a7afd29634ef20927ae2e0029cb102ad",
+   "label_md5": "8282c923d9c503337fdd687536ab75a3"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0093.png",
+   "source": "real/images-1.jpg",
+   "md5": "36633a01610ce5a40fa2274959dfa295",
+   "label_md5": "c2c4921e5428deb88796bf9f84f4a026"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0063.png",
+   "source": "real/gettyimages-2265190493-2048x2048.jpg",
+   "md5": "511ab55370608a2b909419f97bfbe14b",
+   "label_md5": "f50a967a46e92ed3b2b8b25369be8fc9"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0012.png",
+   "source": "real/gettyimages-71640645-2048x2048.jpg",
+   "md5": "a7092afd2ce79bc681b56dc0b9ae140a",
+   "label_md5": "17c8db1fc474101134971b8a5a940788"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0106.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "d9aa328dcc02dee9a9ea4457c98032ce",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0014.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "6e5ea4fbd7f8139172828c3a68c72d1f",
+   "label_md5": "f0ce30acf096a05eb79adeb129cb05f2"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0063.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "3ce6a26f93a11a979229219c148862db",
+   "label_md5": "493d5f0c7653ed12250eebd3549ee648"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0124.png",
+   "source": "real/gettyimages-524365082-2048x2048.jpg",
+   "md5": "23085fe7cdd51993043b0d16e8ed9046",
+   "label_md5": "a5099e61486c8439afd43aac3369fca9"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0098.png",
+   "source": "real/screenshot-2026-12-08-192459.jpg",
+   "md5": "3b35ed7fd9a938d397492b1dc1477277",
+   "label_md5": "25f0700ca382a81231c036887d7fbfb4"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0033.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "afbb3ace999749c01d9a96cc6503de7b",
+   "label_md5": "aa112140c9c05c60d4ff6474c9af3624"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0107.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "311b30c13bb5e71092c18c7e51bb77af",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0071.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "2b42650f19bc32722c440c617cbbd270",
+   "label_md5": "5df7478b70dcf4f4801984615d70b38a"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0118.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "e4a024ea80f37506d1eda097edf69045",
+   "label_md5": "1063829b90253917b5b56e6f207adde7"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0012.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "8c8ffe55a2fc7eb9250114fcc7282c55",
+   "label_md5": "0e7b12922fbf6f9680c3897e15a3af78"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0049.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "0fa959b2d4fb072508147b592643ee1c",
+   "label_md5": "02eca9feee6c64f0b498ef08102f2bb5"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0042.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "65f5c5f15550c37dc643ff7404cec38c",
+   "label_md5": "17de5633c9598691035845f744fc7f6c"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0065.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "2ed84296dda097a2426b4511f5e45c21",
+   "label_md5": "28fa46194d8f3f5e91b89db2acfa388a"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0122.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "bc07fe1e9536bfdcddadfe2a068c09f9",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0002.png",
+   "source": "real/images.jpg",
+   "md5": "fb97168238a5c0dd3085b7f4b64e672a",
+   "label_md5": "2b9b3b1b44bec30ac488111082a47a8e"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0029.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "7086f975ec9a7f678c9b5eba6d4392a2",
+   "label_md5": "333ca480b5b6be26fc60e3a1d41665cc"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0047.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "78f1049dade6469ff3014841721eeba9",
+   "label_md5": "8ff3fcdb4ffe77d71df86284a46025d5"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0083.png",
+   "source": "real/gettyimages-2265190493-2048x2048.jpg",
+   "md5": "a7e9f0ebac1efbb3a57f401dfa853370",
+   "label_md5": "f0ad2108ab53ea3498e19d682dd5d681"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0082.png",
+   "source": "real/2015-09-29-PHOTO-00002564-768x1024.jpg",
+   "md5": "2fd46523c0322c905aa0a40392796dcb",
+   "label_md5": "6c187fcbd4e9a66021090f235d93e378"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0111.png",
+   "source": "real/34213original.jpg",
+   "md5": "3d9937f392c005a1aab6d7d369a46203",
+   "label_md5": "a301d37f416e4b5e2be6992e7fda0d84"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0028.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "d2af5487e43268abaddcec943f9f10bb",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0015.png",
+   "source": "real/gettyimages-80089978-2048x2048.jpg",
+   "md5": "edb05929b682739b46d73ca2d97236f8",
+   "label_md5": "7c201a18541c1e37071faea78d5c869f"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0067.png",
+   "source": "real/F241001YA51_autoOrient_i.jpg",
+   "md5": "900a7e7d4b709a999456737ffd9da7df",
+   "label_md5": "19a5650ae741e8ed743be3d85d6c36dd"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0112.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "d0cda465ba039b4394ccb7dbdb3e186f",
+   "label_md5": "02eca9feee6c64f0b498ef08102f2bb5"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0067.png",
+   "source": "real/gettyimages-80089978-2048x2048.jpg",
+   "md5": "e5a67cbbe6086b412d52bbc092ae6db3",
+   "label_md5": "c1fde2bf3e686c36304b8af46c6d989a"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0067.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "f208ffa51ba32270d18cc3447e4cfaa6",
+   "label_md5": "d1562dad3c6f9a56132601f1f131b257"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0037.png",
+   "source": "real/image-asset.jpg",
+   "md5": "433d961db22f2292632f1a924bd92f9d",
+   "label_md5": "5ec79fbedfb7e47db60a069095a86526"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0014.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "eb115569b3ab296637921f7d42f409f6",
+   "label_md5": "cade7a48f354e4bbd39373dfec03ba2d"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0017.png",
+   "source": "real/gettyimages-2173685913-2048x2048.jpg",
+   "md5": "9eb42bb20c19a711ead626bb3c27c2b4",
+   "label_md5": "143b5baf178d591391a2bd019fee19a8"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0109.png",
+   "source": "real/gettyimages-84184562-2048x2048.jpg",
+   "md5": "26a8386f894428c47eac7dfb18ee8c49",
+   "label_md5": "6e04f89acbdb369079cf84056ff44423"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0002.png",
+   "source": "real/gettyimages-71544078-2048x2048.jpg",
+   "md5": "98039192697ac3f990ef87955e1a1013",
+   "label_md5": "5a3a1ccff50667ed866e1af39d4635b2"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0005.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "e2d6c4dc531939c90ac0b7b8267293dd",
+   "label_md5": "a2eab32f8cca8f7670a6acce2b6ab103"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0005.png",
+   "source": "real/gettyimages-88152149-2048x2048.jpg",
+   "md5": "320a9394248d6e2a687aded375038050",
+   "label_md5": "430abeda120893166023e8f421b5e54b"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0023.png",
+   "source": "real/gettyimages-2265190493-2048x2048.jpg",
+   "md5": "19f5bc84c4fabcda3d100b8e9896a1ff",
+   "label_md5": "40cf225b6af1ffd0e77e7d0c6dfd5d2b"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0070.png",
+   "source": "real/gettyimages-2268814391-2048x2048.jpg",
+   "md5": "9e77ab1139fa2acb88180a427fc15a40",
+   "label_md5": "c09fb4d2c0f6cc621e8a639a5adcb34f"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0020.png",
+   "source": "real/gettyimages-475600650-2048x2048.jpg",
+   "md5": "5eefb8b98044ffddedeabac6e8261b18",
+   "label_md5": "d57d9a389f84f65f22c20675b3e38bcb"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0057.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "cc5446f8ebc92680754cee4c2d787d74",
+   "label_md5": "7114d7803d6ac275adb72191e82f91a0"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0092.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "381afc2de1f905fbea9820a8d6291f89",
+   "label_md5": "c1a17183df1dc676ac1e862fbafe0e29"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0039.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "52ff952fd829f4b5a01779dce884f83f",
+   "label_md5": "4fd2d357bad241755144a827b6039cd6"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0101.png",
+   "source": "real/5_wa.jpg",
+   "md5": "e1a8c39aee67df08d0d30bd7d4f50c1d",
+   "label_md5": "3b4c18fcd66e0223847c4a93cce694de"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0074.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "a3d4d2a45e56b7c4cb3cd0f7be4d655d",
+   "label_md5": "ac51ca064cbf24c6511ee02908d0e1eb"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0077.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "048609440fbcaf962a3fe2730d54843f",
+   "label_md5": "5ab13818ca9f798fb9793b1c4aea8e74"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0099.png",
+   "source": "real/gettyimages-2266685185-2048x2048.jpg",
+   "md5": "3511a9bb8e769a3eba5a38cc5abae1dc",
+   "label_md5": "1eaed81845cd256b21a57b1351e4f5ce"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0089.png",
+   "source": "real/image-asset.jpg",
+   "md5": "803b0a9609278298cc0143ab8ecd195a",
+   "label_md5": "e3c34c5a7afdcc59cf447f4f63e3e1aa"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0067.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "2d84b053441377ded717a845780c5ef0",
+   "label_md5": "74d3e645b5fb902c68485fb38346b378"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0097.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "bb10e4a3ae57ac184e947205f65e6e70",
+   "label_md5": "aa38d773b87c0a8128d1a86e724aef4b"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0073.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "1f3317484a1e995fd3c319965d488997",
+   "label_md5": "057dd97e78cc471b05e1f613f1cb7b5e"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0066.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "892f46c509541270333f7c8e2c4712d9",
+   "label_md5": "5c5671ce3469c99dbb108ca4566e7f36"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0047.png",
+   "source": "real/gettyimages-2173685913-2048x2048.jpg",
+   "md5": "357c3ae8818eb93fcdb9dc23d775d320",
+   "label_md5": "70528f1d5203912f18b12d6c8856006b"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0053.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "598fd4f662908166de6605a4b0649176",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0045.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "a50d155a4bbbb8e6fe582d76c44fe02e",
+   "label_md5": "55b6800efdec2116e6df91ed8426b3d0"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0039.png",
+   "source": "real/IMG-20230511-WA0208-1024x640.jpg",
+   "md5": "0801afc888770346b66f0321b9a3674a",
+   "label_md5": "95ffb7f562dda205adb3591991fce569"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0055.png",
+   "source": "real/screenshot-2026-12-10-014430.jpg",
+   "md5": "4a51f0afeada09b4640f9ae4429bf12b",
+   "label_md5": "7d3ad2bd3ad7906fb0fa1fa8c03574b9"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0105.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "65f27669270568f31efce9a44a60c24c",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0023.png",
+   "source": "real/5_wa.jpg",
+   "md5": "5f469f0c0f98fa3b725cbf85a7ffd142",
+   "label_md5": "3b4c18fcd66e0223847c4a93cce694de"
+  },
+  {
+   "image": "synthetic/images/add_objects/fire_extinguisher_0040.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "61ecad47b932e26c6a2086e6e34a07b0",
+   "label_md5": "7dafe1deaefe1a2df449b105d54fa955"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0060.png",
+   "source": "real/gettyimages-2265190493-2048x2048.jpg",
+   "md5": "a775839e83b337c8c4c55f1e99868685",
+   "label_md5": "437309eb331dfc9b60f508ed36b40f53"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0121.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "e384a940392f39c09a3befeb17edb4ee",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0000.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "e3fca3d3a3517551f9def6c2b2ff3ecf",
+   "label_md5": "316705b9bacbfc9beeb8c0727032aad9"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0019.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "ae76e2208bf93dccc4965177c3d79a50",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/add_objects/drinking_water_0017.png",
+   "source": "real/screenshot-2026-12-08-192459.jpg",
+   "md5": "a2413505e65eb7eca3aee7c9ec419eeb",
+   "label_md5": "c87c21c4a7c7393aa5aa0eeaa73bb69c"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0107.png",
+   "source": "real/2original.jpg",
+   "md5": "cf3d1273069e00dcb3dcb16b095008ba",
+   "label_md5": "40d89ea8fb13e675362fc594c3055d96"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0036.png",
+   "source": "real/1_COSbYV3kfk5sD8_0pDFNsg-2x.jpg",
+   "md5": "0f4dc8011d1414c60fbf6f94730dba76",
+   "label_md5": "569fd4e00f0f90dd1cdfc7ed23fadfbe"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0036.png",
+   "source": "real/SegmentImgNew_456641_31_18_.jpg",
+   "md5": "cd17f57798624a22d254fcd943d6accc",
+   "label_md5": "0dbaa5e04ebc9d1100886b0ceaf1bca2"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0026.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "1b63585861e70067ea503f51bdc08819",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0102.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "505f538b4e8c8a00a0428a024162de60",
+   "label_md5": "68368ab5547fbf544a01322fa699e82e"
+  },
+  {
+   "image": "synthetic/images/add_objects/fake_extinguisher_0011.png",
+   "source": "real/screenshot-2026-12-08-192459.jpg",
+   "md5": "b931b2ed9883ed7110920f87fb0209f9",
+   "label_md5": "25f0700ca382a81231c036887d7fbfb4"
+  },
+  {
+   "image": "synthetic/images/add_objects/glass_item_0111.png",
+   "source": "real/gettyimages-2266929254-2048x2048.jpg",
+   "md5": "bf3bae57cd7134238f63d1a08a6877ec",
+   "label_md5": "998635440c2f27c9b296f112056e70f8"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0106.png",
+   "source": "real/images_3wCKVVAsGkIhCjUIVmCe.jpg",
+   "md5": "488e61aee9b626c96a200c829282221b",
+   "label_md5": "d377ef5a736225aabad3bfeeb5067dc1"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0004.png",
+   "source": "real/images_3wCKVVAsGkIhCjUIVmCe.jpg",
+   "md5": "3116ec43d51057bf73694c4c56e14967",
+   "label_md5": "d377ef5a736225aabad3bfeeb5067dc1"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_cover_0081.png",
+   "source": "real/714a0483-9dc6-423e-aba9-64c882ec013a.jpg",
+   "md5": "dfbfcf1949813f315ed099a24282f485",
+   "label_md5": "76e9e28851d2c59882ad3d8db1a81a40"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0076.png",
+   "source": "real/gettyimages-2266929228-2048x2048.jpg",
+   "md5": "f7a5f3757889055cf853d35d33145ff9",
+   "label_md5": "c12b8df0e9516d7363c12a423ba72c1e"
+  },
+  {
+   "image": "synthetic/images/add_objects/gas_cylinder_0018.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "424d2b054f5b1d25d3a891779057ec37",
+   "label_md5": "85e6c8787a8762c38085718cdbc03f11"
+  },
+  {
+   "image": "synthetic/images/add_objects/light_fixture_0017.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "70ce2b916912fd3da913590be837f1d0",
+   "label_md5": "6d0fab103bd8805b24fa0f2676fe8e78"
+  },
+  {
+   "image": "synthetic/images/add_objects/vent_no_cover_0045.png",
+   "source": "real/SJGmi11Y5ba_0_0_1280_960_0_x-large.jpg",
+   "md5": "be375226b948fe3d9fea2d74cb72ef78",
+   "label_md5": "a0576fefa9ddec7a742f973095ba77fd"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0268.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "7368391fb5872728ea3ca45fc5bdeb0f",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0124.png",
+   "source": "real/screenshot-2026-12-10-014210.jpg",
+   "md5": "afd9e3623a37f5c6a65950c419d83a27",
+   "label_md5": "f7c6b2de90df4dea83c4db62bf15925c"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0240.png",
+   "source": "real/screenshot-2026-12-10-014210.jpg",
+   "md5": "2cda9cdd934ff03b94409bba57ebea71",
+   "label_md5": "f7c6b2de90df4dea83c4db62bf15925c"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0284.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "803f077dbae29983f21bd66e5484ecb9",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0135.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "2b988e44d6865b4d48300d53f7118881",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0013.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "32f28637136f275c6d1950dffaff0bb5",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0085.png",
+   "source": "real/images.jpg",
+   "md5": "9dd47ecbb6823c6416570478b2bd6bc3",
+   "label_md5": "3a2fd131e2b85a37bd4e2bff9ac8d1ec"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0166.png",
+   "source": "real/2original.jpg",
+   "md5": "f2f6967b451663687999897a881591a4",
+   "label_md5": "267eb69c12118d0eab447709d7c3d990"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0158.png",
+   "source": "real/5_wa.jpg",
+   "md5": "ec9d92308b56cb649df4f4a38b8ead48",
+   "label_md5": "c51f716c1c755d646dd2ef40396b89c2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0130.png",
+   "source": "real/images.jpg",
+   "md5": "ebfbc040367266bb7cee4e5ba6a886a6",
+   "label_md5": "3a2fd131e2b85a37bd4e2bff9ac8d1ec"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0294.png",
+   "source": "real/634144.jpg",
+   "md5": "fe11ef0c40ea2af6eb623cc9b7238401",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0249.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "6efde6eb84fc0d7d71667f82523d79c1",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0264.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "5f1f3a614a74d19da520b2cb4bc1824b",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0101.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "e0bc1d61967936e74b8adcbebc07b9ca",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0155.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "d9cc9ef2def988c00918066b86a0fcf3",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0117.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "1e758f76ad6d0cdfe94276e5ba1e85ec",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0186.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "0a8358392a161330bdd3e62463168452",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0286.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "4df43fe3fcf703605c848d69d4610993",
+   "label_md5": "493d5f0c7653ed12250eebd3549ee648"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0290.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "fc6bdf3cc473cc30ea099bfac621f786",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0072.png",
+   "source": "real/Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "md5": "bf7012aac5717088430155116cd665ab",
+   "label_md5": "8b2cf359e9d5918966fc584a9c681cba"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0164.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "bb4a7e84efb5b4d236ce7d07f04bece5",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0046.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "70ceefb12c7c5bddd43eece1f620fdbf",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0092.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "12d2b23708c8cb4459dedef2d9e547be",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0299.png",
+   "source": "real/2original.jpg",
+   "md5": "660c144b2737c6a3b1e1f71d47c8d685",
+   "label_md5": "267eb69c12118d0eab447709d7c3d990"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0239.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "78e5d97900252d441cac1bf3e152409c",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0032.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "b26de0a7ab487426a118ef66b51608ad",
+   "label_md5": "1f0d9e492e3b669b9294273e0ff23791"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0198.png",
+   "source": "real/5_wa.jpg",
+   "md5": "a21d9ef88e3308700f44e3da3cc82f8d",
+   "label_md5": "c51f716c1c755d646dd2ef40396b89c2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0254.png",
+   "source": "real/gettyimages-2184054953-2048x2048.jpg",
+   "md5": "ddd0062540b2e8cbde8a4963107c14eb",
+   "label_md5": "fb6121cdc74cafa568ffd6304361ab96"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0082.png",
+   "source": "real/screenshot-2026-12-10-014430.jpg",
+   "md5": "8c454d406f7428648c8a48e52388bdcd",
+   "label_md5": "7a08db7bd7294ab7a56e7e4a684fbe52"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0291.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "e329c586ce51f2297d1bdb6eeb78e03f",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0172.png",
+   "source": "real/gettyimages-524365082-2048x2048.jpg",
+   "md5": "14840cd03cf405240c405717716ffaea",
+   "label_md5": "d8a8f5d988881cfc26a5983ab96434a9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0225.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "6bb5c5394ebf9d5ec537fda47e98e869",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0257.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "592f37674c61e24f4cf3948502e1709b",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0193.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "89e9c193ce909d2e8c8ce888844348b1",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0289.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "6ff363e2b15ba38ad39e0414a18b1d4e",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0048.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "308e9ef4762a6a9609e0f3beef0f2b24",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0103.png",
+   "source": "real/gettyimages-2265190493-2048x2048.jpg",
+   "md5": "ef79d0604ea3dccedca2733a1841334d",
+   "label_md5": "a7ff7efbd05ce2d9945d3050f3e5996b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0033.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "90aded22207caf1dca768f8dff48680e",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0231.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "c220c052d60b07eb8fa4d131bc9c7eda",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0025.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "864b5f8201936fd21a3024557c45f632",
+   "label_md5": "aa38d773b87c0a8128d1a86e724aef4b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0270.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "c00e3f6961091052b2efac0635a2043f",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0217.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "40ab20595903f2cf2b7f80ff46a2b548",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0109.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "9fa400fcb7ce7a72da26ffc36d596526",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0154.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "565013f9d27339228d4831ee6ba363db",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0179.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "f849f997790cfdbdc0da560e1a28d65e",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0034.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "2015a8276a0b541489840affdf09eb9e",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0116.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "ebe55d78f18731c2ec293b993fcec5e1",
+   "label_md5": "aa38d773b87c0a8128d1a86e724aef4b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0139.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "e1716a5f2586db00ff71252c45451953",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0105.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "1b1837e808861aa0e963136a4156d6bc",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0195.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "ad6c2b83dc2b06db697a0b39ec78c64a",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0204.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "4891a5a17ce1b0de5c12abd19dbc89ed",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0068.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "dea50a389d3925dc22f6a9ccc6d478b6",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0177.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "ae84b46150a6eafc09208d6e60279887",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0303.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "e0fec36f822e31a808f4198d6c71dd7a",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0142.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "9f9f5929b1da64b0f0ca91734299ee84",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0275.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "8994fe5fc8faad29d2f80ff33385774f",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0169.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "3631987fea43d47760e53be3a3ddf177",
+   "label_md5": "7badcc60960d7f6d83b0366f1f2ccda1"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0086.png",
+   "source": "real/image-asset.jpg",
+   "md5": "5e21c6fc31901d70b8518218fbfb007e",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0021.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "690c53d508dae199fa93d13b73dfad22",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0255.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "a988ed5793ad7bd408a4a4a1db21c6e2",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0176.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "bc4e09cc9796f4cd9b02717c436edb57",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0007.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "fcea3cfdbac4fd08ede80bd0ae4c0d78",
+   "label_md5": "ac51ca064cbf24c6511ee02908d0e1eb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0030.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "6a20b63ef3b4f857ec338c1803482625",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0228.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "5b8af4560a0990fb788438e7c4a665ce",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0267.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "5fb2cba19c2cbde457519343b5c9163c",
+   "label_md5": "1f933d28ea9e9bc5ce5046e318f3bcab"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0128.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "3d17b23171fac293328c4703e5d7446b",
+   "label_md5": "1f0d9e492e3b669b9294273e0ff23791"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0226.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "4d504c0363e2d99c5077352aa83613a3",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0262.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "3c0e2fd9a5f21658a389e788c56544a4",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0305.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "3f4fa31350d3d772ec1c7c50e7df87f9",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0213.png",
+   "source": "real/IMG-20230511-WA0208-1024x640.jpg",
+   "md5": "b64e5a12f29d57e46b9da71abb20038e",
+   "label_md5": "87c1bb6854031ce8eaada9ddbbbf513f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0201.png",
+   "source": "real/images_b2hYX95PDNunrqlpRtE8.jpg",
+   "md5": "927b479b29cc780ba9c033cd287fe7c1",
+   "label_md5": "25021fe83f1bbf0b56fbf9102553f48b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0000.png",
+   "source": "real/WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "md5": "c6434969ddf0779b2a3e44d8abca2a95",
+   "label_md5": "732eac08749b743e02e722f85adf5962"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0196.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "f6adccfcbedddb6c8e02f36bd55b85d9",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0161.png",
+   "source": "real/Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "md5": "6e172dd755c08e0e16e062e93dd874b5",
+   "label_md5": "8b2cf359e9d5918966fc584a9c681cba"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0263.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "0c39a19e99efe8c4213a94d58d663712",
+   "label_md5": "a2eab32f8cca8f7670a6acce2b6ab103"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0110.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "07a55de031d61d74f1d12735970f2253",
+   "label_md5": "493d5f0c7653ed12250eebd3549ee648"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0080.png",
+   "source": "real/WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "md5": "c63ef065c3ac6782c397811f2a497734",
+   "label_md5": "732eac08749b743e02e722f85adf5962"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0305.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "57f01246dddc0138126cc36f86a8ba3f",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0107.png",
+   "source": "real/image-asset.jpg",
+   "md5": "8a311dd9d2dcddaee83bcbfcf416db89",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0224.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "0f0fc9a047b9a77504ac82468b4d0a93",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0022.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "70ab2e622831b5f1b479e596e427a802",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0064.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "318b5ab9fb5e9f671ebcd14479f5e010",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0182.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "b428ed85dec75d8ebdc60a15fb1b4836",
+   "label_md5": "1f933d28ea9e9bc5ce5046e318f3bcab"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0073.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "85fdbcc2380145c5d921bcbd0ec8dffc",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0079.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "f02bfe9482c099d442efb90fd04ffe95",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0255.png",
+   "source": "real/image-asset.jpg",
+   "md5": "c3be35f44b74619d503e356cd206a59b",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0047.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "6f59b2c4d91981f9b30be05cdc3d59b1",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0292.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "6f81a2ba884f640f22e7dbeb703122d7",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0175.png",
+   "source": "real/image-asset.jpg",
+   "md5": "80f65975e36cd28913f37a6b42c687e2",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0145.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "765c788e75e2d218a1e82575fb0737aa",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0030.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "786323835cf323f17fbe93c7e4d9633f",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0027.png",
+   "source": "real/image-asset.jpg",
+   "md5": "6bae1c4175dc8cb8a3c8ed2354284241",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0106.png",
+   "source": "real/2original.jpg",
+   "md5": "deb53b3016a051e9f443cc130b39c30e",
+   "label_md5": "267eb69c12118d0eab447709d7c3d990"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0165.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "5b91845bc57bdbb8913c58553eaa27ff",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0159.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "581bfa2679afb5a7dcc32f2d0970af22",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0036.png",
+   "source": "real/image-asset.jpg",
+   "md5": "ac04ad0c09ef4e1b9579bb126a363236",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0100.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "34b62838830b92c8a2326105990dcccb",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0278.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "4f943ba83a3043fb4caef33900495d81",
+   "label_md5": "ac51ca064cbf24c6511ee02908d0e1eb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0097.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "be357a0a99b5520f96a0449a98c135ef",
+   "label_md5": "67aa276b878f68060ec27627883db6c9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0293.png",
+   "source": "real/WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "md5": "69f59526198013f3d98099d261bed8c9",
+   "label_md5": "732eac08749b743e02e722f85adf5962"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0041.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "4a54e0fc3c99060d22b1d11ef44415a3",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0272.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "b1455c1d15822de874bb710e89963c02",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0304.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "98d2a8e07c3af6798c7b00dd046fa277",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0174.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "b0f2ab186d69d9fac4dae16e019fed56",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0278.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "736499f31bd6599d193e0ad4ddcd647a",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0291.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "f63086d0eb3d5953e5258a24e0a048ff",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0248.png",
+   "source": "real/2original.jpg",
+   "md5": "508abefdb907a18f12d376f9feab1ee1",
+   "label_md5": "267eb69c12118d0eab447709d7c3d990"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0188.png",
+   "source": "real/634144.jpg",
+   "md5": "f6a53e9bee199bc4ab0e1d5dcc2c6a4b",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0094.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "81a53559ad3a9ca0b0b8952a8a967730",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0143.png",
+   "source": "real/image-asset.jpg",
+   "md5": "f9b6e55c05a3d82da98a655e07a361ca",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0295.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "a34aea8739e94d94005865db0c992649",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0191.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "bdcd39b72ed18baad285c0206195ade8",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0311.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "6857e6e8c9b801478459275d32fb0a93",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0105.png",
+   "source": "real/screenshot-2026-12-10-014210.jpg",
+   "md5": "55d39455b7f8f315dd78b32d8393ede8",
+   "label_md5": "f7c6b2de90df4dea83c4db62bf15925c"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0184.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "c2753d5c7e4789e1c2b11ace86c6a7c7",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0079.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "8d6efd6e6ee4f9f9ab35a3fe56d85910",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0095.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "9d3310986540392d94bed4a8a898b2d1",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0063.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "409283698502f4ec07e67a09b3c45e0e",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0064.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "4877abb8b7eed55d2fe39de8531796ae",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0063.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "8045e0be0b1f7b9907bfc2e99b13ceeb",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0011.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "8195f2f4963b05a9871108933fba29ac",
+   "label_md5": "1f0d9e492e3b669b9294273e0ff23791"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0266.png",
+   "source": "real/images.jpg",
+   "md5": "78734912f6cf10b3312e90e5c124d718",
+   "label_md5": "3a2fd131e2b85a37bd4e2bff9ac8d1ec"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0209.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "61450bc334eca0383915465dcf1ad7c4",
+   "label_md5": "1f0d9e492e3b669b9294273e0ff23791"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0274.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "7203d77ec518da161453ba4518e680c9",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0155.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "254f9e104f832e686413a9ef933a6575",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0024.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "3d57af2b763f0bf060d287d4370e7fbd",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0029.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "36750c6a486849452227b706db0b02bb",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0215.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "47bfc0f52da94d83c9616f97af08aef8",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0043.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "b68010276a7609a20fba79089ffe7ba8",
+   "label_md5": "493d5f0c7653ed12250eebd3549ee648"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0049.png",
+   "source": "real/2original.jpg",
+   "md5": "9921f58081ecd89663f8e6205ea5464a",
+   "label_md5": "267eb69c12118d0eab447709d7c3d990"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0013.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "6eda5d11f12cb798beee244a50d2b4f6",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0253.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "6169b4d56848f636589f8b4b9e11eb62",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0223.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "d3a641623fa935591469eb0f4557d0c8",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0246.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "878874b654974fa36218e560438ef432",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0217.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "70ab00c2b3fccd9aeeb76ccbe80301f4",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0126.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "69adf56c84e533c04b8f4f8bdaa21ae0",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0249.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "6b4a8d5d3b91a3d8c3150e60001fff63",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0170.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "80ddf426b02292e4739ea6a43fc595fc",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0090.png",
+   "source": "real/gettyimages-71603905-2048x2048.jpg",
+   "md5": "da5b34d24c47cef48abf770d7bd9af59",
+   "label_md5": "1f0d9e492e3b669b9294273e0ff23791"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0169.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "2e2d6c06dd5d8936759fd67f793a7532",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0077.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "abac2a8abecdee8cb35d04bc5ef37a9e",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0071.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "18290ed76ab4fe92d6e462e1ea105bed",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0231.png",
+   "source": "real/gettyimages-2265183497-2048x2048.jpg",
+   "md5": "c901739462d0f3e3f4d19738d535bbfc",
+   "label_md5": "ac51ca064cbf24c6511ee02908d0e1eb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0188.png",
+   "source": "real/image-asset.jpg",
+   "md5": "d9ceb69f52ed58e207da55ea7f48f9e7",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0134.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "a4fd9ea75f029b952f161c3a9f16e19c",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0185.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "62bb630da43038dd7be4e068235f507f",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0090.png",
+   "source": "real/WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "md5": "23003f6971fd916912e35ea80688c5cc",
+   "label_md5": "732eac08749b743e02e722f85adf5962"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0146.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "c581a74b7936b4c8f2b8e1b917cb905f",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0265.png",
+   "source": "real/WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "md5": "9b8ff05fb9ecbe394af6d21ddf607a92",
+   "label_md5": "732eac08749b743e02e722f85adf5962"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0210.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "2efa241184c6a25a065009af760ba62b",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0205.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "c31e59d9b718cfded5bf6eb041238849",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0116.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "11d982884ac2dc08638912359d13855a",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0028.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "5b441a468da3b82e31fb7e9b9d48e34c",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0262.png",
+   "source": "real/Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "md5": "f738ea6c9e4d21220c17373db6826836",
+   "label_md5": "8b2cf359e9d5918966fc584a9c681cba"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0234.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "39919e2c45c2c04e5b057e48d4c5f462",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0039.png",
+   "source": "real/2original.jpg",
+   "md5": "e4e834d6e6307f48ac8c20fa5be62208",
+   "label_md5": "267eb69c12118d0eab447709d7c3d990"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0158.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "270300dfb7590864ecfe792318117bd1",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0243.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "82275f28b9c0c175e0cfd98c79dcffff",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0202.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "9dace4f3b0de05424dd748417766054b",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0110.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "949f1110685db63b240533e094cd3382",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0259.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "md5": "b9dfd1827567e26e0e49d26f53304fb1",
+   "label_md5": "aa38d773b87c0a8128d1a86e724aef4b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0264.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "626b5b4d657eb3f3650ab18e221b0ba3",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0007.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "e6874edd18a0f82ea691e079e7eae366",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0088.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "38f9134a7fb015f0c7aa4373cc55adf9",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0214.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "6297bb6de89d6a8dd52e388eaf27f5fd",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0072.png",
+   "source": "real/image-asset.jpg",
+   "md5": "fbd978975923333f5d5399ccdb0a9063",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0121.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "e6d86311702e3778f87a53abb3720161",
+   "label_md5": "1f933d28ea9e9bc5ce5046e318f3bcab"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0058.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "6624c28bca29eac2f96d0e345b31a063",
+   "label_md5": "1f933d28ea9e9bc5ce5046e318f3bcab"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0247.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "e917ddb1d2b3b2a1d83f2e2d8f42b0c3",
+   "label_md5": "1f933d28ea9e9bc5ce5046e318f3bcab"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0136.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "a449270a068e5b679f54e8c2c253a8bd",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0274.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "eabfef90758f558fbe347c9a4205fc9c",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0282.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "05d0216461843cc44c9b99a3ec69894e",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0048.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "0d5c59a60354a031dae96360e5b96953",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0208.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "0fd9c39c08a16517bcd3c13460ca391a",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0016.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "bc9dbf58a751e560c10a65fc3ddb8524",
+   "label_md5": "a2eab32f8cca8f7670a6acce2b6ab103"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0184.png",
+   "source": "real/original.jpg",
+   "md5": "84edee33cc22403a5fa67d1e347a72a9",
+   "label_md5": "931629470f44c0de68aa91714389fcda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0172.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "feb89327d83d1e53f38a189a6ea41c4e",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0244.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "5360dc1d438c7f71da13007642f5dc52",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0288.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "01cc46bdd752c29ad8e4d69470e7e3fd",
+   "label_md5": "7badcc60960d7f6d83b0366f1f2ccda1"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0010.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "004d60150f2e52a71d4da10b3ad69f3e",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0248.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "e5eef359edd8b939f4ed45fef9b69d08",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0236.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "485c9788aa3bc94ccdb04d40f6e5ee7c",
+   "label_md5": "a2eab32f8cca8f7670a6acce2b6ab103"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0194.png",
+   "source": "real/634144.jpg",
+   "md5": "b7d8de97a005215e9fe2a4f9ab0f58e1",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0239.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "924f85f7bcc50a14593be700ed64de06",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0040.png",
+   "source": "real/IMG-20230511-WA0208-1024x640.jpg",
+   "md5": "3d9add71adff48bc8b5bd4be29c09f7c",
+   "label_md5": "87c1bb6854031ce8eaada9ddbbbf513f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0226.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "4f1547e786a71a5f01a1e034c05391bd",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0241.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "d34c8798dc604f234d489ea6f511a053",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0120.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "9dacd4498b8d660cd63a3e4ef3ab89e8",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0209.png",
+   "source": "real/original.jpg",
+   "md5": "eb595ec0ba352d2fdeaa886885f559f8",
+   "label_md5": "931629470f44c0de68aa91714389fcda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0012.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "91015355ea04721cbaadf697718d9726",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0009.png",
+   "source": "real/image-asset.jpg",
+   "md5": "e03bc8607f2081808cda6c694352f204",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0065.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "fae97ab7c206595a406b9ddf57d95066",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0237.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "c59ac2db84ea213a8a054005fdf85434",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0200.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "4aaa70777a77ce1ace69df3f8368295c",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0156.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "5a40f2682cd3bda39848ba3bc7fc1ea2",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0070.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "1002e4cb1f6234a06065d7b55c4ab828",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0205.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "feec2fdd49e712d117a35a21355da63d",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0193.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "d2509cccf89227aa44c72c1d7172cd28",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0273.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "f015a6e0f09589c2055635347eba3068",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0136.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "cbe89abd254752fc9f244ba6a5ec5fb2",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0227.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "99b0b9c633203758b6aaac09fc544bac",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0233.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "4f473f5478ef584b83720bd0f1c2d454",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0232.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "796cdcfd5a64893838eb4ebd92d6b146",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0258.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "c52007f2bb118da467fa9a7894898312",
+   "label_md5": "7badcc60960d7f6d83b0366f1f2ccda1"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0024.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "141494f2d8d255ce2988d3344f0889f5",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0251.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "0976a3d55ca0391414138667f52f9b6b",
+   "label_md5": "67aa276b878f68060ec27627883db6c9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0115.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "75cd1b7603a5e20e54bbfe3ba5fda1ec",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0140.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "9895c8100affb9bcdaf5e934b37dceab",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0062.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "eb4dd42ff2e7559e7e530db1d1f87cf8",
+   "label_md5": "a2eab32f8cca8f7670a6acce2b6ab103"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0189.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "7366c0d8f14a11dc0793331e62605b8f",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0163.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "5c1e80c3959ca88fb3c41049a23cb96f",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0153.png",
+   "source": "real/images_b2hYX95PDNunrqlpRtE8.jpg",
+   "md5": "61b799de9db8256d66d3ab14dc2936e7",
+   "label_md5": "25021fe83f1bbf0b56fbf9102553f48b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0309.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "3921c47b6b0e106736fe575a2de1fa1c",
+   "label_md5": "1f933d28ea9e9bc5ce5046e318f3bcab"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0187.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "0bdb82f1727a7b29cc90aa61897511e3",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0197.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "d8164d42378c4727c564b01e84861971",
+   "label_md5": "67aa276b878f68060ec27627883db6c9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0067.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "8ceca9cfffbdfa4d50da5c90716b7214",
+   "label_md5": "67aa276b878f68060ec27627883db6c9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0302.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "bad2bf5f999effc0e2319fec0a7271d4",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0303.png",
+   "source": "real/gettyimages-524365082-2048x2048.jpg",
+   "md5": "bd88bfbbcfededbcba5c892da1ac9bd6",
+   "label_md5": "d8a8f5d988881cfc26a5983ab96434a9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0153.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "65428d6b250496d2c83b379bca93e63c",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0057.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "1f7bd2b2c7a1cc7748f1d78bdd269766",
+   "label_md5": "1f933d28ea9e9bc5ce5046e318f3bcab"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0245.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "49a5eed29a6926462bb07dacf0c58864",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0020.png",
+   "source": "real/images_b2hYX95PDNunrqlpRtE8.jpg",
+   "md5": "f89a16c3c8674cded54090b1c82a25fa",
+   "label_md5": "25021fe83f1bbf0b56fbf9102553f48b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0051.png",
+   "source": "real/screenshot-2026-12-10-014210.jpg",
+   "md5": "c6f5957cdc707b356f313f6017ceffd2",
+   "label_md5": "f7c6b2de90df4dea83c4db62bf15925c"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0052.png",
+   "source": "real/5_wa.jpg",
+   "md5": "2c29455404dd3b9af619faefa32674ce",
+   "label_md5": "c51f716c1c755d646dd2ef40396b89c2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0112.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "f5e61520fd26f4f8281263eab2ec1e5e",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0171.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "0a95472476de7bcb8236f688c1db9b01",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0295.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "f44f3f0bbeb5b97ae43d2f163e5c9d16",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0039.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "33992232648e565681e76c7a5d8ab62b",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0276.png",
+   "source": "real/original.jpg",
+   "md5": "b0229f8ed6c2447ebb440526942f62a3",
+   "label_md5": "931629470f44c0de68aa91714389fcda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0060.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "19ee9162af64d449c3f378818c4e764d",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0006.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "30c6d9d463d73aec0f0aee9080917816",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0301.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "b1435a893f18eb25968b07a367f45d9b",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0131.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "6520ec80908a6ac0f222c5b6189d4af8",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0252.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "9602e99eb3cb2a42e2dacbb98601eb57",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0104.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "c728057429f98010250f879618dfdbb5",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0216.png",
+   "source": "real/Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "md5": "01dc22e62685b3fba3fe4e4f85768c83",
+   "label_md5": "8b2cf359e9d5918966fc584a9c681cba"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0125.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "5849d9cd95e24c1fe557762bc15d2b46",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0202.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "48e8d0c8f56922e74a79f358b10f2173",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0050.png",
+   "source": "real/634144.jpg",
+   "md5": "882e6adabcbc565099a8f6bae67c98f8",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0170.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "203e47ec4c1740173f536ce70a5cd1f2",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0149.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "e366b236b1c827a87301b61dd6232293",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0027.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "598edbb322f37efb1b8529f6f5ed465e",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0211.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "52ebc5a6222a0049b87e7cda51d1f252",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0203.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "d7611f7543b368a156869dc030d4ba55",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0091.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "3fb7ec82b9e3d757d14d055f62cbb67d",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0023.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "10e6f1e849d51f1ece829209672bfd1a",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0197.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "d27c2635785dcbcd1cf2ab73357e1dcb",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0123.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "351f717fc76715cf702a5ff0ca4ab03b",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0277.png",
+   "source": "real/images_b2hYX95PDNunrqlpRtE8.jpg",
+   "md5": "2acaf8a5d7715fa2c5c7bb5d7f283417",
+   "label_md5": "25021fe83f1bbf0b56fbf9102553f48b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0238.png",
+   "source": "real/screenshot-2026-12-10-014430.jpg",
+   "md5": "876d54b9eebc32d370fbb38ddd04d111",
+   "label_md5": "7a08db7bd7294ab7a56e7e4a684fbe52"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0061.png",
+   "source": "real/gettyimages-2265190493-2048x2048.jpg",
+   "md5": "612c5d12f8d1c131d97bb8b7d0f53b79",
+   "label_md5": "a7ff7efbd05ce2d9945d3050f3e5996b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0102.png",
+   "source": "real/stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "md5": "9f27151d6b43e0e66f589235fff9e7cc",
+   "label_md5": "39b821c8ef9ba021e0d6414e004c1faf"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0047.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "9c040c26ab3d9b15e005d7c03196f70b",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0111.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "51d5534a474d8c1732e0d4243dcbc4ef",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0061.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "365d2b2735c8ab46edea52aac8168a0e",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0098.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "03806d0e98b565ed3e2584f0b3ccca26",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0154.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "5a3e8454d094bb98dcbe7bc53b00eac2",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0145.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "0082f9e9f6220b9f25fcebbb678f1273",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0297.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "39fbd2ae9dfdef416033c7ae6075434c",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0206.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "357786a72b2c284eea39b376ffaf34ae",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0290.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "9de39928e5eed3497d446568fae33e92",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0022.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "d465bf0683b5a67b8d0f4c432523a06d",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0250.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "f0a4028512b67dbde0faa2a914220dc4",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0050.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "c04d09421bb2c53ba313a357edb8961d",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0212.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "2aaedb9690b6be08a659595c8728cddb",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0121.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "18be281ee3a0662873235c0871ee3f35",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0069.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "50168245f1efdfc7c9a519e652454c75",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0133.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "0af80b49d53658d7f88fec08ae56b204",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0215.png",
+   "source": "real/2original.jpg",
+   "md5": "6d636dc1435ab74428e2d7cf4fe6cbf2",
+   "label_md5": "267eb69c12118d0eab447709d7c3d990"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0180.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "57cdca7e0a4408b7402c79f0f29a3953",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0266.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "b08d5ce3e983fa0dbd72f4747f15e1b2",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0099.png",
+   "source": "real/gettyimages-524365082-2048x2048.jpg",
+   "md5": "a3169e272491cdf6ade4de84f22b5424",
+   "label_md5": "d8a8f5d988881cfc26a5983ab96434a9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0033.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "4eb7b9ad7f1cdca7ff71c01b24cc42c6",
+   "label_md5": "7badcc60960d7f6d83b0366f1f2ccda1"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0114.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "4c96e7fbc8f782526eaf81745181ea96",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0055.png",
+   "source": "real/image-asset.jpg",
+   "md5": "e1c05d3c8dd9c8a3280410621f852a2f",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0300.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "b0550bae4c4c51bb9e4634a1961ef344",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0161.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "83d0ef1496b3032d42d243d811b764e7",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0037.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "63f707fb0713d083c2a4f3aed20f6e79",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0253.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "ba2007fbd3bf09c865110a5bbbc8b430",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0074.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "512d48cdbb96bab97062b332e4fbf97c",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0199.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "ec0ec3f9283ad0017781586e91620365",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0281.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "c8cedba93d93256751641d42a1222dd7",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0157.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "7a080778d02b21af8f970b68a08939a9",
+   "label_md5": "7badcc60960d7f6d83b0366f1f2ccda1"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0093.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "37e1ee5002abf5b5aefabbc708d41f9c",
+   "label_md5": "7badcc60960d7f6d83b0366f1f2ccda1"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0148.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "08a7815c9a0bebe36c292013f33f45c7",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0210.png",
+   "source": "real/images.jpg",
+   "md5": "462e9da30d4db37bc7d6a895d3dc1b9d",
+   "label_md5": "3a2fd131e2b85a37bd4e2bff9ac8d1ec"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0178.png",
+   "source": "real/image-asset.jpg",
+   "md5": "48f20de8fcf411fc650d6c7ff1a2dbcb",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0203.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "716b7adb0c1e214f1a402139cfb0cec3",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0135.png",
+   "source": "real/s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "md5": "043cd694c0adfc6186604e9748d7157f",
+   "label_md5": "4b37a05e058d32e3f62e45a21ea48e89"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0190.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "246813051e042f32a4fee14ebe638e79",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0240.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "e8c574842ec5e75891f5442bf7002a74",
+   "label_md5": "7badcc60960d7f6d83b0366f1f2ccda1"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0286.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "985b52ab24fcb984f522e7df37b0f47e",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0177.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "16835f22d5925ceebacbb48a8fbc6e72",
+   "label_md5": "493d5f0c7653ed12250eebd3549ee648"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0189.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "8401965cb63c6c4fd97ac72284d7561f",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0222.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "be8a9ea329b0d0e3f6aa6cab8c51f8fc",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0138.png",
+   "source": "real/IMG-20230511-WA0208-1024x640.jpg",
+   "md5": "b4519c0c41b0f9a4fc4200226a12d3fb",
+   "label_md5": "87c1bb6854031ce8eaada9ddbbbf513f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0235.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "15bee877111984f6b8173468fbf95440",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0230.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "a17d9b5e9184ce1e328fafbc201023e4",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0148.png",
+   "source": "real/634144.jpg",
+   "md5": "b29b5b585638595916f2ef666eea5a51",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0141.png",
+   "source": "real/gettyimages-71507041-2048x2048.jpg",
+   "md5": "593b0040345a035f27bf949f6711d9e5",
+   "label_md5": "2b31f6c1539b4ac374b43a18bbf82a01"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0269.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "57ad07430fdfb44bbdf8d81b3513a8bf",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0087.png",
+   "source": "real/Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "md5": "e14583dcb1d71e096e62ff80da39f037",
+   "label_md5": "8b2cf359e9d5918966fc584a9c681cba"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0287.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "1765d03247cf0480972d78076a457ac4",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0162.png",
+   "source": "real/screenshot-2026-12-10-014210.jpg",
+   "md5": "4021b1acc5df2a1d982dd23a991fc139",
+   "label_md5": "f7c6b2de90df4dea83c4db62bf15925c"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0296.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "8f6084f1a0069f1d8202e2084542d8a2",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0122.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "cd5b9734c73a5d1c8552131cffa4c169",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0254.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "72b9099de5ba8166481da4b28dfe4cb9",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0008.png",
+   "source": "real/b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "md5": "cf21e971f5b96011a510b3e91b3c9164",
+   "label_md5": "67aa276b878f68060ec27627883db6c9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0081.png",
+   "source": "real/34437-4764491-007haifa003.jpg",
+   "md5": "b167bdc9e437538b907ef833ebd0aa7d",
+   "label_md5": "07fcb5cd3d46b00eb5c79d586353c3b5"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0053.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "2ce4ef3467d9eb4eaf213970be7c3c43",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0150.png",
+   "source": "real/4321imagegroup.jpg",
+   "md5": "ef905cac76ba4240bc4f60801f713bb7",
+   "label_md5": "493d5f0c7653ed12250eebd3549ee648"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0077.png",
+   "source": "real/original.jpg",
+   "md5": "efab68de863668bc6b61539cfffc5fc1",
+   "label_md5": "931629470f44c0de68aa91714389fcda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0009.png",
+   "source": "real/screenshot-2026-12-10-013113.jpg",
+   "md5": "e262f0889c52a4f91459d98c1a81fa6d",
+   "label_md5": "ff0a36bb671f13099a6da6348f6990db"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0309.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "112cf99ce4f965e77b892f280075d9ae",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0297.png",
+   "source": "real/Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "md5": "776b91a83d0dc6c6eeefa532cefc6f2a",
+   "label_md5": "8b2cf359e9d5918966fc584a9c681cba"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0219.png",
+   "source": "real/WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "md5": "81b893f03e13af9cc84339d0e3b7b974",
+   "label_md5": "732eac08749b743e02e722f85adf5962"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0225.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "53e9dbf09057945d54dac74b8e965a23",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0014.png",
+   "source": "real/images.jpg",
+   "md5": "c2a72df37d531fb070c0da9c3a5e7a31",
+   "label_md5": "3a2fd131e2b85a37bd4e2bff9ac8d1ec"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0152.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "614d447a0c1495745f7044cb0dad30ee",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0004.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "7fc564346eecfb45d4710fe4e8f63b62",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0134.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "756375780b21f7a3f233408b6e263256",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0111.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "a9c115aa14571fd642ec818fa985972e",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0119.png",
+   "source": "real/gettyimages-84149979-2048x2048.jpg",
+   "md5": "add5d4546a49c92d88e90c1759c367fe",
+   "label_md5": "90f57f54c974a1a7bc64207ea5a71901"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0051.png",
+   "source": "real/312imagegroup.jpg",
+   "md5": "70ce01089b7788d0c866cab42a72153e",
+   "label_md5": "7badcc60960d7f6d83b0366f1f2ccda1"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0123.png",
+   "source": "real/unnamed-8-3.jpg",
+   "md5": "4c23da8ba58631e60b81ba1aa36842fc",
+   "label_md5": "a2eab32f8cca8f7670a6acce2b6ab103"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0036.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "f1760a8b492c8d018d6a605cab0a9693",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0115.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "91b33f0422504266fe3509d138a1818b",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0174.png",
+   "source": "real/images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "md5": "bdaec53a235a9b1527ab3e5c5801002f",
+   "label_md5": "4f96bd09914617b8afadb8d31f42a2e2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0167.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "eeb0043caf6d0b41821c127d2cb48d22",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0307.png",
+   "source": "real/images.jpg",
+   "md5": "09a7daa12c7e96408654880ffc48da0d",
+   "label_md5": "3a2fd131e2b85a37bd4e2bff9ac8d1ec"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0017.png",
+   "source": "real/77imagegroup.jpg",
+   "md5": "05aa6c4b991a05b078673e6289a7be93",
+   "label_md5": "0ac1a4ed1327680a891f77cd9b0112b8"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0118.png",
+   "source": "real/screenshot-2026-12-10-014210.jpg",
+   "md5": "c66433a28a16ef435ee6887dcdf5e414",
+   "label_md5": "f7c6b2de90df4dea83c4db62bf15925c"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0021.png",
+   "source": "real/5_wa.jpg",
+   "md5": "4fd837901aee2935374f7d321d95b13f",
+   "label_md5": "c51f716c1c755d646dd2ef40396b89c2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0304.png",
+   "source": "real/634144.jpg",
+   "md5": "70bb1331a5dd163a77cb07c99f41523b",
+   "label_md5": "cd933575f640b3436a51acb2de1831b3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0289.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "072e1042bba8979f6d2a3c9e46b9807e",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0049.png",
+   "source": "real/ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "md5": "e5c341f59547a2b54389ae14d6377f24",
+   "label_md5": "6d63e24393a95516c04483feec3c031a"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0298.png",
+   "source": "real/image-asset.jpg",
+   "md5": "77197afe082b58391389a13060f3cdd3",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0214.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "911494e09381641ea0e3c15e5c727532",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0130.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "c78fc64716f50f77f66f76837deeb041",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0078.png",
+   "source": "real/images.jpg",
+   "md5": "7eca0c769e172004f8e49d99ab0735e1",
+   "label_md5": "3a2fd131e2b85a37bd4e2bff9ac8d1ec"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0066.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "9de2ceb459d4e53133d6c6e2941294c6",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0218.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "62db493cb55b90d1f7470c1bee5f825a",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0006.png",
+   "source": "real/Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "md5": "32e2e7795578765e3e0582036e469df6",
+   "label_md5": "91fb5919053a6cece42d78fd3ccab2f0"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0046.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "f13020fbbf0340e4e0fad97587e78d90",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0074.png",
+   "source": "real/5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "md5": "ab6c5afecae60a10e6691470eaebdaef",
+   "label_md5": "ed1e8839df18f5e9ef1435073dff0a35"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0220.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "806f5e02fc0ad4a0f16b3e4dd11e4964",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0042.png",
+   "source": "real/smaller-underground-shelter-1024x768.jpg",
+   "md5": "70c2ca6ee6b5563e8f921e2460c52cb4",
+   "label_md5": "09bc6f71418b9560e4a183b4b721d4b9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0162.png",
+   "source": "real/gettyimages-524365082-2048x2048.jpg",
+   "md5": "fca955ac8aedf1f757876ff97554a752",
+   "label_md5": "d8a8f5d988881cfc26a5983ab96434a9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0178.png",
+   "source": "real/WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "md5": "460f8405e0d27d0cd62d685a0ba68e7e",
+   "label_md5": "80e98e80ebfc33bf2aec5d1c51ac659b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0059.png",
+   "source": "real/gettyimages-524365082-2048x2048.jpg",
+   "md5": "2650b09e850400d8c6506bd49a942696",
+   "label_md5": "d8a8f5d988881cfc26a5983ab96434a9"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0218.png",
+   "source": "real/stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg",
+   "md5": "e843b4502cc925b8a47c7179751268a7",
+   "label_md5": "1f933d28ea9e9bc5ce5046e318f3bcab"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0026.png",
+   "source": "real/oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "md5": "c383dfe577179b85af228d9897047b62",
+   "label_md5": "e4e2a8af9b18b6a479ccdc77fa7dcab3"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0138.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "97399987a3f0a8370bb8f56201b27aa1",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0004.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "9cc8d7bcfe90f8ce493dafed13a43cd8",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0008.png",
+   "source": "real/55imagegroup.jpg",
+   "md5": "0b090010484893dd880f88a3176215bf",
+   "label_md5": "8738502460c4674eb813b1e0744a362e"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0133.png",
+   "source": "real/gettyimages-94659904-2048x2048.jpg",
+   "md5": "e3dd06a7a9324b6f0aa42b616b752d71",
+   "label_md5": "ca908c5c257f0f5996e5c8f7f78a2d5b"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0034.png",
+   "source": "real/img-20241117-wa0133-1024x576.jpg",
+   "md5": "4a8a50e0818f9964a8b0ee6ecbcf79b9",
+   "label_md5": "0a082a85a3a1e38c1e16cf34e8d6fca6"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0127.png",
+   "source": "real/\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "md5": "c895082d868f5fbfdba34a73c7918bbd",
+   "label_md5": "be8b4d761d61994170c1a115121ddef2"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_people_0113.png",
+   "source": "real/74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "md5": "2b8d6197a388f5536d158e67c8242854",
+   "label_md5": "64d3f88e778074afd8a3b11802caf234"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0062.png",
+   "source": "real/screenshot-2026-12-10-013437.jpg",
+   "md5": "4041ecedf5f0364e410cb2394049f1a5",
+   "label_md5": "a46095662bb5a9c066e1b78ac1d52069"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0298.png",
+   "source": "real/images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "md5": "23e8aa053dc1d96da67185a5b86e82d2",
+   "label_md5": "d5b804bbec36beeb917cfbdce747aeda"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0164.png",
+   "source": "real/afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "md5": "eb7f05eab461d0c88be1aa9963286ffe",
+   "label_md5": "dd0da13e40a8866c9ed2c6a72cb65184"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0075.png",
+   "source": "real/HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "md5": "1c75e4878af00ac3869ff7ab04a62c89",
+   "label_md5": "c0a67f85f368721d5d466ba47723859f"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0300.png",
+   "source": "real/187868_tumb_800X480.jpg",
+   "md5": "8d5f185bc0caeecc0da94e6248a550d8",
+   "label_md5": "740e4729d828185d3714687670a6e810"
+  },
+  {
+   "image": "synthetic/images/room_changes/add_furniture_0235.png",
+   "source": "real/image-asset.jpg",
+   "md5": "53c2b0ff47087e8cfefeba033ab758cf",
+   "label_md5": "6d1785d3a13b25bb2a5f7e4a4f64a4fb"
+  }
+ ],
+ "folds": [
+  [
+   "3000x1687.jpg",
+   "images-4.jpg",
+   "unnamed-8-3.jpg",
+   "kg-gas-bottle-connected-to-the-stove-by-the-hose.jpg",
+   "25-Gas-Cylinder-Storage-Ideas-in-Kitchen-for-Safety-and-Style-20-Colorful-Container-Options.jpg",
+   "gettyimages-71603905-2048x2048.jpg",
+   "gettyimages-71640645-2048x2048.jpg",
+   "b7836707-295a-4fe8-b7f9-ac91f67ae972.jpg",
+   "gettyimages-2220176754-2048x2048.jpg",
+   "screenshot-2026-12-10-013829.jpg",
+   "gettyimages-80089978-2048x2048.jpg",
+   "321imagegroup.jpg",
+   "\u05ea\u05de\u05d5\u05e0\u05d41.png",
+   "img-20241117-wa0133-1024x576.jpg",
+   "\u05e7'\u05d2original.jpg",
+   "ryg7p2K5Wa_0_0_1280_960_0_x-large.jpg",
+   "gettyimages-2184054953-2048x2048.jpg",
+   "s4f4CmegRqbOAcquBxl4MTjmDErqwtvqCAXWVQ26rBaOiAdOfufGT-YtW2MddYyrCpZMal-VPldyMcAweyk8qOP5TnuOhl7cFGTEwk_YJkkcLaKlSfBc1cMyBGyIm-AhA1dv29ejEwUAbAzzcq-Sd76XuFlAgmLtL0WKMLtBTLhnqGafWWM17Z2pWImsxjwS.jpg",
+   "gettyimages-2173685913-2048x2048.jpg",
+   "gettyimages-524365082-2048x2048.jpg",
+   "oXgbTImPwr5G-7zDsPQduhAY7-7AK_cXDA9iY-lyC8pQOwBnfPkm40wbON3ZAh3ohKchTDV8we2B_GBZ0RnCa2RiLEaIG6qa5p99VYsE9nXsAcHQW4hAsSPZ3cfG1HgiIeSWVFV1SKvNXsv0Swe61tNbxzBiTfdVYbJXXuMIVSpPXGfQu-e6nxHgqpamiAqk.jpg",
+   "gettyimages-80558138-2048x2048.jpg",
+   "gettyimages-2265190493-2048x2048.jpg",
+   "gettyimages-84149979-2048x2048.jpg"
+  ],
+  [
+   "screenshot-2026-12-10-014430.jpg",
+   "e1703681768812.jpg",
+   "F241001YA51_autoOrient_i.jpg",
+   "Israel_Palestinians_29867-acc9c-scaled.jpg",
+   "25-Gas-Cylinder-Storage-Ideas-in-Kitchen-for-Safety-and-Style-3-Multi-Purpose-Storage-Benches.jpg",
+   "9b72c70092d91e34c485c3aef91de4c4.jpg",
+   "original.jpg",
+   "905012778.jpg",
+   "screenshot-2026-12-10-013600.jpg",
+   "screenshot-2026-12-08-194537.jpg",
+   "4321imagegroup.jpg",
+   "gettyimages-2266685185-2048x2048.jpg",
+   "IMG-20230511-WA0208-1024x640.jpg",
+   "74mzMukoT8S9OtYGYMh10TADsMWGxpvRZidiqm5YFAFwVTTnnAUBT7YgyeGeK3gwf3lbYYVpVcH6ccR9Kw3cpaODYiF7rr6lZ4Ge3TPAHVz2MsufwdvDP_8BbOI1Mq-5ubmLuH4Gtj_S3BVd1eJMidORsyVm00zc-7gAUVX4sI-TzyCYWBtU_6uZCpb9ZKH0.jpg",
+   "WhatsApp-Image-2024-02-21-at-08-58-20-1.jpg",
+   "gettyimages-2266929254-2048x2048.jpg",
+   "gettyimages-2265254708-2048x2048.jpg",
+   "images.jpg",
+   "stock-photo-beer-sheva-israel-june-an-elderly-woman-sits-alone-on-a-chair-in-a-bomb-shelter-during-a-2644333911.jpg",
+   "55imagegroup.jpg",
+   "34437-4764491-007haifa003.jpg",
+   "afwzGaDeYiK09k1Gfu3YhlaeL3eSXhfKLQO_RSIP7i8GFqAGZTfowQdyx2OQFh6cA9C9PCfLLZQdnLXkbbjAIk6Zub9wvcj90dlrsvmeKECQ6Lj_BAVDe-ZzXvR_QTz0iSJ0gsy9n1BgUMwYPUYIOYemb0Sdr9JZpnrdREP0kZ32ZkmW4MBML5JBUapPqSGh.jpg",
+   "312imagegroup.jpg"
+  ],
+  [
+   "download.jpg",
+   "2640489-46.jpg",
+   "Gemini_Generated_Image_acj181acj181acj1.jpg",
+   "714a0483-9dc6-423e-aba9-64c882ec013a.jpg",
+   "images-1.jpg",
+   "E-h5rWV8hkvtgGHIsJBJrG_uK_6bIsR4Z8Sp0tkH-wEwOcW2RzlD4e3iQf0xXu0hMXW6Tu9iwugP7FXfiSgufn3QYlhFhPquc5zeKrcbvwhPwH9E2qbR3kof9vACSC3ogGlE4c_DElkjgSGu0R0bDrUumorZP7H6stf4_RP9282Bk24jKSE7qjc8yUX6-3Lu.jpg",
+   "Shelters_and_protected_spaces_in_Kibbutz_Yagur,_May_2024_49.jpg",
+   "634144.jpg",
+   "screenshot-2026-12-10-013113.jpg",
+   "gettyimages-84184562-2048x2048.jpg",
+   "3241324original.jpg",
+   "gettyimages-2268814391-2048x2048.jpg",
+   "gettyimages-71544078-2048x2048.jpg",
+   "gettyimages-475600650-2048x2048.jpg",
+   "gettyimages-84158457-2048x2048.jpg",
+   "gettyimages-2265183497-2048x2048.jpg",
+   "5jhrrO1aqIyUkm27w68U54OwB739qDi8nSV9w-Z7GmJPBBFQVN1EGSkti8z4aXPuc69xBEVoIUaVXDW0sC67Y1HjoYwQyK0wFayJBmDXKEG7pdC8QGlIbzhSkKzXa9Iyv_LL_LJVZz7gBWvUNVu4omnJrKZY4Pr3wzV_h3qslNRlUFaI7XBPBuhB-_nUclTR.jpg",
+   "screenshot-2026-12-10-013744.jpg",
+   "34213original.jpg",
+   "gettyimages-452068680-2048x2048.jpg",
+   "unnamed-1-3.jpg",
+   "gettyimages-80558141-2048x2048.jpg"
+  ],
+  [
+   "SJGmi11Y5ba_0_0_1280_960_0_x-large.jpg",
+   "SegmentImgNew_456641_31_18_.jpg",
+   "2015-09-29-PHOTO-00002564-768x1024.jpg",
+   "arched-alcove-for-hiding-gas-cylinder_600_900.jpg",
+   "ca46c86c29f83622545fefae60d535c5.jpg",
+   "ventilated-gas-cylinder-cabinet_600_900.jpg",
+   "34437-4764523-025shelter001.jpg",
+   "gettyimages-94659910-2048x2048.jpg",
+   "screenshot-2026-12-10-014210.jpg",
+   "original45-.jpg",
+   "gettyimages-94648911-2048x2048.jpg",
+   "gettyimages-71507041-2048x2048.jpg",
+   "images_P3tv4eBtGCqzRhW0mP76.jpg",
+   "image-asset.jpg",
+   "smaller-underground-shelter-1024x768.jpg",
+   "HkZmpitqWp_0_0_1280_960_0_x-large.jpg",
+   "WhatsApp-Image-2023-10-27-at-19-02-50-2-458x257.jpg",
+   "images_ZYs6cGWAuS3RnImitONM.jpg",
+   "images_5BF6ZI8QlUNohyR1S5e2.jpg",
+   "images_kitchen.jpg",
+   "gettyimages-452068618-2048x2048.jpg"
+  ],
+  [
+   "images_b2hYX95PDNunrqlpRtE8.jpg",
+   "014986bf-1662-4213-96bc-3e3ce2ba7931.jpg",
+   "images-3.jpg",
+   "1_COSbYV3kfk5sD8_0pDFNsg-2x.jpg",
+   "gettyimages-2269933812-2048x2048.jpg",
+   "1698690314-7161.jpg",
+   "stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2769904725.jpg",
+   "gettyimages-88152149-2048x2048.jpg",
+   "2original.jpg",
+   "gettyimages-2266929228-2048x2048.jpg",
+   "stock-photo-beer-sheva-israel-june-people-in-a-bomb-shelter-women-men-and-children-wait-out-a-2643641615.jpg",
+   "77imagegroup.jpg",
+   "5_wa.jpg",
+   "screenshot-2026-12-08-192459.jpg",
+   "images_3wCKVVAsGkIhCjUIVmCe.jpg",
+   "screenshot-2026-12-10-013437.jpg",
+   "gettyimages-94659904-2048x2048.jpg",
+   "gettyimages-88899903-2048x2048.jpg",
+   "original3423.jpg",
+   "187868_tumb_800X480.jpg",
+   "stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2756350255.jpg"
+  ]
+ ],
+ "test": [
+  "stock-photo-tel-aviv-israel-inside-an-israeli-bomb-shelter-during-iranian-missile-attack-2643013375.jpg",
+  "screenshot-2026-12-10-013237.jpg",
+  "\u05e7\u05d2\u05dbimagegroup.jpg",
+  "2e87e4728a6347bab391756c0112edfd.jpg",
+  "stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-4228762789.jpg",
+  "34437-4764486-004bible_lands_museum002.jpg",
+  "screenshot-2026-12-08-192542.jpg",
+  "images_public_shelter.jpg",
+  "SHRdlvvv_9_c.jpg",
+  "ryxl3HTjA0_0_0_606_1280_0_large.jpg",
+  "1221imagegroup.jpg",
+  "stock-photo-tel-aviv-israel-march-interior-of-a-public-bomb-shelter-known-as-a-miklat-showing-the-2830870567.jpg",
+  "images_qZi0IeQ5iTnjgaLcNVZz.jpg",
+  "gettyimages-2220176496-2048x2048.jpg",
+  "gettyimages-2266929272-2048x2048.jpg",
+  "images_ZPfLIyQ40L3JZf8HCInJ.jpg",
+  "screenshot-2026-12-10-005659.jpg",
+  "BJW97M6c11T_0_0_3000_2000_0_x-large.jpg",
+  "34437-4764511-018kiryat_shmona001.jpg",
+  "stock-photo--beerseba-israel-march-chairs-graffiti-room-colorful-graffiti-blue-plastic-chair-bomb-2757705771.jpg",
+  "432234original.jpg",
+  "gettyimages-452068640-2048x2048.jpg",
+  "stock-photo-tel-aviv-israel-inside-an-israeli-bomb-shelter-during-missile-attack-authentic-photos-2644745853.jpg",
+  "Hkgmpstc11a_0_0_1280_960_0_x-large.jpg",
+  "gettyimages-80089984-2048x2048.jpg",
+  "foccGKV8_an5oZKSjy9mIzQizElPueu85HZ0mRTr7aFxnHQJUnlKBmhHS7jOpmwmkhyDsv9hC7KTI8q19DF7qxRuzjEsyImCHaXbGmAyx5wOHd53Ml3ZFD-ymqI-JHyGum4MZaJeSx4hkHeeyBvztWripDHijXRuYsWhMsFOoSsc8x56X3Tm8D8leJQnbNL0.jpg",
+  "OAAFJGBFN5D7DO4BD6RBFBOPRU.jpg",
+  "images-2.jpg"
+ ],
+ "imgsz": 960,
+ "epochs": 50,
+ "patience": 30,
+ "seed": 42,
+ "model": "fasterrcnn_resnet50_fpn_v2"
+}
