@@ -1,0 +1,9 @@
+,pred fire_extinguisher,pred vent_cover,pred shelter_sign,pred light_fixture,pred drinking_water,pred gas_cylinder,pred glass_item,missed
+true fire_extinguisher,5,0,0,0,0,0,0,10
+true vent_cover,0,170,0,1,0,0,0,34
+true shelter_sign,0,0,4,0,0,0,0,6
+true light_fixture,0,1,0,186,0,0,0,43
+true drinking_water,0,0,0,0,5,0,0,10
+true gas_cylinder,0,0,0,0,0,5,0,25
+true glass_item,1,0,0,0,1,3,12,33
+no object,2,85,1,66,29,7,38,0
